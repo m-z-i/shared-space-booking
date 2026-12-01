@@ -1,0 +1,39 @@
+# Dependencies & build output
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# Test artefacts
+playwright-report/
+test-results/
+blob-report/
+e2e/.auth/
+
+# Environment & secrets (public repo - NFR-SEC-006)
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/functions/.env
+!supabase/functions/.env.example
+*.pem
+*.key
+age-key*.txt
+
+# Database dumps / backups - never commit
+*.sql.age
+*.dump
+backups/
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Editors / OS
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

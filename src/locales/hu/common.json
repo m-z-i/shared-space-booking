@@ -1,0 +1,35 @@
+{
+  "actions": {
+    "close": "Bezárás",
+    "reload": "Újratöltés",
+    "retry": "Próbáld újra",
+    "signOut": "Kijelentkezés"
+  },
+  "appName": "Közösségi helyfoglaló",
+  "language": {
+    "label": "Nyelv"
+  },
+  "nav": {
+    "admin": "Admin",
+    "home": "Kezdőlap",
+    "main": "Fő navigáció",
+    "myReservations": "Foglalásaim",
+    "profile": "Profil"
+  },
+  "offline": {
+    "banner": "Nincs internetkapcsolat. Az utoljára mentett adatokat látod."
+  },
+  "pwa": {
+    "offlineReady": "Az alkalmazás offline is használható.",
+    "updateAvailable": "Új verzió érhető el."
+  },
+  "setup": {
+    "missingConfig": "Az alkalmazás még nincs beállítva. Másold a .env.example fájlt .env.local néven, és add meg a Supabase beállításokat."
+  },
+  "skipToContent": "Ugrás a tartalomra",
+  "states": {
+    "empty": "Még nincs itt semmi.",
+    "error": "Hiba történt.",
+    "loading": "Betöltés…"
+  }
+}

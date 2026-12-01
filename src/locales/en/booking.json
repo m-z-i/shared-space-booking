@@ -1,0 +1,20 @@
+{
+  "bookingMode": {
+    "exclusive": "Private use",
+    "shared": "Shared"
+  },
+  "capacity_one": "{{count}} person",
+  "capacity_other": "Up to {{count}} people",
+  "category": {
+    "fitness": "Fitness devices",
+    "outdoor": "Outdoor",
+    "space": "Rooms"
+  },
+  "home": {
+    "subtitle": "Choose an amenity to see free slots.",
+    "title": "What would you like to book?"
+  },
+  "resources": {
+    "empty": "No amenities are available right now."
+  }
+}

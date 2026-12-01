@@ -1,0 +1,35 @@
+{
+  "actions": {
+    "close": "Schließen",
+    "reload": "Neu laden",
+    "retry": "Erneut versuchen",
+    "signOut": "Abmelden"
+  },
+  "appName": "Gemeinschaftsräume buchen",
+  "language": {
+    "label": "Sprache"
+  },
+  "nav": {
+    "admin": "Verwaltung",
+    "home": "Start",
+    "main": "Hauptnavigation",
+    "myReservations": "Meine Buchungen",
+    "profile": "Profil"
+  },
+  "offline": {
+    "banner": "Du bist offline. Es werden die zuletzt gespeicherten Daten angezeigt."
+  },
+  "pwa": {
+    "offlineReady": "Die App funktioniert jetzt auch offline.",
+    "updateAvailable": "Eine neue Version ist verfügbar."
+  },
+  "setup": {
+    "missingConfig": "Die App ist noch nicht konfiguriert. Kopiere .env.example nach .env.local und trage die Supabase-Einstellungen ein."
+  },
+  "skipToContent": "Zum Inhalt springen",
+  "states": {
+    "empty": "Hier ist noch nichts.",
+    "error": "Etwas ist schiefgelaufen.",
+    "loading": "Wird geladen…"
+  }
+}

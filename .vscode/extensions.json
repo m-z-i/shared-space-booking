@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "ms-playwright.playwright",
+    "vitest.explorer",
+    "denoland.vscode-deno",
+    "lokalise.i18n-ally",
+    "bierner.markdown-mermaid",
+    "github.vscode-github-actions",
+    "github.copilot-chat"
+  ]
+}

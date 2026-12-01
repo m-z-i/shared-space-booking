@@ -1,0 +1,86 @@
+# Nightly encrypted database backup to Cloudflare R2 (ADR-0008, NFR-BAK-001).
+# Required secrets in the `prod-backup` environment:
+#   SUPABASE_DB_URL (session pooler URL), AGE_RECIPIENT (age public key),
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET
+# Dumps are NEVER uploaded as artifacts (public repository).
+name: backup
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: prod-backup
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Install age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Dump database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p dump
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f dump/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f dump/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f dump/data.sql --use-copy --data-only
+          test -s dump/schema.sql && test -s dump/data.sql
+
+      - name: Encrypt
+        env:
+          AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          for f in dump/*.sql; do
+            age -r "$AGE_RECIPIENT" -o "$f.age" "$f"
+            shred -u "$f"
+          done
+          ls -l dump
+
+      - name: Upload to R2
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          aws s3 cp dump/ "s3://$R2_BUCKET/daily/$stamp/" --recursive --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          if [ "$(date -u +%d)" = "01" ]; then
+            aws s3 cp dump/ "s3://$R2_BUCKET/monthly/$stamp/" --recursive --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          fi
+
+      - name: Prune (30 daily, 12 monthly)
+        run: |
+          set -euo pipefail
+          prune() {
+            prefix=$1; keep=$2
+            aws s3 ls "s3://$R2_BUCKET/$prefix/" --endpoint-url "$R2_ENDPOINT" | awk '{print $2}' | sort -r \
+              | tail -n +$((keep + 1)) | while read -r dir; do
+                aws s3 rm "s3://$R2_BUCKET/$prefix/$dir" --recursive --endpoint-url "$R2_ENDPOINT" --only-show-errors
+              done
+          }
+          prune daily 30
+          prune monthly 12
+
+      - name: Clean up
+        if: always()
+        run: rm -rf dump

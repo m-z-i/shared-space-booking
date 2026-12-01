@@ -1,0 +1,20 @@
+{
+  "bookingMode": {
+    "exclusive": "Uso privado",
+    "shared": "Uso compartido"
+  },
+  "capacity_one": "{{count}} persona",
+  "capacity_other": "Hasta {{count}} personas",
+  "category": {
+    "fitness": "Equipos de fitness",
+    "outdoor": "Exterior",
+    "space": "Salas"
+  },
+  "home": {
+    "subtitle": "Elige un espacio para ver los horarios libres.",
+    "title": "¿Qué quieres reservar?"
+  },
+  "resources": {
+    "empty": "No hay espacios disponibles en este momento."
+  }
+}

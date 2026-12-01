@@ -1,0 +1,35 @@
+{
+  "actions": {
+    "close": "Cerrar",
+    "reload": "Recargar",
+    "retry": "Reintentar",
+    "signOut": "Cerrar sesión"
+  },
+  "appName": "Reserva de espacios comunes",
+  "language": {
+    "label": "Idioma"
+  },
+  "nav": {
+    "admin": "Administración",
+    "home": "Inicio",
+    "main": "Navegación principal",
+    "myReservations": "Mis reservas",
+    "profile": "Perfil"
+  },
+  "offline": {
+    "banner": "Estás sin conexión. Se muestran los últimos datos guardados."
+  },
+  "pwa": {
+    "offlineReady": "La aplicación ya funciona sin conexión.",
+    "updateAvailable": "Hay una nueva versión disponible."
+  },
+  "setup": {
+    "missingConfig": "La aplicación aún no está configurada. Copia .env.example a .env.local y completa los datos de Supabase."
+  },
+  "skipToContent": "Saltar al contenido",
+  "states": {
+    "empty": "Todavía no hay nada aquí.",
+    "error": "Algo salió mal.",
+    "loading": "Cargando…"
+  }
+}

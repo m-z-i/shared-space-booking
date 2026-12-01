@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "type": "command",
+        "command": "node scripts/hooks/format-on-edit.mjs",
+        "timeout": 60
+      }
+    ]
+  }
+}

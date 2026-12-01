@@ -1,0 +1,29 @@
+# 15 – Roadmap
+
+## Milestone 0 – Foundation (this repository state)
+
+- Requirements, ADRs, AI agent harness, project skeleton, CI, backup workflow.
+- Database schema with RLS, booking functions and pgTAP tests.
+
+## Milestone 1 – MVP
+
+- FR-AUTH-001…004, 006 – login + whitelist enforcement
+- FR-WL-001…005 – whitelist admin
+- FR-RES-001…004 – resource admin, maintenance windows
+- FR-BOOK-001…004, 006 – availability, booking, cancellation, calendar
+- FR-CHK-001…006 – check-in/out, no-show release
+- FR-NOTIF-001…007 – push + e-mail with budget guard
+- FR-ADM-001…004 – dashboard, reservations, settings, audit
+- FR-PROF-001…004 – profile, 5 languages, theme, GDPR
+- FR-PWA-001…004 – install, offline, update, push handling
+- Layout from owner (OQ-011)
+
+## Milestone 2 – v1
+
+- FR-AUTH-005 account linking, FR-BOOK-005 modify, FR-BOOK-007 quick rebook
+- FR-ADM-005 statistics, FR-ADM-006 penalty management, FR-RES-005 images
+
+## Later
+
+- FR-BOOK-008 waitlist
+- Door/lock integration, guest passes, payments (out of scope today)

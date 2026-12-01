@@ -1,0 +1,20 @@
+{
+  "bookingMode": {
+    "exclusive": "Alleinige Nutzung",
+    "shared": "Gemeinsame Nutzung"
+  },
+  "capacity_one": "{{count}} Person",
+  "capacity_other": "Bis zu {{count}} Personen",
+  "category": {
+    "fitness": "Fitnessgeräte",
+    "outdoor": "Außenbereich",
+    "space": "Räume"
+  },
+  "home": {
+    "subtitle": "Wähle eine Einrichtung, um freie Zeiten zu sehen.",
+    "title": "Was möchtest du buchen?"
+  },
+  "resources": {
+    "empty": "Derzeit sind keine Einrichtungen verfügbar."
+  }
+}

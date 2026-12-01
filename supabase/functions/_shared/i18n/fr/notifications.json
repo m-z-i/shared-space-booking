@@ -1,0 +1,42 @@
+{
+  "access_removed": {
+    "body": "Votre accès à l'application de réservation a été supprimé et vos réservations à venir ont été annulées. Contactez le conseil des résidents en cas d'erreur.",
+    "subject": "Votre accès aux réservations a été supprimé",
+    "title": "Accès supprimé"
+  },
+  "booking_confirmation": {
+    "body": "{{resource}}, {{time}}. Ajoutez-la à votre agenda grâce au fichier joint.",
+    "subject": "Réservation confirmée : {{resource}}",
+    "title": "Votre réservation est confirmée"
+  },
+  "cancelled_by_admin": {
+    "body": "Votre réservation pour {{resource}} ({{time}}) a été annulée par un administrateur. {{reason}}",
+    "subject": "Réservation annulée : {{resource}}",
+    "title": "Réservation annulée"
+  },
+  "checkin_prompt": {
+    "body": "{{resource}} est à vous ({{time}}). Touchez pour vous enregistrer.",
+    "subject": "C'est le moment de vous enregistrer",
+    "title": "Enregistrez-vous"
+  },
+  "login_code": {
+    "body": "Votre code de connexion est {{code}}. Il est valable 10 minutes. Vous pouvez aussi utiliser le lien ci-dessous.",
+    "subject": "Votre code de connexion",
+    "title": "Connexion"
+  },
+  "no_show_released": {
+    "body": "Vous ne vous êtes pas enregistré(e) : {{resource}} ({{time}}) a été libéré pour d'autres résidents.",
+    "subject": "Réservation libérée",
+    "title": "Réservation libérée"
+  },
+  "reminder": {
+    "body": "{{resource}} commence bientôt : {{time}}.",
+    "subject": "Rappel : {{resource}}",
+    "title": "Bientôt l'heure"
+  },
+  "still_there": {
+    "body": "Vous utilisez toujours {{resource}} ? Touchez pour confirmer ou partir plus tôt.",
+    "subject": "Toujours là ?",
+    "title": "Toujours là ?"
+  }
+}

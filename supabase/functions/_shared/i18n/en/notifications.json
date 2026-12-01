@@ -1,0 +1,42 @@
+{
+  "access_removed": {
+    "body": "Your access to the booking app has been removed and your upcoming reservations were cancelled. Contact the residents' committee if this is a mistake.",
+    "subject": "Your booking access has been removed",
+    "title": "Access removed"
+  },
+  "booking_confirmation": {
+    "body": "{{resource}}, {{time}}. You can add it to your calendar with the attached file.",
+    "subject": "Booking confirmed: {{resource}}",
+    "title": "Your booking is confirmed"
+  },
+  "cancelled_by_admin": {
+    "body": "Your reservation for {{resource}} ({{time}}) was cancelled by an administrator. {{reason}}",
+    "subject": "Reservation cancelled: {{resource}}",
+    "title": "Reservation cancelled"
+  },
+  "checkin_prompt": {
+    "body": "{{resource}} is yours now ({{time}}). Tap to check in.",
+    "subject": "Time to check in",
+    "title": "Check in now"
+  },
+  "login_code": {
+    "body": "Your sign-in code is {{code}}. It is valid for 10 minutes. You can also use the link below.",
+    "subject": "Your sign-in code",
+    "title": "Sign in"
+  },
+  "no_show_released": {
+    "body": "You did not check in, so {{resource}} ({{time}}) was released for others.",
+    "subject": "Reservation released",
+    "title": "Reservation released"
+  },
+  "reminder": {
+    "body": "{{resource}} starts soon: {{time}}.",
+    "subject": "Reminder: {{resource}}",
+    "title": "Starting soon"
+  },
+  "still_there": {
+    "body": "Still using {{resource}}? Tap to confirm or check out early.",
+    "subject": "Still there?",
+    "title": "Still there?"
+  }
+}

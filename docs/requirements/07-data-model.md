@@ -1,0 +1,127 @@
+# 07 – Data Model (conceptual)
+
+Physical schema: `supabase/migrations/`. Generated TypeScript types: `src/lib/database.types.ts`.
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "1:1"
+    ALLOWED_EMAILS ||--o| PROFILES : "email"
+    PROFILES ||--o{ RESERVATIONS : books
+    PROFILES ||--o{ PUSH_SUBSCRIPTIONS : has
+    PROFILES ||--o{ NOTIFICATION_OUTBOX : receives
+    RESOURCES ||--o{ RESERVATIONS : "is booked in"
+    RESOURCES ||--o{ RESOURCE_OPENING_HOURS : "open during"
+    RESOURCES ||--o{ MAINTENANCE_WINDOWS : "blocked by"
+
+    ALLOWED_EMAILS {
+        citext email PK
+        text label
+        app_role role
+        boolean active
+        text note
+    }
+    PROFILES {
+        uuid id PK
+        citext email
+        text display_name
+        text locale
+        text theme
+        boolean notify_push
+        boolean notify_email_confirmation
+        boolean notify_email_reminder
+        int reminder_minutes
+    }
+    RESOURCES {
+        uuid id PK
+        text key UK
+        resource_category category
+        booking_mode booking_mode
+        int capacity
+        jsonb name
+        jsonb description
+        int slot_minutes
+        int min_minutes
+        int max_minutes
+        int advance_days
+        boolean requires_checkin
+        boolean allow_parallel_booking
+        boolean active
+        int sort_order
+    }
+    RESOURCE_OPENING_HOURS {
+        uuid resource_id PK
+        smallint iso_weekday PK
+        time opens_at
+        time closes_at
+    }
+    MAINTENANCE_WINDOWS {
+        uuid id PK
+        uuid resource_id FK
+        tstzrange period
+        text reason
+    }
+    RESERVATIONS {
+        uuid id PK
+        uuid resource_id FK
+        uuid user_id FK
+        tstzrange period
+        boolean exclusive
+        reservation_status status
+        timestamptz checked_in_at
+        checkin_method checkin_method
+        boolean checkin_inside
+        int checkin_distance_m
+        int checkin_accuracy_m
+        timestamptz ended_at
+        text cancel_reason
+    }
+    PUSH_SUBSCRIPTIONS {
+        uuid id PK
+        uuid user_id FK
+        text endpoint UK
+        text p256dh
+        text auth
+    }
+    NOTIFICATION_OUTBOX {
+        bigint id PK
+        uuid user_id FK
+        notification_channel channel
+        text template
+        jsonb payload
+        timestamptz send_after
+        outbox_status status
+        text dedupe_key UK
+    }
+    SETTINGS {
+        boolean id PK
+        text timezone
+        float geofence_lat
+        float geofence_lng
+        int geofence_radius_m
+        int max_future_bookings
+        int max_per_resource_per_day
+        int email_daily_budget
+    }
+    AUDIT_LOG {
+        bigint id PK
+        uuid actor_id
+        text action
+        text entity
+        text entity_id
+        jsonb before
+        jsonb after
+        timestamptz created_at
+    }
+```
+
+## Key design points
+
+- **Double-booking prevention** (ADR-0006): `reservations` has an exclusion constraint
+  `EXCLUDE USING gist (resource_id WITH =, period WITH &&) WHERE (exclusive AND status IN ('booked','checked_in'))`.
+  `exclusive` is copied from the resource at insert time. Shared resources (gym) are guarded by
+  `create_reservation()` which locks the resource row and checks concurrent count per slot.
+- **All writes to `reservations` go through SECURITY DEFINER functions** (`create_reservation`,
+  `cancel_reservation`, `check_in`, `check_out`); tenants have no direct INSERT/UPDATE privilege.
+- **Translations** of resource names/descriptions are stored as `jsonb` keyed by locale (`{"hu": "...", "en": "..."}`).
+- **`settings`** is a singleton row (`id boolean primary key default true check (id)`).
+- **Time** is stored as `timestamptz`; business rules are evaluated in `settings.timezone`.

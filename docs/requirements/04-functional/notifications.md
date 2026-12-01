@@ -1,0 +1,69 @@
+# FR-NOTIF – Notifications
+
+Channels: **push** (Web Push / VAPID), **e-mail** (SMTP via Brevo), **in-app** (toast / inbox).
+Push is the primary channel; e-mail is used for confirmations and when push is unavailable. The full
+event × channel table is in [09-notification-matrix.md](../09-notification-matrix.md).
+
+### FR-NOTIF-001 – Booking confirmation
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+On successful booking: in-app confirmation + e-mail with `.ics` attachment (if e-mail enabled in
+preferences – default on).
+
+### FR-NOTIF-002 – Reminder
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+Push reminder X minutes before start (user-configurable: 15/30/60, default 30). E-mail reminder only
+if the user opted in (NFR-COST-002).
+
+### FR-NOTIF-003 – Check-in prompt
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+Push at reservation start: "Your {resource} reservation started – tap to check in".
+
+### FR-NOTIF-004 – Cancellation / release notices
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+Push + e-mail when an admin cancels a reservation, a resource is deactivated/blocked, or the
+user's access is removed. Push when a no-show auto-release happens.
+
+### FR-NOTIF-005 – Push subscription management
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+The user enables push from the profile (permission requested only on explicit action). Multiple
+devices per user are supported. Expired subscriptions (HTTP 404/410 from the push service) are
+deleted automatically. On iOS the app explains that push requires "Add to Home Screen" (iOS 16.4+).
+
+### FR-NOTIF-006 – Notification preferences
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+Per user: push on/off, e-mail confirmations on/off, e-mail reminders on/off (default off), reminder
+lead time. Notifications are sent in the user's preferred language.
+
+### FR-NOTIF-007 – E-mail budget guard
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+E-mails are queued in an outbox table and sent by a worker that respects the daily provider limit
+(configurable, default 280/day to keep headroom). When the budget is exhausted, non-critical e-mails
+fall back to push; critical ones (access removal, admin cancellation) are deferred to the next day.
