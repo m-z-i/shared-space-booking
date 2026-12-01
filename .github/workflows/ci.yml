@@ -40,7 +40,7 @@ jobs:
           size=$(find dist/assets -name 'index-*.js' -exec gzip -c {} \; | wc -c)
           echo "initial JS gzip: $size bytes"
           test "$size" -le 256000
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist
@@ -74,7 +74,7 @@ jobs:
             echo "::error::src/lib/database.types.ts is out of date – run 'npm run db:types' (or download the 'database-types' artifact) and commit."
             exit 1
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure() && steps.types.outcome == 'failure'
         with:
           name: database-types
@@ -115,7 +115,7 @@ jobs:
           done
           exit 1
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
