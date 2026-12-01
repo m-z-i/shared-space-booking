@@ -11,7 +11,7 @@
   --card-foreground: oklch(0.21 0.02 255);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.02 255);
-  --primary: oklch(0.596 0.145 163.2); /* emerald-600 */
+  --primary: oklch(0.508 0.118 165.612); /* emerald-700 – white text ≥ 4.5:1 (NFR-A11Y-001) */
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.96 0.01 165);
   --secondary-foreground: oklch(0.27 0.03 255);

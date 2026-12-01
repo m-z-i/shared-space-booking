@@ -26,7 +26,7 @@
 
 | Token           | Light       | Dark        | Use                             |
 | --------------- | ----------- | ----------- | ------------------------------- |
-| `--primary`     | emerald-600 | emerald-400 | Primary actions, "free" accents |
+| `--primary`     | emerald-700 | emerald-400 | Primary actions, "free" accents |
 | `--accent`      | sky-500     | sky-400     | Highlights, selected slot       |
 | `--destructive` | rose-600    | rose-400    | Cancel, errors                  |
 | `--warning`     | amber-500   | amber-400   | Partially booked, check-in due  |
