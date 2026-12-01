@@ -104,7 +104,16 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      # Ubuntu mirrors fail intermittently: let apt retry downloads and retry the whole install.
+      - name: Install Playwright browsers
+        run: |
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium webkit && exit 0
+            echo "::warning::playwright install failed (attempt $attempt), retrying in 20 s"
+            sleep 20
+          done
+          exit 1
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
