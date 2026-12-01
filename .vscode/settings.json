@@ -1,0 +1,31 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.preferences.importModuleSpecifier": "non-relative",
+  "files.eol": "\n",
+  "deno.enablePaths": ["supabase/functions"],
+  "deno.lint": true,
+  "[sql]": {
+    "editor.defaultFormatter": null
+  },
+  "tailwindCSS.experimental.classRegex": [["cva\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"]],
+  "i18n-ally.localesPaths": ["src/locales"],
+  "i18n-ally.pathMatcher": "{locale}/{namespaces}.json",
+  "i18n-ally.namespace": true,
+  "i18n-ally.sourceLanguage": "en",
+  "i18n-ally.displayLanguage": "hu",
+  "i18n-ally.keystyle": "nested",
+  "chat.useAgentsMdFile": true,
+  "chat.promptFilesRecommendations": {
+    "new-feature": true,
+    "add-requirement": true,
+    "security-review": true
+  },
+  "files.exclude": {
+    "**/.vs": true
+  }
+}

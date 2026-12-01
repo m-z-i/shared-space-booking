@@ -1,0 +1,20 @@
+{
+  "bookingMode": {
+    "exclusive": "Egyéni használat",
+    "shared": "Közös használat"
+  },
+  "capacity_one": "{{count}} fő",
+  "capacity_other": "Legfeljebb {{count}} fő",
+  "category": {
+    "fitness": "Fitneszeszközök",
+    "outdoor": "Kültér",
+    "space": "Helyiségek"
+  },
+  "home": {
+    "subtitle": "Válassz egy helyet a szabad időpontokhoz.",
+    "title": "Mit szeretnél lefoglalni?"
+  },
+  "resources": {
+    "empty": "Jelenleg nincs foglalható hely."
+  }
+}

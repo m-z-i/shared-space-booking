@@ -1,0 +1,20 @@
+{
+  "bookingMode": {
+    "exclusive": "Usage privé",
+    "shared": "Usage partagé"
+  },
+  "capacity_one": "{{count}} personne",
+  "capacity_other": "Jusqu'à {{count}} personnes",
+  "category": {
+    "fitness": "Appareils de fitness",
+    "outdoor": "Extérieur",
+    "space": "Salles"
+  },
+  "home": {
+    "subtitle": "Choisissez un équipement pour voir les créneaux libres.",
+    "title": "Que souhaitez-vous réserver ?"
+  },
+  "resources": {
+    "empty": "Aucun équipement n'est disponible pour le moment."
+  }
+}

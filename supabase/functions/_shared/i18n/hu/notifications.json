@@ -1,0 +1,42 @@
+{
+  "access_removed": {
+    "body": "A foglalási alkalmazáshoz való hozzáférésedet visszavontuk, a közelgő foglalásaidat töröltük. Ha ez tévedés, fordulj a lakóbizottsághoz.",
+    "subject": "Foglalási hozzáférésed megszűnt",
+    "title": "Hozzáférés visszavonva"
+  },
+  "booking_confirmation": {
+    "body": "{{resource}}, {{time}}. A csatolt fájllal felveheted a naptáradba.",
+    "subject": "Foglalás visszaigazolva: {{resource}}",
+    "title": "A foglalásod megerősítve"
+  },
+  "cancelled_by_admin": {
+    "body": "A(z) {{resource}} foglalásodat ({{time}}) egy adminisztrátor törölte. {{reason}}",
+    "subject": "Foglalás törölve: {{resource}}",
+    "title": "Foglalás törölve"
+  },
+  "checkin_prompt": {
+    "body": "Most a tiéd: {{resource}} ({{time}}). Koppints a bejelentkezéshez.",
+    "subject": "Ideje bejelentkezni",
+    "title": "Jelentkezz be most"
+  },
+  "login_code": {
+    "body": "A belépési kódod: {{code}}. 10 percig érvényes. Az alábbi linket is használhatod.",
+    "subject": "Belépési kódod",
+    "title": "Belépés"
+  },
+  "no_show_released": {
+    "body": "Nem jelentkeztél be, ezért a(z) {{resource}} ({{time}}) felszabadult mások számára.",
+    "subject": "Foglalás felszabadítva",
+    "title": "Foglalás felszabadítva"
+  },
+  "reminder": {
+    "body": "Hamarosan kezdődik: {{resource}}, {{time}}.",
+    "subject": "Emlékeztető: {{resource}}",
+    "title": "Hamarosan kezdődik"
+  },
+  "still_there": {
+    "body": "Még használod: {{resource}}? Koppints a megerősítéshez vagy a korábbi kijelentkezéshez.",
+    "subject": "Még ott vagy?",
+    "title": "Még ott vagy?"
+  }
+}

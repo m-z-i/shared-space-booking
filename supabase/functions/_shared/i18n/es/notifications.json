@@ -1,0 +1,42 @@
+{
+  "access_removed": {
+    "body": "Se ha retirado tu acceso a la aplicación de reservas y se han cancelado tus próximas reservas. Contacta con la comunidad de vecinos si es un error.",
+    "subject": "Se ha retirado tu acceso a las reservas",
+    "title": "Acceso retirado"
+  },
+  "booking_confirmation": {
+    "body": "{{resource}}, {{time}}. Puedes añadirla a tu calendario con el archivo adjunto.",
+    "subject": "Reserva confirmada: {{resource}}",
+    "title": "Tu reserva está confirmada"
+  },
+  "cancelled_by_admin": {
+    "body": "Un administrador ha cancelado tu reserva de {{resource}} ({{time}}). {{reason}}",
+    "subject": "Reserva cancelada: {{resource}}",
+    "title": "Reserva cancelada"
+  },
+  "checkin_prompt": {
+    "body": "{{resource}} ya es tuyo ({{time}}). Toca para registrar tu llegada.",
+    "subject": "Es hora de registrar tu llegada",
+    "title": "Registra tu llegada"
+  },
+  "login_code": {
+    "body": "Tu código de acceso es {{code}}. Es válido durante 10 minutos. También puedes usar el enlace de abajo.",
+    "subject": "Tu código de acceso",
+    "title": "Iniciar sesión"
+  },
+  "no_show_released": {
+    "body": "No registraste tu llegada, así que {{resource}} ({{time}}) quedó libre para otros.",
+    "subject": "Reserva liberada",
+    "title": "Reserva liberada"
+  },
+  "reminder": {
+    "body": "{{resource}} empieza pronto: {{time}}.",
+    "subject": "Recordatorio: {{resource}}",
+    "title": "Empieza pronto"
+  },
+  "still_there": {
+    "body": "¿Sigues usando {{resource}}? Toca para confirmar o salir antes.",
+    "subject": "¿Sigues ahí?",
+    "title": "¿Sigues ahí?"
+  }
+}

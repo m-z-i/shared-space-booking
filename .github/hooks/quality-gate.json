@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node scripts/hooks/quality-gate.mjs",
+        "timeout": 180
+      }
+    ]
+  }
+}

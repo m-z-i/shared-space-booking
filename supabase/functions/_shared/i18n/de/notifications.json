@@ -1,0 +1,42 @@
+{
+  "access_removed": {
+    "body": "Dein Zugang zur Buchungs-App wurde entfernt und deine anstehenden Buchungen wurden storniert. Wende dich an den Bewohnerbeirat, falls das ein Irrtum ist.",
+    "subject": "Dein Buchungszugang wurde entfernt",
+    "title": "Zugang entfernt"
+  },
+  "booking_confirmation": {
+    "body": "{{resource}}, {{time}}. Mit der angehängten Datei kannst du den Termin in deinen Kalender übernehmen.",
+    "subject": "Buchung bestätigt: {{resource}}",
+    "title": "Deine Buchung ist bestätigt"
+  },
+  "cancelled_by_admin": {
+    "body": "Deine Buchung für {{resource}} ({{time}}) wurde von einem Administrator storniert. {{reason}}",
+    "subject": "Buchung storniert: {{resource}}",
+    "title": "Buchung storniert"
+  },
+  "checkin_prompt": {
+    "body": "{{resource}} gehört jetzt dir ({{time}}). Tippe zum Einchecken.",
+    "subject": "Zeit zum Einchecken",
+    "title": "Jetzt einchecken"
+  },
+  "login_code": {
+    "body": "Dein Anmeldecode lautet {{code}}. Er ist 10 Minuten gültig. Du kannst auch den Link unten verwenden.",
+    "subject": "Dein Anmeldecode",
+    "title": "Anmelden"
+  },
+  "no_show_released": {
+    "body": "Du hast nicht eingecheckt, daher wurde {{resource}} ({{time}}) für andere freigegeben.",
+    "subject": "Buchung freigegeben",
+    "title": "Buchung freigegeben"
+  },
+  "reminder": {
+    "body": "{{resource}} beginnt bald: {{time}}.",
+    "subject": "Erinnerung: {{resource}}",
+    "title": "Beginnt bald"
+  },
+  "still_there": {
+    "body": "Nutzt du {{resource}} noch? Tippe zum Bestätigen oder zum vorzeitigen Auschecken.",
+    "subject": "Noch da?",
+    "title": "Noch da?"
+  }
+}
