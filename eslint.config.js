@@ -16,7 +16,7 @@ export default tseslint.config(
       'node_modules',
       'supabase/functions/**',
       'src/lib/database.types.ts',
-      '.github/skills/**/assets/**',
+      '.claude/skills/**/assets/**',
     ],
   },
   {

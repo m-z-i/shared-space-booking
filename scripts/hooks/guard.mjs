@@ -1,12 +1,7 @@
 #!/usr/bin/env node
 // PreToolUse hook: blocks or asks before dangerous commands and secret access.
-// Input: JSON on stdin ({ tool_name, tool_input, ... }). Output: hookSpecificOutput permission decision.
-import { readStdinJson, respond } from './lib.mjs';
-
-const input = await readStdinJson();
-const toolName = String(input.tool_name ?? input.toolName ?? '');
-const toolInput = input.tool_input ?? input.toolInput ?? {};
-const text = JSON.stringify(toolInput);
+import { isMain, mentionedFilePaths, normalizeToolEvent, permissionOutput, runHook } from './lib.mjs';
+import { fileURLToPath } from 'node:url';
 
 /** @type {{ pattern: RegExp, decision: 'deny' | 'ask', reason: string }[]} */
 const commandRules = [
@@ -50,22 +45,37 @@ const commandRules = [
   },
 ];
 
-const secretPath = /(^|[\\/"])\.env(\.(?!example)[\w.-]+)?"|[\\/"](age|backup)[\w-]*\.key"|\.sql\.age"/i;
-
-const isTerminal = /terminal|shell|bash|powershell|exec|run_in_terminal|command/i.test(toolName);
-const isFileTool = /read|file|edit|create|replace|write/i.test(toolName);
-
-if (isTerminal) {
-  const command = String(toolInput.command ?? text);
-  for (const rule of commandRules) {
-    if (rule.pattern.test(command)) {
-      respond({ permissionDecision: rule.decision, reason: rule.reason });
+export function evaluateGuard({ toolName, toolInput }) {
+  const isTerminal = /terminal|shell|bash|powershell|exec|command/i.test(toolName);
+  const isFileTool = /read|file|edit|create|replace|write|apply|view|grep|glob|search|rg/i.test(toolName);
+  if (isTerminal) {
+    if (typeof toolInput?.command !== 'string') throw new Error('Terminal hook input is missing command.');
+    const command = toolInput.command;
+    for (const rule of commandRules) {
+      if (rule.pattern.test(command)) {
+        return { permissionDecision: rule.decision, reason: rule.reason };
+      }
     }
+  }
+
+  if (
+    isFileTool &&
+    mentionedFilePaths(toolInput).some((file) => {
+      const filename = file.startsWith('file:') ? fileURLToPath(file) : file;
+      const basename = filename.replaceAll('\\', '/').split('/').at(-1);
+      return (
+        (/^\.env(?:\.|$)/i.test(basename) && basename !== '.env.example') ||
+        /\.(?:key|pem|sql\.age|dump)$/i.test(basename)
+      );
+    })
+  ) {
+    return { permissionDecision: 'deny', reason: 'Access to secret files (.env, keys, encrypted dumps) is blocked.' };
   }
 }
 
-if (isFileTool && secretPath.test(text)) {
-  respond({ permissionDecision: 'deny', reason: 'Access to secret files (.env, keys, encrypted dumps) is blocked.' });
+if (isMain(import.meta.url)) {
+  await runHook('PreToolUse', (input) => {
+    const decision = evaluateGuard(normalizeToolEvent(input));
+    return decision ? permissionOutput(decision) : undefined;
+  });
 }
-
-process.exit(0);

@@ -5,7 +5,8 @@ agent: reviewer
 
 Run the release checklist for the current `main` state and report each item as ✅/❌/⚠️:
 
-1. `npm ci && npm run check && npm run build` succeed; bundle size within NFR-PERF-002.
+1. Run `npm run check` and `npm run build` separately; both succeed and bundle size is within
+   NFR-PERF-002. Dependencies must already be installed; do not modify them during review.
 2. CI on `main` is green (lint, unit, db, e2e, CodeQL).
 3. New migrations since the last release tag are listed; each has pgTAP tests; none edits an older migration.
 4. `src/lib/database.types.ts` matches the schema (CI drift check passed).

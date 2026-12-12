@@ -30,8 +30,10 @@
     "db:types": "node scripts/db-types.mjs",
     "i18n:check": "node scripts/i18n-check.mjs",
     "trace": "node scripts/trace.mjs",
+    "harness:generate": "node scripts/harness.mjs",
+    "harness:check": "node scripts/harness.mjs --check",
     "knip": "knip",
-    "check": "run-s lint typecheck test test:db:lite i18n:check",
+    "check": "run-s harness:check lint typecheck test test:db:lite i18n:check",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -98,6 +100,7 @@
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.8.2"
   }
 }
