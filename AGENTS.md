@@ -42,6 +42,7 @@ Cloudflare Pages · npm.
 | E2E tests                       | `npm run test:e2e` (needs `npx playwright install` once)        |
 | i18n key check                  | `npm run i18n:check`                                            |
 | Requirement trace               | `npm run trace`                                                 |
+| Generate / check AI adapters    | `npm run harness:generate` / `npm run harness:check`            |
 | Local Supabase (Docker)         | `npm run db:start` / `npm run db:stop`                          |
 | Apply migrations + seed locally | `npm run db:reset`                                              |
 | DB tests (pgTAP, Docker)        | `npm run test:db`                                               |
@@ -100,6 +101,7 @@ scripts/              repo tooling (i18n check, trace, hooks)
 - [ ] DB changes: migration + pgTAP test + `npm run db:types`; RLS policies reviewed.
 - [ ] UI changes: works at 360 px and 1280 px, keyboard accessible, all 5 locales.
 - [ ] Docs updated when behaviour or decisions change (requirement status, ADR, open questions).
+- [ ] Harness changes work with both Copilot and Claude Code; generated adapters are current.
 
 ## Conventions
 
@@ -114,11 +116,27 @@ scripts/              repo tooling (i18n check, trace, hooks)
 
 ## Agent workflow
 
-Custom agents live in `.github/agents/`: **requirements-analyst → architect → implementer →
-test-engineer → reviewer** (with handoffs), plus **ux-reviewer** for visual/a11y checks.
-Reusable prompts are in `.github/prompts/` (`/new-feature`, `/db-migration`, …) and on-demand
-skills in `.github/skills/`. Hooks in `.github/hooks/` auto-format edited files and block
-dangerous commands.
+Custom agents are authored in `.github/agents/`: **requirements-analyst → architect → implementer →
+test-engineer → reviewer** (with Copilot handoffs), plus **ux-reviewer** for visual/a11y checks.
+Claude agents in `.claude/agents/` are generated from the same definitions.
+Reusable workflows are authored in `.github/prompts/` (`/new-feature`, `/db-migration`, …);
+generated workflow skills and shared domain skills live in `.claude/skills/`, discovered by both
+clients. Scoped rules in `.github/instructions/` generate Claude rules in `.claude/rules/`.
+Both clients use the single hook configuration in `.claude/settings.json` and shared scripts in
+`scripts/hooks/`. MCP servers are configured in the portable root `.mcp.json`.
+
+### Adding harness content
+
+- ALL new harness content must support both Copilot and Claude Code, independently authenticated
+  with the developer's own subscription. Never require API billing or a particular model.
+- Author instructions, agent roles and workflows once in the locations above. Keep client-specific
+  metadata and argument conversion in `scripts/harness.mjs`; never edit generated adapters.
+- Shared skills use portable metadata and instructions. Do not embed client-specific variables,
+  dynamic shell injection, tool IDs or permission bypasses; extend and test adapters when necessary.
+- Preserve equivalent role boundaries, approval steps and security safeguards across clients.
+- Run `npm run harness:generate`, `npm run harness:check` and focused tests after adding content.
+  Unknown metadata, unmapped capabilities, missing adapters, duplicate sources and drift must fail,
+  not silently reduce functionality. See the README harness contributor checklist.
 
 ## Environment notes
 
@@ -129,6 +147,7 @@ dangerous commands.
 - Playwright browsers may fail to download behind corporate proxies; then e2e tests run only in CI.
 - npm scripts must not rely on `&&`, pipes or `>` redirection (some machines use PowerShell 5.1 as
   npm `script-shell`). Use `run-s` (npm-run-all2) or a Node script in `scripts/`.
-- Workspace hooks are live in agent sessions: commands containing force-push, `--no-verify`,
-  remote `supabase db push`/reset or `.env` reads are denied or require confirmation.
+- Workspace hooks require a trusted workspace and enabled client hook support. Commands containing
+  force-push, `--no-verify`, remote `supabase db push`/reset or `.env` reads are denied or require
+  confirmation. Verify hook discovery in a new session; instructions alone do not enforce safety.
 - Use the Supabase MCP server only against the **dev** project (read-only).

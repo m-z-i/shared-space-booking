@@ -21,6 +21,10 @@ supabase/functions/.env
 *.pem
 *.key
 age-key*.txt
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+.github/copilot/settings.local.json
 
 # Database dumps / backups - never commit
 *.sql.age

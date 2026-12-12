@@ -1,34 +1,49 @@
 #!/usr/bin/env node
 // Stop hook: quick quality gate (typecheck + lint on changed files) before the agent finishes.
-// Exit code 2 with stderr asks the agent to continue and fix the problems (only once per stop cycle).
+// A documented Stop decision blocks completion once per stop cycle.
 import { spawnSync } from 'node:child_process';
-import { hasNodeModules, readStdinJson, repoRoot, runBin } from './lib.mjs';
+import { isMain, repoRoot, runBin, runHook, stopOutput } from './lib.mjs';
 
-const input = await readStdinJson();
-if (input.stop_hook_active || input.stopHookActive || !hasNodeModules()) process.exit(0);
-
-const git = spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: repoRoot, encoding: 'utf8' });
-const changed = (git.stdout ?? '')
-  .split('\n')
-  .map((l) => l.slice(3).trim().replace(/^"|"$/g, ''))
-  .filter((f) => /\.(ts|tsx)$/.test(f) && !f.startsWith('supabase/functions/'));
-if (changed.length === 0) process.exit(0);
-
-const problems = [];
-
-const tsc = runBin('typescript/bin/tsc', ['-b', '--pretty', 'false'], { timeout: 120_000 });
-if (tsc.status !== 0)
-  problems.push(`TypeScript errors:\n${(tsc.stdout + tsc.stderr).trim().split('\n').slice(0, 25).join('\n')}`);
-
-const eslint = runBin('eslint/bin/eslint.js', ['--no-warn-ignored', ...changed], { timeout: 120_000 });
-if (eslint.status !== 0) {
-  problems.push(`ESLint errors:\n${(eslint.stdout + eslint.stderr).trim().split('\n').slice(0, 40).join('\n')}`);
+export function changedTypeScriptFiles(status) {
+  const entries = status.split('\0');
+  const files = [];
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (entry.length < 4) continue;
+    const flags = entry.slice(0, 2);
+    const file = entry.slice(3);
+    if (/[RC]/.test(flags)) i++;
+    if (!flags.includes('D') && /\.(ts|tsx)$/.test(file) && !file.startsWith('supabase/functions/')) {
+      files.push(file);
+    }
+  }
+  return [...new Set(files)];
 }
 
-if (problems.length > 0) {
-  process.stderr.write(
-    `Quality gate failed – fix before finishing (or explain why not):\n\n${problems.join('\n\n')}\n`,
-  );
-  process.exit(2);
+export function qualityGate(input, { gitRunner = spawnSync, runner = runBin } = {}) {
+  if (input.stop_hook_active === true || input.stopHookActive === true) return;
+  const git = gitRunner('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all'], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+  if (git.error || git.status !== 0) throw new Error('Cannot inspect changed files for the quality gate.');
+  const changed = changedTypeScriptFiles(git.stdout ?? '');
+  if (changed.length === 0) return;
+  const problems = [];
+  for (const [label, bin, args] of [
+    ['TypeScript', 'typescript/bin/tsc', ['-b', '--pretty', 'false']],
+    ['ESLint', 'eslint/bin/eslint.js', ['--no-warn-ignored', ...changed]],
+  ]) {
+    const result = runner(bin, args, { timeout: 60_000 });
+    if (result.status !== 0) {
+      const output = (result.stdout + result.stderr).trim().split('\n').slice(0, 30).join('\n');
+      problems.push(`${label} failed:\n${output || `Exited with status ${result.status}.`}`);
+    }
+  }
+  if (problems.length > 0) {
+    return stopOutput(`Quality gate failed - fix before finishing (or explain why not):\n\n${problems.join('\n\n')}`);
+  }
 }
-process.exit(0);
+
+if (isMain(import.meta.url)) await runHook('Stop', qualityGate);
