@@ -12,7 +12,7 @@ flowchart LR
         R2[("R2 bucket<br/>encrypted backups")]
     end
     subgraph SB["Supabase (free)"]
-        Auth["Auth<br/>Google / Facebook / Microsoft / e-mail OTP"]
+        Auth["Auth<br/>Google / Facebook / Microsoft OAuth"]
         DB[("Postgres<br/>RLS, pg_cron, btree_gist")]
         EF["Edge Functions<br/>send-push, send-email"]
         RT["Realtime"]
@@ -49,19 +49,18 @@ Two Supabase projects are used: **dev** (agents/MCP, preview deployments) and **
 
 ## Free-tier capacity
 
-Per-reservation estimates: ~2 e-mails, ~150 KB Supabase egress (incl. browsing), ~4 Edge Function
-invocations, ~3 KB DB storage (incl. audit/outbox).
+Per-reservation estimates: ~1 e-mail (confirmation; reminders are push-only, ADR-0013), ~150 KB
+Supabase egress (incl. browsing), ~4 Edge Function invocations, ~3 KB DB storage (incl. audit/outbox).
 
-| Resource                                             | Limit      |  Max reservations/day |
-| ---------------------------------------------------- | ---------- | --------------------: |
-| Brevo e-mail (2/reservation)                         | 300/day    | **~150** (bottleneck) |
-| Brevo e-mail, push-first reminders (1/reservation)   | 300/day    |                  ~300 |
-| Supabase egress                                      | 5 GB/month |            ~700–1,000 |
-| Edge Function invocations                            | 500k/month |                ~3,000 |
-| DB size with 12-month retention                      | 500 MB     |                  ~400 |
-| Physical capacity of the 9 units (100 % utilisation) | –          |              ~180–270 |
+| Resource                                              | Limit      |  Max reservations/day |
+| ----------------------------------------------------- | ---------- | --------------------: |
+| Brevo e-mail (1/reservation)                          | 300/day    | **~300** (bottleneck) |
+| Supabase egress                                       | 5 GB/month |            ~700–1,000 |
+| Edge Function invocations                             | 500k/month |                ~3,000 |
+| DB size with 12-month retention                       | 500 MB     |                  ~400 |
+| Physical capacity of the 10 units (100 % utilisation) | –          |              ~180–270 |
 
-**Conclusion:** expected load (25–30/day) uses ~10–20 % of the tightest limit. With push-first
+**Conclusion:** expected load (25–30/day) uses ~10 % of the tightest limit. With push-only
 reminders the free tier exceeds the physical capacity of the amenities.
 
 ## Environments

@@ -1,6 +1,6 @@
 # ADR-0007 – Foreground-only geofence check-in
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0011
 - **Date:** 2026-11-30
 
 ## Context

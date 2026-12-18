@@ -22,7 +22,7 @@
 | NFR-AVAIL-001 | Availability    | Best effort ≥ 99 % monthly (free tiers have no SLA); uptime monitored by UptimeRobot.                                                                 | Should   | Approved |
 | NFR-BAK-001   | Backup          | Daily encrypted logical backup; RPO ≤ 24 h, RTO ≤ 4 h; quarterly restore drill (see [11](11-backup-dr.md)).                                           | Must     | Approved |
 | NFR-COST-001  | Cost            | Monthly hosting cost = 0 at expected load (≤ 150 reservations/day with 2 e-mails each, ≤ 300/day push-first).                                         | Must     | Approved |
-| NFR-COST-002  | Cost            | Push is the primary reminder channel; e-mail reminders are opt-in; daily e-mail budget guard (FR-NOTIF-007).                                          | Must     | Approved |
+| NFR-COST-002  | Cost            | Push is the only reminder channel (no e-mail reminders; calendar export instead); daily e-mail budget guard (FR-NOTIF-007).                           | Must     | Approved |
 | NFR-COST-003  | Cost            | Scheduled jobs run inside Postgres (pg_cron) and invoke Edge Functions only when there is work to do.                                                 | Should   | Approved |
 | NFR-MAINT-001 | Maintainability | TypeScript strict; ESLint + Prettier clean; unit test coverage ≥ 80 % for `src/lib` and `src/features/*/model`.                                       | Must     | Approved |
 | NFR-MAINT-002 | Maintainability | Database types generated from the schema (`npm run db:types`); CI fails on drift.                                                                     | Must     | Approved |

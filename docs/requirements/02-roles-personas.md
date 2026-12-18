@@ -26,22 +26,25 @@ user before they ever sign in. Reservations and quotas are tracked **per person 
 ### Eszter – administrator
 
 - Member of the residents' committee, uses a laptop.
-- Wants: add/remove residents in bulk, take a device out of service, see usage and no-shows.
+- Wants: add/remove residents in bulk, take a device out of service, see usage and check-in status.
 
 ## Permission matrix
 
-| Capability                                  | anonymous | tenant | admin |
-| ------------------------------------------- | :-------: | :----: | :---: |
-| View login, privacy policy, imprint         |     ✓     |   ✓    |   ✓   |
-| View availability                           |           |   ✓    |   ✓   |
-| Create / cancel own reservation             |           |   ✓    |   ✓   |
-| Check in / check out own reservation        |           |   ✓    |   ✓   |
-| See who booked a slot (display name only)   |           |   ✓¹   |   ✓   |
-| Manage own profile, language, notifications |           |   ✓    |   ✓   |
-| Create / edit / deactivate resources        |           |        |   ✓   |
-| Manage whitelist (add/remove/import, roles) |           |        |   ✓   |
-| Cancel any reservation                      |           |        |   ✓   |
-| Edit settings (geofence, rules)             |           |        |   ✓   |
-| View audit log, statistics                  |           |        |   ✓   |
+| Capability                                                            | anonymous | tenant | admin |
+| --------------------------------------------------------------------- | :-------: | :----: | :---: |
+| View login, privacy policy, imprint                                   |     ✓     |   ✓    |   ✓   |
+| View availability                                                     |           |   ✓    |   ✓   |
+| Create / cancel own reservation                                       |           |   ✓    |   ✓   |
+| Join / leave waitlist, accept / decline offers                        |           |   ✓    |   ✓   |
+| Check in / check out own reservation                                  |           |   ✓    |   ✓   |
+| See reservation owner's apartment code                                |           |   ✓    |   ✓   |
+| See owner's name, phone, e-mail                                       |           |   ✓¹   |   ✓   |
+| Manage own profile, visibility, language, notifications               |           |   ✓    |   ✓   |
+| Set apartment codes                                                   |           |        |   ✓   |
+| Create / edit / deactivate resources, opening hours, cleaning windows |           |        |   ✓   |
+| Manage whitelist (add/remove/import, roles)                           |           |        |   ✓   |
+| Cancel any reservation                                                |           |        |   ✓   |
+| Edit settings (booking rules)                                         |           |        |   ✓   |
+| View audit log, statistics                                            |           |        |   ✓   |
 
-¹ Configurable, see [OQ-005](14-open-questions.md).
+¹ Only if the owner's profile is public (FR-PROF-005).

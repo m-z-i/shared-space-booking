@@ -10,7 +10,7 @@ never only by hiding UI.
 | -------- | -------- | ------- |
 | Approved | Should   | MVP     |
 
-Overview: today's reservations per resource, upcoming maintenance, no-shows this week, e-mail budget
+Overview: today's reservations per resource, upcoming maintenance, check-in status, e-mail budget
 usage today, last backup status.
 
 ### FR-ADM-002 – Reservation management
@@ -19,8 +19,9 @@ usage today, last backup status.
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Admins can list/filter all reservations (resource, user, date, status) and cancel any reservation
-with a reason, which is sent to the affected user (FR-NOTIF-004).
+Admins can list/filter all reservations (resource, user, apartment code, date, status) with full
+owner details regardless of profile visibility, and cancel any reservation with a reason, which is
+sent to the affected user (FR-NOTIF-004).
 
 ### FR-ADM-003 – Settings
 
@@ -28,8 +29,10 @@ with a reason, which is sent to the affected user (FR-NOTIF-004).
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Global settings: complex geofence (FR-CHK-006), timezone (default Europe/Budapest), global booking
-limits (BR-006, BR-007), no-show penalty (BR-011), daily e-mail budget (FR-NOTIF-007).
+Global settings: timezone (default Europe/Budapest), global booking limits (BR-006, BR-007), waitlist
+offer time (BR-018, default 30 min) and daily e-mail budget (FR-NOTIF-007). These defaults are
+administrator-editable without a code change. Per-resource duration limits, opening hours, cleaning
+windows and advance windows are editable under FR-RES-003.
 
 ### FR-ADM-004 – Audit log
 
@@ -47,12 +50,12 @@ values. Read-only, retained 12 months.
 | -------- | -------- | ------- |
 | Proposed | Could    | v1      |
 
-Utilisation per resource/weekday/hour, no-show rate, active users; CSV export.
+Utilisation per resource/weekday/hour, check-in rate, active users; CSV export.
 
 ### FR-ADM-006 – Penalty management
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Proposed | Should   | v1      |
+| Status     | Priority          | Release |
+| ---------- | ----------------- | ------- |
+| Deprecated | Won't (this time) | –       |
 
-Admins can view and lift booking blocks caused by BR-011.
+Booking blocks and penalties for not checking in are not used (BR-011).

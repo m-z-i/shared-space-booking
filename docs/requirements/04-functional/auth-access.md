@@ -6,8 +6,9 @@
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Users sign in with **Google**, **Facebook** or **Microsoft** (personal and work accounts) via
-Supabase Auth OAuth.
+Users sign in passwordlessly with **Google**, **Facebook** or **Microsoft** (personal and work
+accounts) via Supabase Auth OAuth. E-mail OTP, magic-link and password-based e-mail login are not
+offered (FR-AUTH-002 is deprecated).
 
 **Acceptance criteria**
 
@@ -15,20 +16,15 @@ Supabase Auth OAuth.
   provider and back into the app signed in.
 - Given a provider that returns no e-mail address, then login is rejected with a localized message.
 
-### FR-AUTH-002 – E-mail one-time code / magic link
+### FR-AUTH-002 – E-mail one-time code / magic link (Deprecated)
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status     | Priority          | Release |
+| ---------- | ----------------- | ------- |
+| Deprecated | Won't (this time) | –       |
 
-Users without a social account sign in with a one-time code / magic link sent to their e-mail.
-
-**Acceptance criteria**
-
-- Given a whitelisted e-mail, when the user requests a code, then an e-mail with a code and link is
-  sent in the user's UI language and the code is valid for 10 minutes.
-- Given a non-whitelisted e-mail, then the UI shows the same neutral message ("If this e-mail is
-  registered you will receive a code") – no user enumeration – and **no e-mail is sent**.
+E-mail OTP, magic-link and password-based e-mail sign-in are not supported. Sign-in is passwordless
+and uses the OAuth providers listed in FR-AUTH-001. E-mail remains the whitelist identity and may be
+used for service notifications.
 
 ### FR-AUTH-003 – Whitelist enforcement
 

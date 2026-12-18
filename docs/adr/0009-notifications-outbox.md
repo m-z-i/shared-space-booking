@@ -1,6 +1,6 @@
 # ADR-0009 – Notifications via outbox, push-first
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0013
 - **Date:** 2026-11-30
 
 ## Context

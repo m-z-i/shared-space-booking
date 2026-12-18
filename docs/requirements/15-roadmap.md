@@ -9,12 +9,12 @@
 
 - FR-AUTH-001…004, 006 – login + whitelist enforcement
 - FR-WL-001…005 – whitelist admin
-- FR-RES-001…004 – resource admin, maintenance windows
-- FR-BOOK-001…004, 006 – availability, booking, cancellation, calendar
-- FR-CHK-001…006 – check-in/out, no-show release
-- FR-NOTIF-001…007 – push + e-mail with budget guard
+- FR-RES-001…004, 006 – resource admin, maintenance and cleaning windows
+- FR-BOOK-001…004, 006, 008 – availability, flexible booking with guests, cancellation, calendar export, waitlist
+- FR-CHK-002, 004 – optional check-in and user-initiated early end
+- FR-NOTIF-001…008 – push + e-mail with budget guard, waitlist offers
 - FR-ADM-001…004 – dashboard, reservations, settings, audit
-- FR-PROF-001…004 – profile, 5 languages, theme, GDPR
+- FR-PROF-001…005 – profile (apartment code, visibility), 5 languages, theme, GDPR
 - FR-PWA-001…004 – install, offline, update, push handling
 - Layout from owner (OQ-011)
 
@@ -25,5 +25,4 @@
 
 ## Later
 
-- FR-BOOK-008 waitlist
 - Door/lock integration, guest passes, payments (out of scope today)
