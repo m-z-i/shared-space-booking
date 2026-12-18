@@ -6,8 +6,9 @@
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Admins can add, edit and deactivate whitelist entries: e-mail, display label (e.g. "Building B /
-4th floor"), role (`tenant` / `admin`), active flag, note.
+Admins can add, edit and deactivate whitelist entries: e-mail, apartment code
+(`<building_letter><floor><apartment_no>`, e.g. `E23`; shown on the user's profile, FR-PROF-001),
+display label (e.g. "Building B / 4th floor"), role (`tenant` / `admin`), active flag, note.
 
 **Acceptance criteria**
 
@@ -23,8 +24,8 @@ Admins can add, edit and deactivate whitelist entries: e-mail, display label (e.
 | -------- | -------- | ------- |
 | Approved | Should   | MVP     |
 
-Admins can paste or upload a CSV (`email,label,role`) to add many entries at once, with a preview
-showing new / duplicate / invalid rows before committing.
+Admins can paste or upload a CSV (`email,apartment_code,label,role`) to add many entries at once,
+with a preview showing new / duplicate / invalid rows before committing.
 
 ### FR-WL-003 – Search & filter
 
@@ -32,8 +33,8 @@ showing new / duplicate / invalid rows before committing.
 | -------- | -------- | ------- |
 | Approved | Should   | MVP     |
 
-The whitelist view supports search by e-mail/label and filtering by role, active status and
-"has signed in".
+The whitelist view supports search by e-mail/apartment code/label and filtering by role, active
+status and "has signed in".
 
 ### FR-WL-004 – Last admin protection
 

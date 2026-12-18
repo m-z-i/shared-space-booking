@@ -12,9 +12,13 @@ erDiagram
     RESOURCES ||--o{ RESERVATIONS : "is booked in"
     RESOURCES ||--o{ RESOURCE_OPENING_HOURS : "open during"
     RESOURCES ||--o{ MAINTENANCE_WINDOWS : "blocked by"
+    RESOURCES ||--o{ RESOURCE_CLEANING_WINDOWS : "cleaned during"
+    RESOURCES ||--o{ WAITLIST_ENTRIES : "queued for"
+    PROFILES ||--o{ WAITLIST_ENTRIES : joins
 
     ALLOWED_EMAILS {
         citext email PK
+        text apartment_code
         text label
         app_role role
         boolean active
@@ -23,12 +27,13 @@ erDiagram
     PROFILES {
         uuid id PK
         citext email
-        text display_name
+        text full_name
+        text phone
+        boolean profile_public
         text locale
         text theme
         boolean notify_push
         boolean notify_email_confirmation
-        boolean notify_email_reminder
         int reminder_minutes
     }
     RESOURCES {
@@ -36,14 +41,12 @@ erDiagram
         text key UK
         resource_category category
         booking_mode booking_mode
-        int capacity
+        int capacity "null = unlimited"
         jsonb name
         jsonb description
-        int slot_minutes
         int min_minutes
         int max_minutes
         int advance_days
-        boolean requires_checkin
         boolean allow_parallel_booking
         boolean active
         int sort_order
@@ -66,14 +69,29 @@ erDiagram
         uuid user_id FK
         tstzrange period
         boolean exclusive
+        int party_size
         reservation_status status
         timestamptz checked_in_at
-        checkin_method checkin_method
-        boolean checkin_inside
-        int checkin_distance_m
-        int checkin_accuracy_m
         timestamptz ended_at
         text cancel_reason
+    }
+    RESOURCE_CLEANING_WINDOWS {
+        uuid id PK
+        uuid resource_id FK
+        smallint iso_weekday
+        time starts_at
+        time ends_at
+    }
+    WAITLIST_ENTRIES {
+        uuid id PK
+        uuid resource_id FK
+        uuid user_id FK
+        tstzrange period
+        boolean exclusive
+        int party_size
+        waitlist_status status
+        timestamptz offer_expires_at
+        timestamptz created_at
     }
     PUSH_SUBSCRIPTIONS {
         uuid id PK
@@ -95,11 +113,10 @@ erDiagram
     SETTINGS {
         boolean id PK
         text timezone
-        float geofence_lat
-        float geofence_lng
-        int geofence_radius_m
         int max_future_bookings
         int max_per_resource_per_day
+        int time_step_minutes
+        int waitlist_offer_minutes
         int email_daily_budget
     }
     AUDIT_LOG {
@@ -116,12 +133,28 @@ erDiagram
 
 ## Key design points
 
-- **Double-booking prevention** (ADR-0006): `reservations` has an exclusion constraint
+- **Double-booking prevention** (ADR-0006, refined by ADR-0012): `reservations` has an exclusion constraint
   `EXCLUDE USING gist (resource_id WITH =, period WITH &&) WHERE (exclusive AND status IN ('booked','checked_in'))`.
-  `exclusive` is copied from the resource at insert time. Shared resources (gym) are guarded by
-  `create_reservation()` which locks the resource row and checks concurrent count per slot.
+  `exclusive` is true for `exclusive` resources and for sauna bookings made as exclusive. Shared
+  capacity (gym, shared sauna use) and the exclusive-vs-shared check of `exclusive_or_shared`
+  resources are guarded by `create_reservation()`, which locks the resource row and checks that
+  the sum of `party_size` never exceeds `capacity` at any moment of the period. `capacity` null
+  (pool) skips the check.
+- **Flexible times:** periods are free `tstzrange` values on `settings.time_step_minutes` (5) boundaries;
+  there are no slot tables or slot lengths.
+- **Cleaning windows** are recurring weekly per resource and block bookings like maintenance windows.
+- **Waitlist:** `waitlist_entries` are written only through SECURITY DEFINER RPCs (join, leave,
+  accept, decline). Cancelling/ending a reservation triggers offer matching in FIFO order; a pg_cron
+  job expires offers after `waitlist_offer_minutes` and offers the next entry. Tenants read only their own entries.
+- **Owner visibility:** other users' profile data is never readable through table RLS; reservation
+  owners are exposed via a SECURITY DEFINER view/RPC that returns only `apartment_code` for private
+  profiles (FR-PROF-005) and all details to admins. `apartment_code` lives on `allowed_emails`
+  so admins can set it before the first sign-in.
 - **All writes to `reservations` go through SECURITY DEFINER functions** (`create_reservation`,
   `cancel_reservation`, `check_in`, `check_out`); tenants have no direct INSERT/UPDATE privilege.
 - **Translations** of resource names/descriptions are stored as `jsonb` keyed by locale (`{"hu": "...", "en": "..."}`).
 - **`settings`** is a singleton row (`id boolean primary key default true check (id)`).
+- **Check-in** is optional and records only whether/when the user checked in; no location or
+  geofence data is collected. Reservations are not automatically released for missing check-in.
+- **Booking limits** are settings/resource data editable by admins, not hard-coded ceilings.
 - **Time** is stored as `timestamptz`; business rules are evaluated in `settings.timezone`.

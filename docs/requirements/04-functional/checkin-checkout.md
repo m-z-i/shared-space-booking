@@ -1,73 +1,73 @@
-# FR-CHK – Check-in / Check-out (location based)
+# FR-CHK – Check-in / Check-out (optional, no location)
 
-> **Platform constraint (ADR-0007):** a PWA can only read the device location while the app is open
-> in the foreground (no background geolocation, especially on iOS). All location checks are therefore
-> user-initiated or triggered by the user opening a notification.
+Check-in is an optional reservation status, not proof of location. The application never requests
+device location. Missing check-in does not invalidate a reservation or cause an automatic release
+or penalty.
 
-### FR-CHK-001 – Location permission
+### FR-CHK-001 – Location permission (Deprecated)
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status     | Priority          | Release |
+| ---------- | ----------------- | ------- |
+| Deprecated | Won't (this time) | –       |
 
-The app asks for location permission **only when the user first checks in** (not on startup), with
-an explanation screen beforehand. If permission is denied the user can still check in manually with
-a confirmation ("I am at the amenity"), which is flagged as `manual` for admin statistics.
+No location permission is requested. This requirement is superseded by ADR-0011.
 
-### FR-CHK-002 – Check-in
+### FR-CHK-002 – Optional check-in
 
 | Status   | Priority | Release |
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Within the check-in window (BR-010) the reservation shows a "Check in" button. On tap the app reads
-the location once (high accuracy, timeout 15 s) and the server verifies it is inside the complex
-geofence (settings: centre + radius, default 150 m).
+The tenant can check in to their own reservation during its reserved period. At reservation start,
+the app prompts the tenant to check in. Check-in is optional; the reservation remains valid if the
+tenant does not check in. No location is requested or used.
 
 **Acceptance criteria**
 
-- Given a position inside the geofence (distance − accuracy ≤ radius), then status becomes `checked_in`.
-- Given a position outside the geofence, then the user sees the distance and may retry; after 2
-  failed attempts a manual check-in is offered (FR-CHK-001).
-- Only the result (`inside: true/false`, rounded distance, accuracy, method) is stored – never raw coordinates (NFR-PRIV-002).
+- Given the tenant's own reservation is active, when they choose "Check in", then its status is
+  shown as checked in.
+- Given a reservation starts, then the tenant is prompted to check in.
+- Given the tenant does not check in, then their reservation remains valid through its scheduled
+  end unless they cancel/end it.
+- Given a reservation appears in availability, then its check-in state is distinguishable by text
+  or icon as well as color.
 
-### FR-CHK-003 – Automatic release of no-shows
+### FR-CHK-003 – Automatic release of no-shows (Deprecated)
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status     | Priority          | Release |
+| ---------- | ----------------- | ------- |
+| Deprecated | Won't (this time) | –       |
 
-If a reservation requiring check-in is not checked in by the end of the check-in window
-(start + 15 min, BR-010) it is automatically set to `no_show` and the remaining time becomes
-bookable. The user is notified (push). No-shows count towards BR-011.
+Not checking in does not release a reservation or create a no-show. The tenant may cancel or end
+their reservation under BR-008.
 
-### FR-CHK-004 – Manual check-out (early leave)
-
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
-
-While checked in, the user can tap "Check out" to end the reservation early; the remaining time is
-released immediately and the status becomes `completed` with the actual end time.
-
-### FR-CHK-005 – "Still there?" prompt
-
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Should   | MVP     |
-
-For reservations longer than 60 minutes, a push notification at mid-time asks "Still using
-{resource}?". Opening it performs a location check:
-
-- inside geofence → nothing changes;
-- outside geofence → the user is asked to confirm early check-out (one tap);
-- no response → nothing changes (we never release a checked-in reservation without user action).
-
-### FR-CHK-006 – Geofence settings
+### FR-CHK-004 – End reservation early
 
 | Status   | Priority | Release |
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Admins set the complex location (lat/lng picked on a map or typed) and radius (50–500 m). The
-complex coordinates are stored in the database (not in the public repo).
+The tenant can end their own reservation early, whether or not they checked in. The unused time is
+released immediately and the reservation is completed with its actual end time.
+
+**Acceptance criteria**
+
+- Given the tenant's own active reservation, whether checked in or not, when they end it early,
+  then its unused time becomes bookable immediately.
+- Given a different tenant's reservation, then the user cannot end it.
+
+### FR-CHK-005 – "Still there?" prompt (Deprecated)
+
+| Status     | Priority          | Release |
+| ---------- | ----------------- | ------- |
+| Deprecated | Won't (this time) | –       |
+
+No mid-reservation location check or "Still there?" prompt is used.
+
+### FR-CHK-006 – Geofence settings (Deprecated)
+
+| Status     | Priority          | Release |
+| ---------- | ----------------- | ------- |
+| Deprecated | Won't (this time) | –       |
+
+Geofence settings are not collected or stored.

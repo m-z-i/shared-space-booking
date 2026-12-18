@@ -5,18 +5,19 @@ below are processors. A privacy policy page is published in the app (FR-AUTH-006
 
 ## Data inventory
 
-| Data                                                                 | Purpose                     | Legal basis                                  | Location                                             | Retention                             |
-| -------------------------------------------------------------------- | --------------------------- | -------------------------------------------- | ---------------------------------------------------- | ------------------------------------- |
-| E-mail, whitelist label, role                                        | Access control              | Legitimate interest (residents-only service) | Supabase (EU region)                                 | Until removed from whitelist          |
-| Display name, language, preferences                                  | Service operation           | Contract / consent                           | Supabase                                             | Until account deletion                |
-| OAuth identity (provider, provider user id)                          | Authentication              | Contract                                     | Supabase Auth                                        | Until account deletion                |
-| Reservations                                                         | Service operation, fair use | Legitimate interest                          | Supabase                                             | 12 months, then archived (anonymised) |
-| Check-in result (inside/outside, rounded distance, accuracy, method) | No-show handling            | Legitimate interest                          | Supabase                                             | With reservation                      |
-| **Raw GPS coordinates**                                              | Geofence check              | Consent (browser permission)                 | **Processed in-memory only, never stored or logged** | 0                                     |
-| Push subscription endpoint + keys                                    | Push notifications          | Consent                                      | Supabase                                             | Until unsubscribed/expired            |
-| Audit log                                                            | Security, accountability    | Legitimate interest                          | Supabase                                             | 12 months                             |
-| Error reports (no PII)                                               | Reliability                 | Legitimate interest                          | Sentry                                               | 30 days                               |
-| Backups                                                              | Disaster recovery           | Legitimate interest                          | Cloudflare R2 (encrypted)                            | ≤ 12 months                           |
+| Data                                               | Purpose                                                      | Legal basis                                  | Location                  | Retention                             |
+| -------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------- | ------------------------- | ------------------------------------- |
+| E-mail, whitelist label, role, apartment code      | Access control, identifying the apartment at reservations    | Legitimate interest (residents-only service) | Supabase (EU region)      | Until removed from whitelist          |
+| Full name, phone (optional), language, preferences | Service operation                                            | Contract / consent                           | Supabase                  | Until account deletion                |
+| Profile visibility (public/private)                | Controls sharing of name, phone, e-mail with other residents | Consent (public = opt-in; default private)   | Supabase                  | Until account deletion                |
+| OAuth identity (provider, provider user id)        | Authentication                                               | Contract                                     | Supabase Auth             | Until account deletion                |
+| Reservations                                       | Service operation, fair use                                  | Legitimate interest                          | Supabase                  | 12 months, then archived (anonymised) |
+| Waitlist entries                                   | Fair allocation of freed capacity                            | Contract                                     | Supabase                  | Until requested start, then deleted   |
+| Check-in status and timestamp                      | Show reservation occupancy                                   | Contract                                     | Supabase                  | With reservation                      |
+| Push subscription endpoint + keys                  | Push notifications                                           | Consent                                      | Supabase                  | Until unsubscribed/expired            |
+| Audit log                                          | Security, accountability                                     | Legitimate interest                          | Supabase                  | 12 months                             |
+| Error reports (no PII)                             | Reliability                                                  | Legitimate interest                          | Sentry                    | 30 days                               |
+| Backups                                            | Disaster recovery                                            | Legitimate interest                          | Cloudflare R2 (encrypted) | ≤ 12 months                           |
 
 ## Processors
 
@@ -29,7 +30,11 @@ payloads only), Sentry (EU region).
 - Access & portability: profile → "Download my data" (JSON).
 - Erasure: profile → "Delete my account" (FR-PROF-004); admins can also delete.
 - Rectification: profile / admin.
-- Objection to location use: deny browser permission → manual check-in.
+- Check-in is optional and does not request or process location.
+- Other residents see only the apartment code of a reservation owner unless the owner made their
+  profile public (FR-PROF-005); admins see all details.
+- Calendar exports (`.ics`, Google Calendar link) contain only the user's own reservation and no
+  other residents' data.
 
 ## Push payload privacy
 

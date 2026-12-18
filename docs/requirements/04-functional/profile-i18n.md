@@ -6,8 +6,17 @@
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Users can view their e-mail, set a display name (shown to others if OQ-005 allows), choose language
-and theme, manage notification preferences (FR-NOTIF-006) and sign out.
+Users can view and edit their profile and sign out. Profile data:
+
+| Field          | Set by | Required | Notes                                                                                    |
+| -------------- | ------ | -------- | ---------------------------------------------------------------------------------------- |
+| Apartment code | admin  | yes      | `<building_letter><floor><apartment_no>`, e.g. `E23` (FR-WL-001); read-only for the user |
+| Full name      | user   | yes      |                                                                                          |
+| E-mail address | login  | yes      | Whitelisted identity; read-only                                                          |
+| Phone number   | user   | no       |                                                                                          |
+| Visibility     | user   | yes      | public / private, default **private** (FR-PROF-005)                                      |
+
+Users also choose language and theme and manage notification preferences (FR-NOTIF-006).
 
 ### FR-PROF-002 – Languages
 
@@ -42,3 +51,25 @@ Light, dark and "system" themes.
 Users can download their data (JSON) and request deletion of their account (GDPR, see
 [12-privacy-gdpr.md](../12-privacy-gdpr.md)). Deletion removes profile, push subscriptions and
 anonymises past reservations.
+
+### FR-PROF-005 – Profile visibility
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+Users set their profile to **public** or **private** (default private). Other tenants see the
+owner of a reservation (FR-BOOK-001) as follows; admins always see all details.
+
+| Viewer       | Private profile | Public profile                           |
+| ------------ | --------------- | ---------------------------------------- |
+| Other tenant | Apartment code  | Apartment code, full name, phone, e-mail |
+| Admin        | All details     | All details                              |
+
+**Acceptance criteria**
+
+- Given a private profile, when another tenant views its reservation, then only the apartment code
+  is returned by the API (not merely hidden in the UI).
+- Given the user switches to private, then other tenants no longer receive their name, phone or
+  e-mail, also for existing reservations.
+- Given an admin, then full details are shown regardless of the setting.

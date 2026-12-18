@@ -2,7 +2,7 @@
 
 A free-to-host Progressive Web App for the residents of a 200-apartment complex to reserve shared
 amenities – 2 fitness bicycles, 2 treadmills, 1 elliptical trainer, the gym space (max. 5 people),
-the common relax room, the sauna and the garden BBQ – with location-based check-in, push/e-mail
+the common relax room, the sauna (4 places), the garden BBQ and the pool – with location-based check-in, push/e-mail
 notifications, an admin area and 5 UI languages (hu, en, de, fr, es).
 
 > Status: **foundation** – requirements, architecture decisions, AI agent harness, database schema
@@ -14,6 +14,8 @@ notifications, an admin area and 5 UI languages (hu, en, de, fr, es).
 | ----------------------------------------------------- | ---------------------------------------------------------- |
 | Requirements (FR / NFR / BR), open questions, roadmap | [docs/requirements](docs/requirements/README.md)           |
 | Architecture decision records                         | [docs/adr](docs/adr/0001-record-architecture-decisions.md) |
+| Manual setup: publish the app skeleton first          | [manual-deployment.md](docs/manual-deployment.md)          |
+| Production setup: all external services               | [production-setup.md](docs/production-setup.md)            |
 | Instructions for AI agents                            | [AGENTS.md](AGENTS.md)                                     |
 
 ## Tech stack (all free tiers)
@@ -63,29 +65,10 @@ Typical flow: describe a need → **requirements-analyst** writes FR/BR → **ar
 
 ## Production setup (owner checklist)
 
-1. **Supabase** – create `dev` and `prod` projects (EU region). In each:
-   - Auth → Providers: enable Google, Facebook, Azure (Microsoft, tenant `common`) and Email.
-   - Auth → Hooks: _Custom Access Token_ → `public.custom_access_token_hook`; _Send Email_ → Edge
-     Function `auth-send-email` (copy the hook secret).
-   - Auth → URL configuration: site URL = the Cloudflare Pages URL.
-   - Vault: `dispatch_url` (= `https://<ref>.supabase.co/functions/v1/dispatch-notifications`) and
-     `cron_secret` (random string, same as Edge secret `CRON_SECRET`).
-   - Edge Function secrets from `supabase/functions/.env.example`; deploy both functions.
-   - Bootstrap the first admin (FR-WL-005) in the SQL editor – never commit real addresses:
-     `insert into public.allowed_emails (email, role) values ('you@example.org', 'admin');`
-   - Set the real complex location: `update public.settings set geofence_lat = …, geofence_lng = …;`
-2. **OAuth apps** – Google Cloud, Meta for Developers and Microsoft Entra app registrations with the
-   Supabase callback URL; Meta and Microsoft need the in-app privacy policy and data-deletion URLs.
-3. **Brevo** – verify the sender address/domain and create an API key (`BREVO_API_KEY`).
-4. **Web Push** – `npx web-push generate-vapid-keys`; public key → `VITE_VAPID_PUBLIC_KEY`
-   (Cloudflare), private key → Supabase secret `VAPID_PRIVATE_KEY`.
-5. **Cloudflare Pages** – connect the GitHub repo, build command `npm run build`, output `dist`, set
-   `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY` per environment.
-6. **Backups** – create a private R2 bucket + API token, an `age` key pair (keep the private key
-   offline), and the `prod-backup` GitHub environment secrets listed in `.github/workflows/backup.yml`.
-7. **GitHub** – environments `dev`, `prod` (required reviewers) with `SUPABASE_DB_URL`; enable secret
-   scanning + push protection and branch protection on `main` (CI required).
-8. **Monitoring** – UptimeRobot HTTP monitor on the app (also keeps the free Supabase project awake).
+Step-by-step instructions for every external service (Supabase, OAuth providers, Brevo, Web Push,
+Cloudflare Pages and R2, GitHub, monitoring), the secrets register and the go-live checklist:
+[docs/production-setup.md](docs/production-setup.md). To publish only the app skeleton first, see
+[docs/manual-deployment.md](docs/manual-deployment.md).
 
 ## License
 

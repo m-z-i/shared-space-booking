@@ -1,6 +1,6 @@
 # ADR-0005 – Authentication & whitelist enforcement
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0010
 - **Date:** 2026-11-30
 
 ## Context

@@ -10,7 +10,7 @@ reservio.com).
 | --- | ---------------------------------------------------- | ------------------------------------------------ |
 | 01  | [Vision & scope](01-vision-scope.md)                 | Goals, non-goals, success metrics                |
 | 02  | [Roles & personas](02-roles-personas.md)             | Tenant, admin; permission matrix                 |
-| 03  | [Resource catalog](03-resource-catalog.md)           | The 9 reservable units and their attributes      |
+| 03  | [Resource catalog](03-resource-catalog.md)           | The 10 reservable units and their attributes     |
 | 04  | [Functional requirements](04-functional/)            | FR-\* per area, with acceptance criteria         |
 | 05  | [Non-functional requirements](05-non-functional.md)  | NFR-\* (security, a11y, performance, cost, …)    |
 | 06  | [Business rules](06-business-rules.md)               | BR-\* booking rules (proposed defaults)          |

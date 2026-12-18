@@ -3,7 +3,7 @@
 ## Problem
 
 Tenants of a 200-apartment complex share a small set of amenities (fitness devices, a gym room,
-relax room, sauna and a garden BBQ). Without a booking system usage conflicts, unfair
+relax room, sauna, a garden BBQ and a pool). Without a booking system usage conflicts, unfair
 monopolisation and no-shows are common. Commercial tools (e.g. reservio.com) cost money, are not
 tailored to a closed residential community and do not restrict access to residents.
 
@@ -15,14 +15,14 @@ administrators can manage amenities and who may use the app.
 
 ## Goals
 
-| ID  | Goal                                                    | Measure                                                 |
-| --- | ------------------------------------------------------- | ------------------------------------------------------- |
-| G-1 | Make a reservation in ≤ 3 taps from the home screen     | Usability test, median time < 30 s                      |
-| G-2 | Zero double bookings                                    | Enforced at DB level; 0 incidents                       |
-| G-3 | Only residents (whitelisted e-mails) can access         | 0 non-whitelisted sessions                              |
-| G-4 | Reduce no-shows through reminders and location check-in | No-show rate < 10 % after 3 months                      |
-| G-5 | Operate at zero hosting cost                            | Monthly bill = 0 (see [08](08-architecture-hosting.md)) |
-| G-6 | Works on any phone, tablet or desktop                   | Playwright matrix + Lighthouse PWA pass                 |
+| ID  | Goal                                                | Measure                                                 |
+| --- | --------------------------------------------------- | ------------------------------------------------------- |
+| G-1 | Make a reservation in ≤ 3 taps from the home screen | Usability test, median time < 30 s                      |
+| G-2 | Zero double bookings                                | Enforced at DB level; 0 incidents                       |
+| G-3 | Only residents (whitelisted e-mails) can access     | 0 non-whitelisted sessions                              |
+| G-4 | Make reservation occupancy status clear             | Check-in status is visible with each active reservation |
+| G-5 | Operate at zero hosting cost                        | Monthly bill = 0 (see [08](08-architecture-hosting.md)) |
+| G-6 | Works on any phone, tablet or desktop               | Playwright matrix + Lighthouse PWA pass                 |
 
 ## Expected load
 
@@ -33,11 +33,11 @@ administrators can manage amenities and who may use the app.
 
 ## In scope
 
-- Reservation of the 9 units in the [resource catalog](03-resource-catalog.md).
-- Social login (Google, Facebook, Microsoft) and e-mail one-time code, restricted to a whitelist.
+- Reservation of the 10 units in the [resource catalog](03-resource-catalog.md).
+- Passwordless social login (Google, Facebook, Microsoft), restricted to a whitelist; no e-mail login.
 - Administration: resources, whitelist, reservations, settings.
 - Push and e-mail notifications.
-- Location-based check-in / check-out with automatic release of no-shows.
+- Optional check-in and user-initiated early end/check-out; no location tracking or no-show release.
 - 5 UI languages: Hungarian (default), English, German, French, Spanish.
 - Regular encrypted database backups.
 
@@ -54,5 +54,4 @@ administrators can manage amenities and who may use the app.
 
 - **Cost:** all providers must have a free tier sufficient for the expected load (NFR-COST-001).
 - **Repository is public:** no secrets, no personal data in the repo (NFR-SEC-006).
-- **Platform:** a PWA cannot track location in the background; location checks happen only while the
-  app is open (ADR-0007).
+- **Privacy:** check-in does not request or process device location (ADR-0011).

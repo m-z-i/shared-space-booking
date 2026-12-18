@@ -19,8 +19,8 @@ preferences – default on).
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Push reminder X minutes before start (user-configurable: 15/30/60, default 30). E-mail reminder only
-if the user opted in (NFR-COST-002).
+Push reminder X minutes before start (user-configurable: 15/30/60, default 30). No e-mail reminders
+are sent; users who want calendar alarms export the reservation to their calendar (FR-BOOK-006).
 
 ### FR-NOTIF-003 – Check-in prompt
 
@@ -28,7 +28,8 @@ if the user opted in (NFR-COST-002).
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Push at reservation start: "Your {resource} reservation started – tap to check in".
+In-app and optional push prompt at the start of every reservation: "Your {resource} reservation
+started – tap to check in". Check-in remains optional (FR-CHK-002).
 
 ### FR-NOTIF-004 – Cancellation / release notices
 
@@ -37,7 +38,7 @@ Push at reservation start: "Your {resource} reservation started – tap to check
 | Approved | Must     | MVP     |
 
 Push + e-mail when an admin cancels a reservation, a resource is deactivated/blocked, or the
-user's access is removed. Push when a no-show auto-release happens.
+user's access is removed.
 
 ### FR-NOTIF-005 – Push subscription management
 
@@ -55,8 +56,8 @@ deleted automatically. On iOS the app explains that push requires "Add to Home S
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Per user: push on/off, e-mail confirmations on/off, e-mail reminders on/off (default off), reminder
-lead time. Notifications are sent in the user's preferred language.
+Per user: push on/off, e-mail confirmations on/off, reminder lead time. Notifications are sent in
+the user's preferred language.
 
 ### FR-NOTIF-007 – E-mail budget guard
 
@@ -67,3 +68,19 @@ lead time. Notifications are sent in the user's preferred language.
 E-mails are queued in an outbox table and sent by a worker that respects the daily provider limit
 (configurable, default 280/day to keep headroom). When the budget is exhausted, non-critical e-mails
 fall back to push; critical ones (access removal, admin cancellation) are deferred to the next day.
+
+### FR-NOTIF-008 – Waitlist offer
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+When a waitlist entry receives an offer (FR-BOOK-008), the user gets a push and in-app
+notification: "{resource} is free {start}–{end} – accept or decline by {deadline}". Tapping opens
+the offer with **Accept** and **Decline** actions. E-mail fallback for users without push is open
+(OQ-014).
+
+**Acceptance criteria**
+
+- Given an offer, then exactly one notification per offer is sent (outbox `dedupe_key`).
+- Given the offer expires or is declined, then the user's offer view shows it as no longer available.
