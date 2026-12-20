@@ -14,19 +14,6 @@ export async function signInWithProvider(provider: OAuthProviderId) {
   if (error) throw error;
 }
 
-/**
- * Request a one-time sign-in link/code. Always resolves the same way for unknown e-mails
- * (no user enumeration, FR-AUTH-002); the Send Email hook drops non-whitelisted recipients.
- */
-export async function signInWithEmail(email: string, locale: string) {
-  const { error } = await requireSupabase().auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: true, emailRedirectTo: redirectTo(), data: { locale } },
-  });
-  // The Send Email hook silently drops non-whitelisted recipients, so the response is identical.
-  if (error) throw error;
-}
-
 export async function signOut() {
   await requireSupabase().auth.signOut();
 }

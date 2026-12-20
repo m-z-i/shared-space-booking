@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Generates placeholder PWA icons (emerald tile with a white calendar-check) without dependencies.
+// Generates the PWA icons (teal tile with a white calendar-check) without dependencies.
 // Replace with real branding later (OQ-011). Usage: node scripts/generate-icons.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 
 const root = path.resolve(import.meta.dirname, '..');
-const BG = [5, 150, 105, 255]; // emerald-600
+const BG = [15, 118, 110, 255]; // teal-700 (#0f766e)
 const FG = [255, 255, 255, 255];
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {

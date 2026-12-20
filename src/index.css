@@ -5,15 +5,15 @@
 /* Design tokens – docs/requirements/10-ui-ux-guidelines.md */
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.99 0.003 165);
+  --background: oklch(0.985 0.005 180);
   --foreground: oklch(0.21 0.02 255);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.21 0.02 255);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.02 255);
-  --primary: oklch(0.508 0.118 165.612); /* emerald-700 – white text ≥ 4.5:1 (NFR-A11Y-001) */
+  --primary: oklch(0.511 0.086 186.4); /* teal-700 (#0f766e) – white text ≥ 4.5:1 (NFR-A11Y-001) */
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.01 165);
+  --secondary: oklch(0.96 0.01 180);
   --secondary-foreground: oklch(0.27 0.03 255);
   --muted: oklch(0.96 0.005 255);
   --muted-foreground: oklch(0.5 0.02 255);
@@ -25,7 +25,7 @@
   --warning-foreground: oklch(0.25 0.05 70);
   --border: oklch(0.92 0.01 255);
   --input: oklch(0.92 0.01 255);
-  --ring: oklch(0.596 0.145 163.2);
+  --ring: oklch(0.6 0.104 184.7);
 }
 
 .dark {
@@ -35,8 +35,8 @@
   --card-foreground: oklch(0.97 0.005 255);
   --popover: oklch(0.21 0.02 255);
   --popover-foreground: oklch(0.97 0.005 255);
-  --primary: oklch(0.765 0.177 163.2); /* emerald-400 */
-  --primary-foreground: oklch(0.2 0.03 165);
+  --primary: oklch(0.785 0.133 181.9); /* teal-400 (#2dd4bf) */
+  --primary-foreground: oklch(0.2 0.03 182);
   --secondary: oklch(0.27 0.02 255);
   --secondary-foreground: oklch(0.97 0.005 255);
   --muted: oklch(0.27 0.02 255);
@@ -49,7 +49,7 @@
   --warning-foreground: oklch(0.25 0.05 70);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.765 0.177 163.2);
+  --ring: oklch(0.785 0.133 181.9);
 }
 
 @theme inline {

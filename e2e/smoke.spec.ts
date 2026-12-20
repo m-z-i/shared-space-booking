@@ -29,12 +29,12 @@ test('[FR-PROF-002] language can be switched to Hungarian', async ({ page }) => 
   await expect(page.locator('html')).toHaveAttribute('lang', 'hu');
 });
 
-test('[FR-AUTH-001] login page offers social and e-mail sign-in @a11y', async ({ page, axe }) => {
+test('[FR-AUTH-001] login page offers the three providers @a11y', async ({ page, axe }) => {
   await page.goto('/login');
 
   for (const provider of ['Google', 'Facebook', 'Microsoft']) {
     await expect(page.getByRole('button', { name: `Continue with ${provider}` })).toBeVisible();
   }
-  await expect(page.getByLabel('E-mail address')).toBeVisible();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
   expect(await seriousViolations(axe)).toEqual([]);
 });
