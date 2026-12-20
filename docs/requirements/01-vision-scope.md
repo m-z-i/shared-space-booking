@@ -34,7 +34,8 @@ administrators can manage amenities and who may use the app.
 ## In scope
 
 - Reservation of the 10 units in the [resource catalog](03-resource-catalog.md).
-- Passwordless social login (Google, Facebook, Microsoft), restricted to a whitelist; no e-mail login.
+- Social login (Google, Facebook, Microsoft) and optional e-mail + password (off by default), restricted
+  to a whitelist.
 - Administration: resources, whitelist, reservations, settings.
 - Push and e-mail notifications.
 - Optional check-in and user-initiated early end/check-out; no location tracking or no-show release.

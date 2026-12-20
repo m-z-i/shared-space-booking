@@ -12,7 +12,7 @@ flowchart LR
         R2[("R2 bucket<br/>encrypted backups")]
     end
     subgraph SB["Supabase (free)"]
-        Auth["Auth<br/>Google / Facebook / Microsoft OAuth"]
+        Auth["Auth<br/>Google / Facebook / Microsoft OAuth<br/>optional e-mail + password"]
         DB[("Postgres<br/>RLS, pg_cron, btree_gist")]
         EF["Edge Functions<br/>send-push, send-email"]
         RT["Realtime"]

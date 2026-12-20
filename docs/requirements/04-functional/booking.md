@@ -13,8 +13,11 @@ window as a timeline – there are no predefined time blocks (BR-015). Free, par
 
 **Acceptance criteria**
 
+- The day picker scrolls horizontally from today to the last day of the resource's advance window (BR-005);
+  given an admin changes the window, then the picker covers the new range. On the home screen it covers
+  the longest window, and a resource not yet bookable on the selected day says so.
 - Availability updates in near real time (≤ 5 s) when someone else books (Supabase Realtime or refetch on focus).
-- Past times and times outside opening hours, inside maintenance windows or inside cleaning windows are not selectable.
+- Past times and times outside opening hours or season (BR-020), within the lead time (BR-019), inside maintenance windows or inside cleaning windows are not selectable.
 - A period in a maintenance window is visibly marked as under maintenance; show its reason when provided.
 - Cleaning windows (BR-016) are shown as information ("Cleaning") on the timeline.
 - For a booked period, show who owns the reservation according to the owner's profile visibility
@@ -45,7 +48,7 @@ all business rules.
 - Given the sauna with 1 + 2 guests booked as shared, then 1 place remains bookable by others and
   an exclusive sauna booking for an overlapping period is rejected.
 - Given a 3-minute or off-step time (e.g. 10:03), then the booking is rejected (BR-002, BR-015).
-- Given a booking violating BR-002…BR-009 or BR-013…BR-017, then it is rejected with a message
+- Given a booking violating BR-002…BR-009, BR-013…BR-017, BR-019 or BR-020, then it is rejected with a message
   naming the rule.
 - Given the requested period is not available on a limited-capacity resource, then the tenant is
   offered to join the waitlist (FR-BOOK-008).
@@ -140,6 +143,9 @@ stateDiagram-v2
 **Acceptance criteria**
 
 - Given the pool (unlimited capacity), then no waitlist option is shown.
+- Given only part of a waiting entry's period becomes free, then no offer is made (BR-018).
+- Given a tenant already holds the maximum number of active entries (BR-018), when they join another
+  waitlist, then it is rejected with a message naming the limit.
 - Given users A then B waiting for the same treadmill period, when the reservation is cancelled,
   then only A receives an offer.
 - Given A accepts within the offer time, then A's reservation is created via `create_reservation()`

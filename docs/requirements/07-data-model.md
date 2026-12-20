@@ -47,6 +47,9 @@ erDiagram
         int min_minutes
         int max_minutes
         int advance_days
+        int lead_minutes
+        text season_start "MM-DD, null = all year"
+        text season_end "MM-DD, null = all year"
         boolean allow_parallel_booking
         boolean active
         int sort_order
@@ -118,6 +121,7 @@ erDiagram
         int time_step_minutes
         int waitlist_offer_minutes
         int email_daily_budget
+        boolean email_password_enabled "default false"
     }
     AUDIT_LOG {
         bigint id PK
@@ -150,6 +154,9 @@ erDiagram
   owners are exposed via a SECURITY DEFINER view/RPC that returns only `apartment_code` for private
   profiles (FR-PROF-005) and all details to admins. `apartment_code` lives on `allowed_emails`
   so admins can set it before the first sign-in.
+- **Independent of the sign-in method:** app tables reference only `auth.users.id` and the whitelisted
+  e-mail, never the provider. Supabase Auth keeps password hashes in its own `auth` schema; app tables
+  never store passwords. `settings.email_password_enabled` switches e-mail + password on (ADR-0014).
 - **All writes to `reservations` go through SECURITY DEFINER functions** (`create_reservation`,
   `cancel_reservation`, `check_in`, `check_out`); tenants have no direct INSERT/UPDATE privilege.
 - **Translations** of resource names/descriptions are stored as `jsonb` keyed by locale (`{"hu": "...", "en": "..."}`).

@@ -1,6 +1,6 @@
 # ADR-0010 – Passwordless OAuth-only sign-in
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0014
 - **Date:** 2026-12-18
 - **Supersedes:** ADR-0005
 

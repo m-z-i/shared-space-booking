@@ -7,7 +7,7 @@ Read this file fully before making changes.
 
 A free-to-host PWA that lets residents of a 200-apartment complex reserve shared amenities
 (2 bikes, 2 treadmills, 1 elliptical, gym space for 5, relax room, sauna for 4, BBQ, pool). Only whitelisted
-e-mails may sign in (Google, Facebook, Microsoft, e-mail OTP). Admins manage resources and the
+e-mails may sign in (Google, Facebook, Microsoft, optional e-mail + password). Admins manage resources and the
 whitelist. Location-based check-in releases no-shows. UI in hu (default), en, de, fr, es.
 
 ## Source of truth

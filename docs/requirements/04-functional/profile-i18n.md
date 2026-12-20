@@ -8,13 +8,13 @@
 
 Users can view and edit their profile and sign out. Profile data:
 
-| Field          | Set by | Required | Notes                                                                                    |
-| -------------- | ------ | -------- | ---------------------------------------------------------------------------------------- |
-| Apartment code | admin  | yes      | `<building_letter><floor><apartment_no>`, e.g. `E23` (FR-WL-001); read-only for the user |
-| Full name      | user   | yes      |                                                                                          |
-| E-mail address | login  | yes      | Whitelisted identity; read-only                                                          |
-| Phone number   | user   | no       |                                                                                          |
-| Visibility     | user   | yes      | public / private, default **private** (FR-PROF-005)                                      |
+| Field          | Set by | Required                     | Notes                                                                                    |
+| -------------- | ------ | ---------------------------- | ---------------------------------------------------------------------------------------- |
+| Apartment code | admin  | tenants; optional for admins | `<building_letter><floor><apartment_no>`, e.g. `E23` (FR-WL-001); read-only for the user |
+| Full name      | user   | yes                          | Must be entered at first sign-in before using the app                                    |
+| E-mail address | login  | yes                          | Whitelisted identity; read-only                                                          |
+| Phone number   | user   | no                           |                                                                                          |
+| Visibility     | user   | yes                          | public / private, default **private** (FR-PROF-005)                                      |
 
 Users also choose language and theme and manage notification preferences (FR-NOTIF-006).
 

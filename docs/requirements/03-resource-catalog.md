@@ -45,6 +45,8 @@ except the pool.
 | opening hours            | per weekday from–to                      | BR-004                                     |
 | cleaning windows         | per weekday from–to (recurring)          | BR-016, shown as info in the booking view  |
 | advance window (days)    | integer                                  | BR-005                                     |
+| lead time (min)          | integer ≥ 0                              | BR-019 (default 0)                         |
+| season start / end       | optional day + month                     | BR-020; empty = all year                   |
 | active                   | boolean                                  | Inactive = hidden, no new bookings         |
 | image                    | optional URL                             | Static asset or storage                    |
 | sort order               | integer                                  | UI ordering                                |
@@ -54,5 +56,5 @@ Maintenance windows (blackouts) are stored separately and block bookings for a p
 The resource remains visible to residents and is marked as under maintenance; its reason is shown
 when provided. Check-in is optional for every reservation and is not a resource attribute.
 
-See [OQ-001](14-open-questions.md) on whether device reservations count towards the gym-space
-capacity.
+The fitness devices stand in the gym, but device reservations do not count towards the gym-space
+capacity (BR-014).

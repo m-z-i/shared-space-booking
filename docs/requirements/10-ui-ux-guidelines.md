@@ -1,7 +1,7 @@
 # 10 – UI/UX Guidelines
 
-> **Layout:** the owner will describe the screen layout later. Until then this document defines
-> principles and design tokens only. Add the layout under "Screens" when available.
+> **Layout:** all screens are confirmed by the owner (OQ-011). Start with the
+> [resident](../mockups/sample-page.html) and [admin](../mockups/admin-overview.html) sample pages.
 
 ## Principles
 
@@ -15,6 +15,20 @@
 5. **Forgiving:** confirmations for destructive actions, undo for cancellation within 5 s where possible.
 6. **Same app everywhere:** fluid layout from 320 px to 2560 px; no horizontal scrolling.
 7. **Localized by default:** layouts tolerate 30 % longer strings (German/French).
+8. **Minimal scrolling on phones:** a task that needs its own form opens as its own screen instead of
+   being placed below a list, without the bottom navigation, so the main button stays visible.
+
+## Branding
+
+Confirmed by the owner (OQ-011).
+
+| Item                         | Value                                                                                                |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| App name (hu, installed app) | Közösségi foglalás; home-screen label "Foglalás"                                                     |
+| App name (en, de, fr, es)    | Translated per language (`appName` in `src/locales/`)                                                |
+| Icon                         | White calendar with a check mark on a teal tile (`scripts/generate-icons.mjs`, `public/favicon.svg`) |
+| Brand colour                 | Teal, see `--primary` below                                                                          |
+| Hungarian wording            | The complex is called "lakópark", never "ház"                                                        |
 
 ## Design system
 
@@ -24,13 +38,17 @@
 - Tokens are CSS variables in `src/index.css` (`--background`, `--foreground`, `--primary`, …) with
   light/dark variants.
 
-| Token           | Light       | Dark        | Use                             |
-| --------------- | ----------- | ----------- | ------------------------------- |
-| `--primary`     | emerald-700 | emerald-400 | Primary actions, "free" accents |
-| `--accent`      | sky-500     | sky-400     | Highlights, selected period     |
-| `--destructive` | rose-600    | rose-400    | Cancel, errors                  |
-| `--warning`     | amber-500   | amber-400   | Partially booked, check-in due  |
-| `--radius`      | 0.875rem    | 0.875rem    | Cards, dialogs                  |
+| Token           | Light              | Dark               | Use                            |
+| --------------- | ------------------ | ------------------ | ------------------------------ |
+| `--primary`     | teal-700 `#0f766e` | teal-400 `#2dd4bf` | Brand, primary actions         |
+| `--accent`      | sky-500            | sky-400            | Highlights, selected period    |
+| `--destructive` | rose-600           | rose-400           | Cancel, errors                 |
+| `--warning`     | amber-500          | amber-400          | Partially booked, check-in due |
+| `--radius`      | 0.875rem           | 0.875rem           | Cards, dialogs                 |
+
+Availability colours: free = green, partially booked = amber, booked = hatched grey, cleaning = light
+blue, closed = pale grey. "Free" green is separate from the teal brand colour. Reference values are in
+the [sample page](../mockups/sample-page.html).
 
 Resource categories get an icon and a soft tint: fitness (dumbbell), space (sofa/sauna), outdoor (flame).
 
@@ -38,15 +56,15 @@ Resource categories get an icon and a soft tint: fitness (dumbbell), space (sofa
 
 `sm 640` · `md 768` · `lg 1024` · `xl 1280` · `2xl 1536`
 
-## Screens (to be provided by owner)
+## Screens
 
-| Screen                                                                | Status |
-| --------------------------------------------------------------------- | ------ |
-| Login                                                                 | TBD    |
-| Home / today                                                          | TBD    |
-| Resource availability                                                 | TBD    |
-| Booking confirmation                                                  | TBD    |
-| My reservations                                                       | TBD    |
-| Check-in / check-out                                                  | TBD    |
-| Profile & settings                                                    | TBD    |
-| Admin: dashboard, resources, whitelist, reservations, settings, audit | TBD    |
+| Screen                                 | Status                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Login                                  | Confirmed: [sample](../mockups/sign-in.html); provider buttons with logos, optional e-mail + password, name at first sign-in, "not on the list" message                                                                                                                                                                                                |
+| Home / today                           | Confirmed: running or next booking, scrollable day picker covering the whole advance window (BR-005), all resources grouped by location with a day bar                                                                                                                                                                                                 |
+| Resource availability and booking form | Confirmed: own screen below 1024 px, side panel from 1024 px                                                                                                                                                                                                                                                                                           |
+| Booking confirmation                   | Confirmed: [sample](../mockups/booking-confirmation.html); details, calendar export, link to my reservations                                                                                                                                                                                                                                           |
+| My reservations                        | Confirmed: [sample](../mockups/my-reservations.html); waitlist offer first, then upcoming, waitlist, past 30 days (collapsed by default)                                                                                                                                                                                                               |
+| Check-in / check-out                   | Confirmed: no own screen; the running booking's card on home and my reservations has "Check in" and "End early" (asks first)                                                                                                                                                                                                                           |
+| Profile & settings                     | Confirmed: [sample](../mockups/profile.html); theme = "follow device" toggle + dark mode toggle, changing dark mode turns "follow device" off                                                                                                                                                                                                          |
+| Admin                                  | Confirmed: "Kezelés" menu item for admins; tabs [overview](../mockups/admin-overview.html), [reservations](../mockups/admin-reservations.html), [resources](../mockups/admin-resources.html) ("Terek"), [residents](../mockups/admin-residents.html), [settings + audit log](../mockups/admin-settings.html); tables become compact cards below 768 px |

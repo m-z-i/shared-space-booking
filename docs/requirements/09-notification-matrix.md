@@ -2,15 +2,16 @@
 
 Legend: ● always · ○ if enabled in user preferences (default in brackets) · – never
 
-| Event               | Trigger                                            | In-app |  Push  |     E-mail      | Req          |
-| ------------------- | -------------------------------------------------- | :----: | :----: | :-------------: | ------------ |
-| Reservation created | user books                                         |   ●    |   –    | ○ (on) + `.ics` | FR-NOTIF-001 |
-| Reminder            | start − reminder_minutes                           |   –    | ○ (on) |        –        | FR-NOTIF-002 |
-| Check-in prompt     | start of every reservation                         |   ●    | ○ (on) |        –        | FR-NOTIF-003 |
-| Cancelled by user   | user cancels                                       |   ●    |   –    |        –        | FR-BOOK-004  |
-| Waitlist offer      | capacity frees up for the first waiting entry      |   ●    | ○ (on) |   ? (OQ-014)    | FR-NOTIF-008 |
-| Cancelled by admin  | admin cancels / resource deactivated / maintenance |   ●    |   ●    |        ●        | FR-NOTIF-004 |
-| Access removed      | whitelist entry deactivated                        |   –    |   –    |        ●        | FR-WL-001    |
+| Event                    | Trigger                                            | In-app |  Push  |      E-mail       | Req          |
+| ------------------------ | -------------------------------------------------- | :----: | :----: | :---------------: | ------------ |
+| Reservation created      | user books                                         |   ●    |   –    |  ○ (on) + `.ics`  | FR-NOTIF-001 |
+| Reminder                 | start − reminder_minutes                           |   –    | ○ (on) |         –         | FR-NOTIF-002 |
+| Check-in prompt          | start of every reservation                         |   ●    | ○ (on) |         –         | FR-NOTIF-003 |
+| Cancelled by user        | user cancels                                       |   ●    |   –    |         –         | FR-BOOK-004  |
+| Waitlist offer           | capacity frees up for the first waiting entry      |   ●    | ○ (on) | only without push | FR-NOTIF-008 |
+| Cancelled by admin       | admin cancels / resource deactivated / maintenance |   ●    |   ●    |         ●         | FR-NOTIF-004 |
+| Reservations transferred | admin transfers them to this user                  |   ●    |   ●    |         ●         | FR-WL-006    |
+| Access removed           | whitelist entry deactivated                        |   –    |   –    |         ●         | FR-WL-001    |
 
 "●" e-mails are **critical** and are never replaced by push when the e-mail budget is exhausted;
 they are deferred instead (FR-NOTIF-007).
