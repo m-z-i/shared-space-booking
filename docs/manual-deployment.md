@@ -70,7 +70,7 @@ Stop here if you only need a URL people can open to see the skeleton.
 5. In a private window, the rebuilt preview should redirect `/` to `/login`; reloading `/login`
    should still show the app. This confirms the frontend is configured, not that sign-in works.
    Before signing in, configure the auth hooks, an enabled provider and a whitelisted test account
-   per [production-setup.md](production-setup.md) §§ 4–9. Pages preview URLs
+   per [production-setup.md](production-setup.md) steps 6–11. Pages preview URLs
    are public by default; use [preview access controls](https://developers.cloudflare.com/pages/configuration/preview-deployments/#customize-preview-deployments-access)
    if only your team should see them.
 

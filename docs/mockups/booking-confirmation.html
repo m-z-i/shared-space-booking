@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sikeres foglalás – mintaoldal</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <script src="mockup.js" defer></script>
+  </head>
+  <body>
+    <svg class="sr" aria-hidden="true">
+      <symbol id="cal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4" />
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" /></symbol>
+      <symbol id="user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="gym" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10" /></symbol>
+      <symbol id="sofa" viewBox="0 0 24 24">
+        <path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11h3v4h12v-4h3v8H3zM6 19v2M18 19v2" />
+      </symbol>
+      <symbol id="heat" viewBox="0 0 24 24">
+        <path d="M4 20h16M7 16c-2-3 2-5 0-9M12 16c-2-3 2-5 0-9M17 16c-2-3 2-5 0-9" />
+      </symbol>
+      <symbol id="fire" viewBox="0 0 24 24">
+        <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 0-3 0-6 2-9z" />
+      </symbol>
+      <symbol id="pool" viewBox="0 0 24 24">
+        <path
+          d="M2 16c2 0 2 1.500 4 1.500S8 16 10 16s2 1.500 4 1.500 2-1.500 4-1.500 2 1.500 4 1.500M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 1 4 0M8 9h8"
+        />
+      </symbol>
+    </svg>
+    <header class="top">
+      <div>
+        <a class="brand" href="sample-page.html"
+          ><svg aria-hidden="true"><use href="#cal" /></svg>Közösségi foglalás</a
+        >
+      </div>
+    </header>
+    <div class="shell two">
+      <nav class="nav" aria-label="Fő navigáció">
+        <ul>
+          <li>
+            <a href="sample-page.html"
+              ><svg aria-hidden="true"><use href="#home" /></svg>Kezdőlap</a
+            >
+          </li>
+          <li>
+            <a href="my-reservations.html"
+              ><svg aria-hidden="true"><use href="#cal" /></svg>Foglalásaim</a
+            >
+          </li>
+          <li>
+            <a href="profile.html"
+              ><svg aria-hidden="true"><use href="#user" /></svg>Profil</a
+            >
+          </li>
+        </ul>
+      </nav>
+      <main>
+        <div class="done">
+          <div class="tick">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg>
+          </div>
+          <h1>Lefoglaltuk neked</h1>
+          <div class="card">
+            <div class="head">
+              <svg aria-hidden="true"><use href="#gym" /></svg>
+              <div>
+                <h2>Edzőterem</h2>
+                <p class="big">Ma 17:00–18:00</p>
+                <p>Május 15., szombat</p>
+                <p>2 hely: te és 1 vendég</p>
+              </div>
+            </div>
+          </div>
+          <h2 id="add-h">Hozzáadás a naptárhoz</h2>
+          <div class="pair" role="group" aria-labelledby="add-h">
+            <button class="btn" type="button">Google</button><button class="btn" type="button">Apple</button>
+          </div>
+          <p class="info">
+            A visszaigazolást e-mailben is elküldtük. Ha mégsem jössz, mondd le a Foglalásaim oldalon, hogy más
+            használhassa.
+          </p>
+          <a class="btn main" href="my-reservations.html">Foglalásaim</a>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

@@ -32,7 +32,8 @@ that supersedes the old one.
 | [0007](0007-foreground-geofence-checkin.md)              | Foreground-only geofence check-in                       | Superseded |
 | [0008](0008-backups-github-actions-r2.md)                | Backups via GitHub Actions to R2                        | Accepted   |
 | [0009](0009-notifications-outbox.md)                     | Notifications via outbox, push-first                    | Superseded |
-| [0010](0010-passwordless-oauth-only.md)                  | Passwordless OAuth-only sign-in                         | Accepted   |
+| [0010](0010-passwordless-oauth-only.md)                  | Passwordless OAuth-only sign-in                         | Superseded |
 | [0011](0011-optional-checkin-no-geofence.md)             | Optional check-in without geofencing                    | Accepted   |
 | [0012](0012-flexible-times-party-size-waitlist.md)       | Flexible times, party-size capacity and waitlist offers | Proposed   |
 | [0013](0013-notifications-outbox-push-only-reminders.md) | Notifications via outbox, push-only reminders           | Accepted   |
+| [0014](0014-optional-email-password-sign-in.md)          | OAuth sign-in plus optional e-mail + password           | Accepted   |

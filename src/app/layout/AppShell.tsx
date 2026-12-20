@@ -8,7 +8,7 @@ import { OfflineBanner } from './OfflineBanner';
 import { PwaUpdatePrompt } from './PwaUpdatePrompt';
 
 /**
- * Application frame. The final layout will be provided by the owner (OQ-011);
+ * Application frame. The confirmed layout (docs/mockups/) is not built yet;
  * this shell only guarantees skip link, landmarks, language switch and PWA prompts.
  */
 export function AppShell() {

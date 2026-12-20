@@ -32,7 +32,8 @@ asked whether to cancel existing future reservations (with notification) or keep
 | Approved | Must     | MVP     |
 
 Min/max duration (default minimum 10 min, BR-002), opening hours per weekday (BR-004), cleaning
-windows (BR-016, FR-RES-006) and advance window (BR-005) are configurable per resource by admins
+windows (BR-016, FR-RES-006), advance window (BR-005), lead time (BR-019) and season start/end day
+(BR-020) are configurable per resource by admins
 (defaults in [BR](../06-business-rules.md)). There are no predefined time blocks (BR-015).
 Check-in is optional for every reservation and is not a per-resource booking requirement.
 
@@ -40,6 +41,9 @@ Check-in is optional for every reservation and is not a per-resource booking req
 
 - Given an admin changes the opening hours or advance window of a resource, then new bookings are
   validated against the new values without a code change or deployment.
+- Given an admin sets a season start and end day, then bookings outside the season are rejected; given
+  the season is cleared, then the resource is bookable all year.
+- Given a resource with a lead time, then a booking starting sooner than that is rejected.
 
 ### FR-RES-004 – Maintenance windows
 

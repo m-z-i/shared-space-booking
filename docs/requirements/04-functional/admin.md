@@ -30,9 +30,10 @@ sent to the affected user (FR-NOTIF-004).
 | Approved | Must     | MVP     |
 
 Global settings: timezone (default Europe/Budapest), global booking limits (BR-006, BR-007), waitlist
-offer time (BR-018, default 30 min) and daily e-mail budget (FR-NOTIF-007). These defaults are
+offer time (BR-018, default 30 min), daily e-mail budget (FR-NOTIF-007) and the switch for e-mail +
+password sign-in (FR-AUTH-007, default off). These defaults are
 administrator-editable without a code change. Per-resource duration limits, opening hours, cleaning
-windows and advance windows are editable under FR-RES-003.
+windows, advance windows, lead times and seasons are editable under FR-RES-003.
 
 ### FR-ADM-004 – Audit log
 

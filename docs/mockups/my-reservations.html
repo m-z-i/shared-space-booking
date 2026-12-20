@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Foglalásaim – mintaoldal</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <script src="mockup.js" defer></script>
+  </head>
+  <body>
+    <svg class="sr" aria-hidden="true">
+      <symbol id="cal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4" />
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" /></symbol>
+      <symbol id="user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="gym" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10" /></symbol>
+      <symbol id="sofa" viewBox="0 0 24 24">
+        <path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11h3v4h12v-4h3v8H3zM6 19v2M18 19v2" />
+      </symbol>
+      <symbol id="heat" viewBox="0 0 24 24">
+        <path d="M4 20h16M7 16c-2-3 2-5 0-9M12 16c-2-3 2-5 0-9M17 16c-2-3 2-5 0-9" />
+      </symbol>
+      <symbol id="fire" viewBox="0 0 24 24">
+        <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 0-3 0-6 2-9z" />
+      </symbol>
+      <symbol id="pool" viewBox="0 0 24 24">
+        <path
+          d="M2 16c2 0 2 1.500 4 1.500S8 16 10 16s2 1.500 4 1.500 2-1.500 4-1.500 2 1.500 4 1.500M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 1 4 0M8 9h8"
+        />
+      </symbol>
+    </svg>
+    <header class="top">
+      <div>
+        <a class="brand" href="sample-page.html"
+          ><svg aria-hidden="true"><use href="#cal" /></svg>Közösségi foglalás</a
+        >
+      </div>
+    </header>
+    <div class="shell two">
+      <nav class="nav" aria-label="Fő navigáció">
+        <ul>
+          <li>
+            <a href="sample-page.html"
+              ><svg aria-hidden="true"><use href="#home" /></svg>Kezdőlap</a
+            >
+          </li>
+          <li>
+            <a href="my-reservations.html" aria-current="page"
+              ><svg aria-hidden="true"><use href="#cal" /></svg>Foglalásaim</a
+            >
+          </li>
+          <li>
+            <a href="profile.html"
+              ><svg aria-hidden="true"><use href="#user" /></svg>Profil</a
+            >
+          </li>
+        </ul>
+      </nav>
+      <main>
+        <h1>Foglalásaim</h1>
+        <h2 class="group">Felszabadult egy hely</h2>
+        <div class="card offer">
+          <div class="head">
+            <svg aria-hidden="true"><use href="#gym" /></svg>
+            <div>
+              <h3>Futópad (bal)</h3>
+              <p class="when">Holnap 18:00–19:00</p>
+              <small>Válaszolj 15:35-ig, utána a következő várakozó kapja meg.</small>
+            </div>
+          </div>
+          <div class="acts">
+            <button class="btn main" type="button">Elfogadom</button
+            ><button class="btn" type="button">Nem kérem</button>
+          </div>
+        </div>
+        <h2 class="group">Aktuális és közelgő <span class="count">(legfeljebb 3-ból 2)</span></h2>
+        <p class="sub" role="status" id="ended"></p>
+        <ul class="cards">
+          <li class="card" data-active>
+            <div class="head">
+              <svg aria-hidden="true"><use href="#gym" /></svg>
+              <div>
+                <h3>Futópad (bal)</h3>
+                <p class="when">Most tart, 15:45-ig</p>
+                <small data-state role="status">Itt vagy? Jelentkezz be, ha szeretnél.</small>
+              </div>
+            </div>
+            <div class="acts">
+              <button class="btn main" type="button" data-checkin>Bejelentkezés</button
+              ><button
+                class="btn"
+                type="button"
+                data-dialog="end-d"
+                data-what="Futópad (bal): a 15:45-ig hátralévő időt más is lefoglalhatja."
+              >
+                Befejezem
+              </button>
+            </div>
+          </li>
+          <li class="card">
+            <div class="head">
+              <svg aria-hidden="true"><use href="#gym" /></svg>
+              <div>
+                <h3>Edzőterem</h3>
+                <p class="when">Ma 17:00–18:00</p>
+                <small>2 hely: te és 1 vendég</small>
+              </div>
+            </div>
+            <div class="acts">
+              <button
+                class="btn"
+                type="button"
+                data-dialog="cal-d"
+                data-what="Edzőterem, Ma 17:00–18:00"
+                aria-label="Naptárba: Edzőterem"
+              >
+                Naptárba</button
+              ><button
+                class="btn danger"
+                type="button"
+                data-dialog="cancel-d"
+                data-what="Edzőterem, Ma 17:00–18:00"
+                aria-label="Lemondás: Edzőterem"
+              >
+                Lemondás
+              </button>
+            </div>
+          </li>
+        </ul>
+        <h2 class="group">Várólista</h2>
+        <ul class="cards">
+          <li class="card">
+            <div class="head">
+              <svg aria-hidden="true"><use href="#fire" /></svg>
+              <div>
+                <h3>Grillező</h3>
+                <p class="when">Május 22., szombat 14:00–18:00</p>
+                <small>Értesítünk, ha felszabadul.</small>
+              </div>
+            </div>
+            <div class="acts"><button class="btn" type="button">Kilépés a várólistáról</button></div>
+          </li>
+        </ul>
+        <details class="past">
+          <summary>Elmúlt 30 nap</summary>
+          <ul class="list">
+            <li>
+              <div><b>Edzőterem</b><small>Május 12., szerda 18:00–19:00</small></div>
+              <span class="state">Teljesült</span>
+            </li>
+            <li>
+              <div><b>Medence</b><small>Május 9., vasárnap 14:00–16:00</small></div>
+              <span class="state">Teljesült</span>
+            </li>
+            <li>
+              <div><b>Közös pihenőszoba</b><small>Május 7., péntek 17:00–19:00</small></div>
+              <span class="state">Lemondva</span>
+            </li>
+          </ul>
+        </details>
+        <dialog id="cancel-d" aria-labelledby="cancel-h">
+          <h2 id="cancel-h">Lemondod a foglalást?</h2>
+          <p class="what"></p>
+          <form method="dialog" class="acts">
+            <button class="btn">Megtartom</button><button class="btn danger">Lemondom</button>
+          </form>
+        </dialog>
+        <dialog id="cal-d" aria-labelledby="cal-h">
+          <h2 id="cal-h">Hozzáadás a naptárhoz</h2>
+          <p class="what"></p>
+          <form method="dialog" class="acts">
+            <button class="btn">Google</button><button class="btn">Apple</button>
+          </form>
+        </dialog>
+        <dialog id="end-d" aria-labelledby="end-h">
+          <h2 id="end-h">Befejezed most?</h2>
+          <p class="what"></p>
+          <form method="dialog" class="acts">
+            <button class="btn">Még maradok</button><button class="btn main" data-end>Befejezem</button>
+          </form>
+        </dialog>
+      </main>
+    </div>
+  </body>
+</html>

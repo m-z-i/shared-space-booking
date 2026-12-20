@@ -1,376 +1,401 @@
-# Production setup: all external services
+# Service setup guide: step by step
 
-Manual, owner-only steps to run the finished app for residents. To publish only the skeleton first,
-use [manual-deployment.md](manual-deployment.md). Agents must not perform these steps
-(AGENTS.md rule 10); never commit any value marked _secret_ below.
+Register and connect every external service the app needs. Work from top to bottom: each step uses
+values saved in an earlier one. Only the owner does these steps, never an AI agent (AGENTS.md rule 10).
 
-> **Do not treat service setup as app readiness.** The repository is currently a foundation, not a
-> resident-ready product: required feature screens and flows are still being built. Finish the
-> application and legal pages, resolve the open product decisions below, and pass the project
-> quality checks before using production data.
+| Part                                            | Steps | When                                                             |
+| ----------------------------------------------- | ----- | ---------------------------------------------------------------- |
+| [A. Test environment](#part-a-test-environment) | 1–12  | **Now.** Test data only.                                         |
+| [B. Production](#part-b-production)             | 13–20 | When the app features and legal pages are finished (see step 13) |
 
-## 0. Before you start
+Everything is free except the optional domain (~€10/year). Cloudflare R2 (step 17) and possibly
+Microsoft (step 15) ask for a payment card even on the free tier.
 
-| Item                                                    | Why                                                                                                                                       |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Password manager entry "Shared Space Booking"           | Store every secret listed in [§ 14](#14-secrets-register) there, one entry per environment (dev / prod).                                  |
-| Shared admin mailbox (e.g. `booking-admin@<domain>`)    | Owner of all service accounts, so access survives a change of administrator. Enable 2FA on every account.                                 |
-| Decide OQ-007 (data controller) and OQ-012 (domain)     | Legal pages and Meta/Microsoft registrations need the controller's name; Brevo needs a domain you control ([§ 6](#6-brevo-e-mail)).       |
-| App features: legal pages (FR-AUTH-006)                 | Meta and Microsoft require public privacy-policy and data-deletion URLs. Not built yet – register Google first, Meta/Microsoft once live. |
-| Local tools: Node ≥ 22, `npx supabase`, `age`, `winget` | `winget install FiloSottile.age` on Windows. Supabase CLI runs via `npx supabase` from the repository.                                    |
+**Two rules**
 
-Order matters: each step uses values produced by earlier steps.
+- Save every value marked 🔑 in your password manager. Never commit it or put it in a `VITE_*` variable.
+- Keep test (`dev`) and production (`prod`) values separate. Never mix them.
 
-### Resolve product decisions before accepting residents
+**Placeholders used below**
 
-The proposed values in these open questions are not approved production settings. The owner should
-confirm or decide them before configuring the corresponding feature; do not silently assume the
-proposals are final.
+| Placeholder | Meaning                                                                       | Known after |
+| ----------- | ----------------------------------------------------------------------------- | ----------- |
+| `<domain>`  | Your own domain, if you buy one                                               | Step 2      |
+| `<app>`     | App URL without trailing slash, e.g. `https://shared-space-booking.pages.dev` | Step 3      |
+| `<ref>`     | Supabase project reference: the first part of `https://<ref>.supabase.co`     | Step 4      |
 
-| Open question   | Decision to confirm                                                                                |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| OQ-001–003, 005 | Device/gym capacity; booking durations and opening hours; guest/party-size rules; booking privacy. |
-| OQ-007          | Legal data controller and the privacy policy, imprint, and data-deletion content/URLs.             |
-| OQ-009–010      | Sauna lead time and BBQ hours/season.                                                              |
-| OQ-011          | Final app name, logo, colours, and layout.                                                         |
-| OQ-012          | Whether to use the free `pages.dev` hostname or a custom domain.                                   |
+---
 
-Also resolve the data-retention discrepancy before go-live: the privacy/backup requirements describe
-12-month reservation archiving/anonymisation, while the current `apply_retention()` migration deletes
-reservations older than 12 months. Confirm the policy and align implementation and published legal
-text; external-service setup does not resolve this.
+## Part A: Test environment
 
-| Step | Service                                  | Cost                                   |
-| ---: | ---------------------------------------- | -------------------------------------- |
-|    1 | Domain (optional, recommended)           | ~€10/year (OQ-012)                     |
-|    2 | Supabase dev + prod projects             | Free                                   |
-|    3 | GitHub environments + migrations         | Free (public repo)                     |
-|    4 | Supabase data and Vault                  | Free                                   |
-|    5 | Web Push keys                            | Free                                   |
-|    6 | Brevo e-mail                             | Free (300/day)                         |
-|    7 | Edge Functions                           | Free                                   |
-|    8 | Supabase Auth settings and hooks         | Free                                   |
-|    9 | OAuth: Google, Facebook, Microsoft       | Free                                   |
-|   10 | Cloudflare Pages production              | Free                                   |
-|   11 | Cloudflare R2 + `age` backups            | Free tier; R2 activation asks for card |
-|   12 | GitHub repository hardening              | Free                                   |
-|   13 | Monitoring: UptimeRobot (+ Sentry later) | Free                                   |
+### Step 1. Prepare your computer and mailbox
 
-Placeholders: `<ref>` = Supabase project reference, `<app>` = production URL without trailing slash
-(e.g. `https://shared-space-booking.pages.dev` or `https://booking.<domain>`).
+1. Create a shared admin mailbox and use it to sign up everywhere, so access survives a change of
+   administrator. Turn on 2FA for every account.
+2. In your password manager, create two entries: `Shared Space Booking – dev` and `… – prod`.
+3. Install Node 22 or newer, then run `npm ci` in the repository folder.
 
-## 1. Domain (optional, recommended)
+### Step 2. Buy a domain (optional, recommended)
 
-Without your own domain, Brevo cannot authenticate the sender and notification e-mails will
-often land in spam or be rejected. Google, Facebook and Microsoft login and push work without it.
+Without a domain, e-mails (including registration codes) will often land in spam or be rejected. Google,
+Facebook and Microsoft login and push notifications work without one. Decided (OQ-012): start on
+`pages.dev` and set up the domain at go-live.
 
-1. Cloudflare dashboard → **Domain Registration → Register Domains**; buy the domain (at-cost price).
-   A domain bought elsewhere can instead be added via **Add a domain** and its name servers changed.
-2. Decide the app hostname now, e.g. `booking.<domain>`; it becomes `<app>` everywhere below.
+1. Open the [Cloudflare dashboard](https://dash.cloudflare.com/) and create an account if needed.
+2. Go to **Domain Registration → Register Domains** and buy the domain.
+   If you already own one elsewhere, choose **Add a domain** and change its name servers as shown.
 
-## 2. Supabase dev and production projects
+### Step 3. Cloudflare Pages: host the app
 
-The free plan allows 2 active projects, one for **dev/previews** and one for **prod**. If the dev
-project has not already been created, create it first using the same settings below. Keep its
-credentials separate from production throughout this guide.
+1. Follow [manual-deployment.md](manual-deployment.md) §§ 1–3. Skip this if the app is already online.
+2. Save the production URL, e.g. `https://<project>.pages.dev`.
+3. Push a branch and open a pull request. Cloudflare builds a preview at a fixed address such as
+   `https://<branch>.<project>.pages.dev`. Save it: this is `<app>` for the test environment.
+   Keep using the same branch for testing.
+4. Go to **Settings → General → Enable access policy** so only your team can open previews.
 
-For each project, in [supabase.com/dashboard](https://supabase.com/dashboard) → **New project**:
+### Step 4. Supabase: create the test database
 
-1. Create `ssb-dev` first, then `ssb-prod`; choose **Central EU (Frankfurt)** for both and generate
-   a unique strong database password for each → store both as _secrets_.
-2. **Project Settings → API Keys**: record the Project URL `https://<ref>.supabase.co` and
-   **publishable** (or legacy `anon`) key. Treat the **secret** / `service_role` key as _secret_
-   (Supabase injects the latter into Edge Functions; never put it in Cloudflare or the browser).
-3. **Connect → Session pooler**: copy that project's connection string
-   (`postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`),
-   URL-encode the password if needed → that environment's `SUPABASE_DB_URL` (_secret_).
-4. **Database → Settings**: enable **Enforce SSL**. Keep the dev and production Project URLs, keys,
-   pooler strings, and passwords clearly labelled; do not interchange them.
+1. Sign up at [supabase.com/dashboard](https://supabase.com/dashboard) and click **New project**.
+2. Name it `ssb-dev`, choose region **Central EU (Frankfurt)**, and set a long password of letters
+   and digits only (other characters must be URL-encoded later). Save it 🔑.
+3. Go to **Project Settings → API Keys**. Save the **Project URL** and the **publishable** (or legacy
+   `anon`) key. Do not copy the secret / `service_role` key anywhere; Supabase uses it internally.
+4. Click **Connect → Session pooler**. Copy the connection string, replace the password placeholder,
+   and save it as `SUPABASE_DB_URL` 🔑.
+5. Go to **Database → Settings** and turn on **Enforce SSL**.
 
-## 3. GitHub environments and migrations
+### Step 5. GitHub: create the tables
 
-GitHub → repository **Settings → Environments**:
+1. In the GitHub repository, open **Settings → Environments → New environment** and name it `dev`.
+2. Under **Deployment branches**, allow only `main`.
+3. Add the environment secret `SUPABASE_DB_URL` with the value from step 4.
+4. Open **Actions → migrate → Run workflow**. Choose branch `main` and target `dev`.
 
-| Environment   | Protection                                               | Secrets                                                                                                                                                               |
-| ------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev`         | Deployment branches: `main`                              | `SUPABASE_DB_URL` (dev)                                                                                                                                               |
-| `prod`        | Required reviewer: owner; deployment branches: `main`    | `SUPABASE_DB_URL` (prod)                                                                                                                                              |
-| `prod-backup` | Deployment branches: `main` (no reviewer – runs nightly) | `SUPABASE_DB_URL` (prod), `AGE_RECIPIENT`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` – added in [§ 11](#11-backups-cloudflare-r2--age) |
+**Check:** the _Dry run_ and _Apply migrations_ steps are both green. Later migrations reach `dev`
+automatically when they are merged to `main`.
 
-Apply the schema: **Actions → migrate → Run workflow** → branch `main`, target `prod` → approve the
-deployment. Check that _Dry run_ lists the migrations and _Apply migrations_ succeeds.
-For dev, the workflow applies migrations automatically when migration files are merged to `main`;
-to initialize a newly created dev project immediately, run the same workflow manually with target
-`dev`. Both projects must have their own `SUPABASE_DB_URL` secret in their matching GitHub environment.
-Never run `seed.sql` against prod: it contains fake users.
+### Step 6. Generate keys on your computer
 
-## 4. Supabase data and Vault (prod SQL editor)
-
-Run in **SQL Editor** of the **prod** project. Generate the cron secret locally first:
-`node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` → `CRON_SECRET` (_secret_).
-
-```sql
--- Edge Function dispatcher (ADR-0013) – values are not stored in git
-select vault.create_secret('https://<ref>.supabase.co/functions/v1/dispatch-notifications', 'dispatch_url');
-select vault.create_secret('<CRON_SECRET>', 'cron_secret');
-
--- First administrator (FR-WL-005) – your real address, typed here only
-insert into public.allowed_emails (email, role) values ('<owner e-mail>', 'admin');
-
-```
-
-- **Resources:** until the admin resource screens exist, copy only the _Resources_ and _Opening hours_
-  blocks of [seed.sql](../supabase/seed.sql) into the prod SQL editor, after confirming the values
-  in OQ-002 and other related open questions. Do this only once. Do not copy the _Settings_,
-  _Whitelist_ or _Local password users_ blocks.
-- **Dev test data:** add only the approved resources/opening hours to dev as needed, and add your
-  test/admin address to dev's `allowed_emails`. Keep dev test accounts and all production accounts
-  separate. Do not run `seed.sql` against prod.
-- **Check jobs:** `select jobname, schedule from cron.job;` → 4 jobs
-  (`reservation-lifecycle`, `dispatch-notifications`, `cleanup-orphan-users`, `retention`).
-- Repeat the Vault step in the **dev** project with dev values (different `CRON_SECRET`).
-
-## 5. Web Push (VAPID) keys
-
-Run once per environment (dev and prod use different keys):
+Run both commands and save the results:
 
 ```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 npx web-push generate-vapid-keys
 ```
 
-| Value       | Goes to                                                                            |
-| ----------- | ---------------------------------------------------------------------------------- |
-| Public key  | Cloudflare `VITE_VAPID_PUBLIC_KEY` **and** Supabase Edge secret `VAPID_PUBLIC_KEY` |
-| Private key | Supabase Edge secret `VAPID_PRIVATE_KEY` only (_secret_)                           |
-| Subject     | Edge secret `VAPID_SUBJECT=mailto:<admin mailbox>`                                 |
+| Output              | Save as                |
+| ------------------- | ---------------------- |
+| First command       | `CRON_SECRET` 🔑       |
+| Second, public key  | `VAPID_PUBLIC_KEY`     |
+| Second, private key | `VAPID_PRIVATE_KEY` 🔑 |
 
-Do not regenerate prod keys later: existing push subscriptions would stop working.
+### Step 7. Brevo: e-mail sending
 
-## 6. Brevo (e-mail)
+1. Sign up at [brevo.com](https://www.brevo.com/) and complete the company profile. Brevo may review
+   the account before you can send.
+2. With a domain: go to **Senders, Domains & Dedicated IPs → Domains → Add a domain**, enter
+   `<domain>`, copy the shown records into Cloudflare DNS, then click **Authenticate**.
+3. Go to **Senders → Add a sender**. Use the name `Shared Space Booking` and the address
+   `noreply@<domain>`. Without a domain, use your admin mailbox and expect poor delivery.
+   Save the address as `MAIL_FROM_ADDRESS`.
+4. Go to **SMTP & API → API Keys → Generate a new API key**, name it `ssb-dev`, and save it as
+   `BREVO_API_KEY` 🔑.
+5. Go to **Security → Authorised IPs** and keep IP blocking **off**; Supabase's IP addresses change.
 
-1. Sign up at [brevo.com](https://www.brevo.com/) with the admin mailbox; complete the company profile
-   (Brevo may review the account before sending is enabled).
-2. **Senders, Domains & Dedicated IPs → Domains → Add a domain** → enter `<domain>` → add the shown
-   records (Brevo code, DKIM, DMARC) in Cloudflare DNS → **Authenticate**.
-3. **Senders → Add a sender**: e.g. `noreply@<domain>`, name "Shared Space Booking"
-   → `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`.
-4. **SMTP & API → API Keys → Generate a new API key** (`ssb-prod`) → `BREVO_API_KEY` (_secret_).
-5. **Security → Authorised IPs**: keep IP blocking **off** for this key; Edge Functions have changing IPs.
+### Step 8. Supabase: deploy the Edge Functions
 
-Use a separate key for dev. Supabase's built-in SMTP is not needed: the Send Email hook sends through Brevo.
+1. Copy [supabase/functions/.env.example](../supabase/functions/.env.example) to
+   `%USERPROFILE%\ssb-dev-functions.env`. This is **outside** the repository on purpose.
+2. Fill it in:
 
-## 7. Edge Functions (secrets and deploy)
+   | Variable                                | Value                                          |
+   | --------------------------------------- | ---------------------------------------------- |
+   | `APP_URL`                               | `<app>` from step 3                            |
+   | `CRON_SECRET`                           | Step 6                                         |
+   | `BREVO_API_KEY`, `MAIL_FROM_ADDRESS`    | Step 7                                         |
+   | `MAIL_FROM_NAME`                        | `Shared Space Booking`                         |
+   | `VAPID_SUBJECT`                         | `mailto:` followed by your admin mailbox       |
+   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Step 6                                         |
+   | `SEND_EMAIL_HOOK_SECRET`                | Leave empty for now; you fill it in at step 10 |
 
-From the repository root on your machine (an agent session must not run these):
-
-1. Create a distinct file **outside the repository** for each project, e.g.
-   `%USERPROFILE%\ssb-prod-functions.env` and `%USERPROFILE%\ssb-dev-functions.env`, from
-   [supabase/functions/.env.example](../supabase/functions/.env.example). Fill each with that
-   environment's values:
-
-   | Variable                                                 | Value                                                                                 |
-   | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-   | `APP_URL`                                                | That environment's app URL                                                            |
-   | `CRON_SECRET`                                            | same value as Vault `cron_secret` ([§ 4](#4-supabase-data-and-vault-prod-sql-editor)) |
-   | `BREVO_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`   | [§ 6](#6-brevo-e-mail)                                                                |
-   | `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | [§ 5](#5-web-push-vapid-keys)                                                         |
-   | `SEND_EMAIL_HOOK_SECRET`                                 | leave empty now; set in [§ 8](#8-supabase-auth-settings-and-hooks)                    |
-
-   `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided by Supabase automatically.
-
-2. Deploy to **each** project (both functions authenticate with their own secret, so JWT
-   verification is off). Run the following command set once with the prod ref/file and again with
-   the dev ref/file:
+3. In the repository folder, run (replace `<ref>`):
 
    ```powershell
    npx supabase login
-   npx supabase secrets set --project-ref <ref> --env-file "$env:USERPROFILE\ssb-prod-functions.env"
+   npx supabase secrets set --project-ref <ref> --env-file "$env:USERPROFILE\ssb-dev-functions.env"
    npx supabase functions deploy auth-send-email --project-ref <ref> --no-verify-jwt
    npx supabase functions deploy dispatch-notifications --project-ref <ref> --no-verify-jwt
    ```
 
-3. Dashboard → **Edge Functions**: both functions are listed in each project. Delete local env files
-   afterwards or keep them only in an encrypted location.
+   `--no-verify-jwt` is intended: both functions check their own secret.
 
-## 8. Supabase Auth settings and hooks
+**Check:** both functions are listed under **Edge Functions** in the Supabase dashboard.
 
-In the **prod** project (repeat for dev with dev URLs):
+### Step 9. Supabase: add the first data
 
-| Dashboard location                                  | Setting                                                                                                                                                                        |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Authentication → URL Configuration                  | Prod: **Site URL** production `<app>`, redirect `<app>/`. Dev: **Site URL** the chosen preview alias, allow its redirect URL(s) and `http://localhost:5173/`.                  |
-| Authentication → Sign In / Providers → User Signups | **Allow new users to sign up: on** (the whitelist hook is the gate, ADR-0005); **anonymous sign-ins: off**                                                                     |
-| Authentication → Sign In / Providers → Email        | Enabled; OTP length 6; OTP expiry 600 s (matches local config)                                                                                                                 |
-| Authentication → Hooks → Customize Access Token     | Type **Postgres**, schema `public`, function `custom_access_token_hook` → enable                                                                                               |
-| Authentication → Hooks → Send Email                 | Configure type **HTTPS** and URL `https://<ref>.supabase.co/functions/v1/auth-send-email`; generate its secret but do not enable until it has been stored in the Edge Function |
+Open **SQL Editor** in the Supabase project.
 
-Copy the generated Send Email secret (`v1,whsec_…`) and set it in the matching project:
+1. Connect the notification job and add yourself as administrator. Replace the placeholders, and
+   type your e-mail address in lowercase:
 
-```powershell
-npx supabase secrets set --project-ref <ref> SEND_EMAIL_HOOK_SECRET="v1,whsec_..."
-```
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co/functions/v1/dispatch-notifications', 'dispatch_url');
+   select vault.create_secret('<CRON_SECRET>', 'cron_secret');
 
-After the secret is saved, enable the Send Email hook. This avoids turning on a hook that cannot yet
-verify Supabase's signed requests.
-
-Leave automatic identity linking on (FR-AUTH-005: same e-mail across providers = same user).
-
-## 9. OAuth providers
-
-All three use the same callback: **`https://<ref>.supabase.co/auth/v1/callback`**. Register one app
-per environment (dev and prod) or add both callback URLs to one app. Paste each client ID and
-_secret_ into **Supabase → Authentication → Sign In / Providers → \<provider\>** and enable it.
-
-### 9.1 Google
-
-1. [console.cloud.google.com](https://console.cloud.google.com/) → new project `ssb-prod`.
-2. **Google Auth Platform → Branding**: app name, support e-mail, logo (optional), app home page
-   `<app>`, privacy policy URL (once FR-AUTH-006 exists), **Authorized domains**: `supabase.co` and
-   your app domain (`<project>.pages.dev` or `<domain>`).
-3. **Audience**: User type **External** → **Publish app** (moves from _Testing_ to _In production_;
-   only `openid`, `email`, `profile` are used, so no sensitive-scope verification is needed).
-4. **Clients → Create client** → _Web application_: Authorized JavaScript origins `<app>`;
-   Authorized redirect URIs: the Supabase callback. Copy **Client ID** and **Client secret** to Supabase → Google.
-
-### 9.2 Facebook (Meta)
-
-Requires the public privacy-policy and data-deletion pages (FR-AUTH-006).
-
-1. [developers.facebook.com](https://developers.facebook.com/) → register as developer → **Create app**
-   → use case **Authenticate and request data from users with Facebook Login**.
-2. **Use cases → Facebook Login → Customize**: add the **email** permission (`public_profile` is default).
-   **Settings → Valid OAuth Redirect URIs**: the Supabase callback.
-3. **App settings → Basic**: App domains (`<app>` host), privacy policy URL, **User data deletion →
-   Data deletion instructions URL**, category, icon, contact e-mail.
-4. Copy **App ID** and **App secret** to Supabase → Facebook.
-5. Switch **App mode** to **Live** (Meta may ask for business verification). In _Development_ mode only
-   app testers can sign in.
-
-### 9.3 Microsoft (Entra ID)
-
-Requires a Microsoft Entra tenant (a free Azure account creates one; Azure may ask for a card for
-identity verification; app registrations themselves are free).
-
-1. [entra.microsoft.com](https://entra.microsoft.com/) → **App registrations → New registration**:
-   name `Shared Space Booking`; supported account types **Accounts in any organizational directory
-   and personal Microsoft accounts**; Redirect URI platform **Web** = the Supabase callback.
-2. **Certificates & secrets → New client secret** (max. 24 months) → copy the **Value** (_secret_)
-   immediately. Add a calendar reminder 1 month before expiry.
-3. **Token configuration → Add optional claim → ID** → `email` (and `xms_edov` if listed, which lets
-   Supabase trust the e-mail domain).
-4. **Branding & properties**: home page `<app>`, privacy statement URL (FR-AUTH-006), terms URL if any.
-5. Supabase → **Azure**: Application (client) ID, client secret value, **Azure Tenant URL** empty
-   (defaults to `common`, ADR-0005).
-
-## 10. Cloudflare Pages production
-
-Pages project → **Settings → Variables and Secrets** (build-time; redeploy after any change):
-
-| Variable                 | Production                                               | Preview                      |
-| ------------------------ | -------------------------------------------------------- | ---------------------------- |
-| `NODE_VERSION`           | `24`                                                     | `24`                         |
-| `VITE_SUPABASE_URL`      | prod Project URL                                         | dev Project URL              |
-| `VITE_SUPABASE_ANON_KEY` | prod publishable / `anon` key                            | dev publishable / `anon` key |
-| `VITE_VAPID_PUBLIC_KEY`  | prod VAPID public key                                    | dev VAPID public key         |
-| `VITE_SENTRY_DSN`        | only after Sentry is integrated ([§ 13](#13-monitoring)) | –                            |
-
-Then **Deployments → latest production → Retry deployment**.
-
-- **Custom domain:** **Custom domains → Set up a custom domain** → `booking.<domain>`; Cloudflare
-  creates the DNS record when the domain is on Cloudflare. After it is active, update `<app>` in
-  Supabase URL configuration, `APP_URL` Edge secret, Google origins and Meta app domains.
-- **Preview protection:** **Settings → General → Enable access policy** so preview URLs (dev data)
-  are visible only to the team.
-- Security headers come from [public/\_headers](../public/_headers); verify them at
-  [securityheaders.com](https://securityheaders.com/).
-
-## 11. Backups (Cloudflare R2 + age)
-
-1. **Key pair** (on your machine, never in the repository):
-
-   ```powershell
-   age-keygen -o ssb-backup-key.txt   # prints "Public key: age1..."
+   insert into public.allowed_emails (email, role) values ('<your e-mail>', 'admin');
    ```
 
-   Public key → GitHub secret `AGE_RECIPIENT`. Store `ssb-backup-key.txt` in the password manager
-   **and** on an offline medium, then delete the local copy. Without it backups cannot be restored.
+2. Add the bookable resources: from [seed.sql](../supabase/seed.sql), copy **only** the _Resources_
+   and _Opening hours_ blocks and run them once. Do not copy the other blocks; they contain fake
+   users. The pool is not in the file yet; its values are in
+   [06-business-rules.md](requirements/06-business-rules.md).
 
-2. **R2:** Cloudflare dashboard → **R2 Object Storage** → activate (free tier; billing details
-   required) → **Create bucket** `ssb-backups`, location hint **Eastern Europe (EEUR)** or Western
-   Europe. Do **not** choose the _EU jurisdiction_ option: it uses a different endpoint than
-   [backup.yml](../.github/workflows/backup.yml).
-3. **R2 → Manage API tokens → Create API token**: permission **Object Read & Write**, scope only
-   `ssb-backups` → copy **Access Key ID** and **Secret Access Key** (_secret_, shown once).
-   Account ID is shown on the R2 overview page.
-4. Add the six `prod-backup` secrets ([§ 3](#3-github-environments-and-migrations)); `R2_BUCKET=ssb-backups`.
-5. **Actions → backup → Run workflow**. Check the run succeeds and `daily/<timestamp>/` contains three
-   `.sql.age` files. Then perform a restore drill per [11-backup-dr.md](requirements/11-backup-dr.md).
+**Check:** `select jobname, schedule from cron.job;` returns 4 jobs.
 
-## 12. GitHub repository hardening
+### Step 10. Supabase: configure sign-in
 
-| Location                                          | Setting                                                                                                                                                                                                                                                               |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Settings → Advanced Security                      | Secret scanning + **push protection**, Dependabot alerts + security updates, CodeQL (workflow exists)                                                                                                                                                                 |
-| Settings → Rules → Rulesets → New (branch `main`) | Require pull request; require the CI checks `lint · types · unit · i18n · db-lite · build`, `database (pgTAP + type drift)`, `edge functions (deno check + lint)`, `e2e (desktop, Android, iPhone, iPad)`, and `lighthouse budgets`; block force pushes and deletions |
-| Settings → Actions → General                      | Workflow permissions: **Read repository contents**; do not allow Actions to approve pull requests                                                                                                                                                                     |
-| Settings → Collaborators                          | Only maintainers who need write access; 2FA required                                                                                                                                                                                                                  |
+1. **Authentication → URL Configuration:** set **Site URL** to `<app>`. Add the redirect URLs
+   `<app>/` and `http://localhost:5173/`.
+2. **Authentication → Sign In / Providers → User Signups:** **Allow new users to sign up** on,
+   **anonymous sign-ins** off. Sign-up stays on because the whitelist hook blocks strangers.
+3. **Authentication → Sign In / Providers → Email:** enabled, **Confirm email** on, OTP length `6`, OTP
+   expiry `900` seconds, minimum password length `10`, no required characters. Residents still cannot use it
+   until an admin switches on e-mail + password in the app (FR-AUTH-007).
+4. **Authentication → Hooks → Customize Access Token:** type **Postgres**, schema `public`, function
+   `custom_access_token_hook`. Enable it. **This is the whitelist; do not skip it.**
+5. **Authentication → Hooks → Send Email:** type **HTTPS**, URL
+   `https://<ref>.supabase.co/functions/v1/auth-send-email`. Generate the secret (`v1,whsec_…`) and
+   save it 🔑, but do not enable the hook yet.
+6. Put that secret in your env file as `SEND_EMAIL_HOOK_SECRET` and run the
+   `npx supabase secrets set …` command from step 8 again.
+7. Now enable the Send Email hook.
 
-## 13. Monitoring
+Leave automatic identity linking on: the same e-mail address across providers is the same user.
 
-**UptimeRobot** ([uptimerobot.com](https://uptimerobot.com/), free):
+### Step 11. Google: register the login
 
-| Monitor         | Type / URL                                                                         | Purpose                                                                           |
-| --------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| App             | HTTP(s) `<app>/`, every 5 min                                                      | Site availability                                                                 |
-| Supabase (prod) | HTTP(s) `https://<ref>.supabase.co/auth/v1/health?apikey=<publishable key>`, 5 min | Backend availability; regular API traffic helps prevent the 7-day free-tier pause |
+1. Open [console.cloud.google.com](https://console.cloud.google.com/) and create the project `ssb-dev`.
+2. **Google Auth Platform → Branding:** enter the app name, support e-mail and home page `<app>`.
+   Add the authorized domains `supabase.co` and your app's domain.
+3. **Audience:** choose **External**, then **Publish app**. No verification is needed for the basic
+   profile data the app uses.
+4. **Clients → Create client → Web application:**
+   - Authorized JavaScript origin: `<app>`
+   - Authorized redirect URI: `https://<ref>.supabase.co/auth/v1/callback`
+5. Copy the **Client ID** and **Client secret** 🔑 into Supabase **Authentication → Sign In /
+   Providers → Google** and enable it.
 
-Check the Supabase monitor returns HTTP 200; alert contact = admin mailbox.
+### Step 12. Connect the app to Supabase and test
 
-**Sentry** – the frontend has the `VITE_SENTRY_DSN` setting but no Sentry SDK yet. When it is added:
-create an organization in the **EU (Germany)** data region at [sentry.io](https://sentry.io/), a
-React project, copy the DSN to the Cloudflare production variable, and keep PII sending disabled
-([12-privacy-gdpr.md](requirements/12-privacy-gdpr.md)).
+1. In Cloudflare, open the Pages project → **Settings → Variables and Secrets** and set these for
+   **Preview** only:
 
-## 14. Secrets register
+   | Variable                 | Value                            |
+   | ------------------------ | -------------------------------- |
+   | `NODE_VERSION`           | `24`                             |
+   | `VITE_SUPABASE_URL`      | Project URL from step 4          |
+   | `VITE_SUPABASE_ANON_KEY` | Publishable / `anon` key, step 4 |
+   | `VITE_VAPID_PUBLIC_KEY`  | `VAPID_PUBLIC_KEY` from step 6   |
 
-| Secret                                     | Created in        | Stored in                                                        |
-| ------------------------------------------ | ----------------- | ---------------------------------------------------------------- |
-| DB password / `SUPABASE_DB_URL`            | Supabase          | GitHub `dev` (dev DB), `prod` and `prod-backup` (prod DB)        |
-| `service_role` / secret API key            | Supabase          | Supabase only (auto-injected into functions)                     |
-| `CRON_SECRET`                              | local command     | Each project's Supabase Vault `cron_secret` + Edge secret        |
-| `SEND_EMAIL_HOOK_SECRET`                   | Supabase Hooks    | Matching project's Edge secret                                   |
-| `BREVO_API_KEY`                            | Brevo             | Edge secret in each project (separate dev/prod keys recommended) |
-| `VAPID_PRIVATE_KEY`                        | local command     | Matching project's Edge secret (different keys per project)      |
-| Google / Facebook / Microsoft secrets      | provider consoles | Matching Supabase Auth provider settings (per-project values)    |
-| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Cloudflare R2     | GitHub `prod-backup`                                             |
-| `age` private key                          | local command     | Password manager + offline medium **only**                       |
+2. Redeploy the preview. Variables only take effect in a new build.
 
-Public (safe in Cloudflare build variables): Supabase URL, publishable/`anon` key, VAPID public key, Sentry DSN.
+**Check**, in a private browser window:
 
-## 15. Go-live verification
+- [ ] `<app>` sends you to the login page.
+- [ ] You can sign in with Google using your whitelisted address.
+- [ ] With e-mail + password switched on in the admin settings, a confirmation code arrives at your
+      whitelisted address. Switched off, no code arrives.
+- [ ] An address that is not whitelisted cannot sign in and receives no e-mail.
 
-Use a private browser window on a phone and a desktop. The current repository is a foundation, so
-these checks become applicable only after the referenced UI and feature flows have been implemented:
+The Microsoft and Facebook buttons do not work yet; they come in steps 15 and 16.
 
-- [ ] Resolve the open decisions above and finish all required app flows; run `npm run check` and
-      `npm run build`, then require all CI checks listed in § 12 to pass before production release.
-- [ ] `<app>` loads over HTTPS; refreshing `/login` still shows the app; headers check is green.
-- [ ] Google, Facebook and Microsoft sign-in work with a whitelisted address.
-- [ ] A **non-whitelisted** account gets the "residents only" error and no session.
-- [ ] E-mail login: whitelisted address receives the code in its language (not in spam); a
-      non-whitelisted address receives nothing.
-- [ ] Admin can add a resident to the whitelist; the resident can then sign in.
-- [ ] Create and cancel a reservation; confirmation push (installed PWA) and e-mail arrive.
-- [ ] Verify push on supported browsers; on iOS, install the PWA to the home screen before testing.
-- [ ] Check-in on site succeeds; away from the complex it is refused.
+**You can stop here** until the app is ready for residents.
+
+---
+
+## Part B: Production
+
+### Step 13. Confirm you are ready
+
+The repository is still a foundation, not a finished product. Do not continue until:
+
+- [ ] All required app features are built and all CI checks are green.
+- [ ] The privacy policy, imprint and data-deletion pages are online (FR-AUTH-006). Facebook requires
+      public privacy and data-deletion URLs.
+- [ ] The privacy policy and imprint name the residents' association as data controller (OQ-007).
+- [ ] The resources in the database match the approved values in
+      [06-business-rules.md](requirements/06-business-rules.md).
+- [ ] The `apply_retention()` database job anonymises reservations older than 12 months (NFR-RET-001). The
+      current version still deletes them.
+
+### Step 14. Repeat Part A for production
+
+Optional: if you have a domain, first open the Pages project → **Custom domains → Set up a custom
+domain** and add e.g. `booking.<domain>`. That address, or else the `pages.dev` production URL, is
+now `<app>`.
+
+Then repeat these steps with **new** keys and passwords:
+
+| Repeat  | What is different for production                                                                                                                                |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Step 4  | Project name `ssb-prod`.                                                                                                                                        |
+| Step 5  | Environment `prod`, with yourself as **Required reviewer**. Run the workflow with target `prod` and approve it.                                                 |
+| Step 6  | New keys. Never regenerate the VAPID keys later: existing push subscriptions would stop working.                                                                |
+| Step 7  | Only item 4: a new API key named `ssb-prod`.                                                                                                                    |
+| Step 8  | File `ssb-prod-functions.env`; change the file name in the command too.                                                                                         |
+| Step 9  | Use the approved booking values in the resource blocks. **Never run the whole `seed.sql` on production.**                                                       |
+| Step 10 | Redirect URL `<app>/` only, no localhost.                                                                                                                       |
+| Step 11 | Google project `ssb-prod`; also add the privacy policy URL under **Branding**.                                                                                  |
+| Step 12 | Set the variables for **Production**, then **Deployments → latest production → Retry deployment**. This opens login on the public site, so do this repeat last. |
+
+When finished, delete both local `.env` files or keep them only in encrypted storage.
+
+### Step 15. Microsoft: register the login
+
+1. Open [entra.microsoft.com](https://entra.microsoft.com/). You need an Entra tenant; a free Azure
+   account creates one.
+2. **App registrations → New registration:**
+   - Name: `Shared Space Booking`
+   - Account types: **Accounts in any organizational directory and personal Microsoft accounts**
+   - Redirect URI: platform **Web**, `https://<ref>.supabase.co/auth/v1/callback`
+3. **Certificates & secrets → New client secret:** choose up to 24 months. Copy the **Value** 🔑
+   immediately; it is shown once. Add a calendar reminder one month before it expires.
+4. **Token configuration → Add optional claim → ID:** add `email`, and `xms_edov` if it is listed.
+5. **Branding & properties:** enter the home page `<app>` and the privacy policy URL.
+6. In Supabase **Sign In / Providers → Azure**, enter the Application (client) ID and the secret
+   value. Leave **Azure Tenant URL** empty, then enable it.
+
+### Step 16. Facebook: register the login
+
+1. Open [developers.facebook.com](https://developers.facebook.com/), register as a developer, and
+   choose **Create app** → use case **Authenticate and request data from users with Facebook Login**.
+2. **Use cases → Facebook Login → Customize:** add the **email** permission.
+3. **Settings → Valid OAuth Redirect URIs:** `https://<ref>.supabase.co/auth/v1/callback`.
+4. **App settings → Basic:** enter the app domain, privacy policy URL, data deletion instructions
+   URL, category, icon and contact e-mail.
+5. Copy the **App ID** and **App secret** 🔑 into Supabase **Sign In / Providers → Facebook** and
+   enable it.
+6. Switch **App mode** to **Live**. Until then only app testers can sign in. Meta may ask for
+   business verification.
+
+To test Facebook or Microsoft in the test environment as well, add the `dev` callback URL to the
+same app and enter the same ID and secret in the `ssb-dev` project.
+
+### Step 17. Cloudflare R2: nightly backups
+
+1. Install `age`, open a new terminal, and create the encryption key **outside** the repository:
+
+   ```powershell
+   winget install FiloSottile.age
+   age-keygen -o "$env:USERPROFILE\ssb-backup-key.txt"
+   ```
+
+2. Save the public key (`age1…`) as `AGE_RECIPIENT`. Store the key file 🔑 in your password manager
+   **and** on an offline medium, then delete it from your computer. **Without it, backups cannot be
+   restored.**
+3. In Cloudflare, open **R2 Object Storage**, activate it, and choose **Create bucket**: name
+   `ssb-backups`, location hint **Eastern Europe** or **Western Europe**. Do **not** choose _EU
+   jurisdiction_; the backup workflow uses a different endpoint.
+4. Copy the **Account ID** from the R2 overview page.
+5. **Manage API tokens → Create API token:** permission **Object Read & Write**, only for
+   `ssb-backups`. Save the **Access Key ID** 🔑 and **Secret Access Key** 🔑; the secret is shown once.
+6. In GitHub, create the environment `prod-backup`: deployment branch `main`, **no** reviewer
+   (it runs at night). Add these secrets:
+
+   | Secret                                     | Value                                   |
+   | ------------------------------------------ | --------------------------------------- |
+   | `SUPABASE_DB_URL`                          | The **production** value, as in step 14 |
+   | `AGE_RECIPIENT`                            | Public key from item 2                  |
+   | `R2_ACCOUNT_ID`                            | Item 4                                  |
+   | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Item 5                                  |
+   | `R2_BUCKET`                                | `ssb-backups`                           |
+
+7. Run **Actions → backup → Run workflow**.
+
+**Check:** the bucket contains three `.sql.age` files under `daily/<timestamp>/`. Then do one restore
+drill as described in [11-backup-dr.md](requirements/11-backup-dr.md).
+
+### Step 18. GitHub: protect the repository
+
+In the repository **Settings**:
+
+1. **Advanced Security:** turn on secret scanning, push protection, Dependabot alerts and security
+   updates. CodeQL already runs from its workflow.
+2. **Rules → Rulesets → New** for branch `main`: require a pull request, block force pushes and
+   deletions, and require these checks:
+   - `lint · types · unit · i18n · db-lite · build`
+   - `database (pgTAP + type drift)`
+   - `edge functions (deno check + lint)`
+   - `e2e (desktop, Android, iPhone, iPad)`
+   - `lighthouse budgets`
+3. **Actions → General:** set workflow permissions to **Read repository contents**; do not allow
+   Actions to approve pull requests.
+4. **Collaborators:** only people who need write access, all with 2FA.
+
+### Step 19. UptimeRobot: monitoring
+
+1. Sign up at [uptimerobot.com](https://uptimerobot.com/) with the admin mailbox as alert contact.
+2. Add two HTTP(s) monitors, each every 5 minutes:
+
+   | Monitor  | URL                                                                      |
+   | -------- | ------------------------------------------------------------------------ |
+   | App      | `<app>/`                                                                 |
+   | Supabase | `https://<ref>.supabase.co/auth/v1/health?apikey=<prod publishable key>` |
+
+**Check:** both are green. The second also helps prevent Supabase from pausing the free project after
+7 days without traffic.
+
+Skip Sentry for now: the app has a `VITE_SENTRY_DSN` setting but no Sentry code. When it is added, use
+the **EU (Germany)** region and keep PII sending off ([12-privacy-gdpr.md](requirements/12-privacy-gdpr.md)).
+
+### Step 20. Go-live check
+
+Test in a private browser window on a phone and a desktop:
+
+- [ ] `<app>` loads over HTTPS, and refreshing `/login` still shows the app.
+- [ ] [securityheaders.com](https://securityheaders.com/) shows a good result for `<app>`.
+- [ ] Google, Facebook and Microsoft login work with a whitelisted address. If you switch on e-mail +
+      password, registration and login with it work too.
+- [ ] The e-mail code arrives in the user's language and not in spam.
+- [ ] An address that is not whitelisted gets the "residents only" error, or no e-mail.
+- [ ] An admin can whitelist a resident, who can then sign in.
+- [ ] Creating and cancelling a reservation sends a push notification and an e-mail.
+- [ ] Push works on iOS after installing the app to the home screen.
+- [ ] Optional check-in works and does not ask for location.
 - [ ] `select * from cron.job_run_details order by start_time desc limit 10;` shows successful runs.
-- [ ] Nightly backup ran; UptimeRobot monitors are green.
+- [ ] The nightly backup ran and both monitors are green.
 
-## 16. Recurring tasks
+---
 
-| When            | Task                                                                         |
-| --------------- | ---------------------------------------------------------------------------- |
-| Quarterly       | Restore drill into **dev** ([11-backup-dr.md](requirements/11-backup-dr.md)) |
-| Before expiry   | Rotate the Microsoft client secret (≤ 24 months) in Entra and Supabase       |
-| Yearly          | Renew domain; review Brevo/Meta/Google app status and policy notices         |
-| On admin change | Transfer service account ownership; rotate all secrets in § 14               |
+## Reference
+
+### Recurring tasks
+
+| When            | Task                                                                            |
+| --------------- | ------------------------------------------------------------------------------- |
+| Quarterly       | Restore drill into `dev` ([11-backup-dr.md](requirements/11-backup-dr.md))      |
+| Before expiry   | Renew the Microsoft client secret in Entra and Supabase (at most 24 months)     |
+| Yearly          | Renew the domain; review Brevo, Meta and Google app status                      |
+| On admin change | Transfer service accounts; rotate all secrets below (new VAPID keys reset push) |
+
+If you change the app address later, update it in: Supabase URL Configuration, the `APP_URL` Edge
+Function secret, the Google client and branding, Microsoft branding, Meta app domains and UptimeRobot.
+
+### Where each secret is stored
+
+Keep a copy of each in the password manager, except the `service_role` key, which never leaves Supabase.
+
+| Secret                                     | Stored in                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| `SUPABASE_DB_URL` (contains DB password)   | GitHub environments `dev`, `prod`, `prod-backup`                  |
+| `service_role` / secret API key            | Supabase only (provided to functions automatically)               |
+| `CRON_SECRET`                              | Supabase Vault `cron_secret` **and** Edge Function secret (equal) |
+| `SEND_EMAIL_HOOK_SECRET`                   | Edge Function secret                                              |
+| `BREVO_API_KEY`                            | Edge Function secret                                              |
+| `VAPID_PRIVATE_KEY`                        | Edge Function secret                                              |
+| Google / Facebook / Microsoft secrets      | Supabase Auth provider settings                                   |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | GitHub environment `prod-backup`                                  |
+| `age` private key                          | Password manager and offline medium **only**                      |
+
+Safe to be public: Supabase URL, publishable / `anon` key, VAPID public key, Sentry DSN.

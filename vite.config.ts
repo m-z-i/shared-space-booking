@@ -17,8 +17,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Shared Space Booking',
-        short_name: 'Booking',
+        name: 'Közösségi foglalás',
+        short_name: 'Foglalás',
         description: 'Reserve shared amenities of the apartment complex',
         lang: 'hu',
         start_url: '/',
@@ -26,7 +26,7 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#ffffff',
-        theme_color: '#059669',
+        theme_color: '#0f766e',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

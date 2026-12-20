@@ -6,23 +6,23 @@ reservio.com).
 
 ## Document map
 
-| #   | Document                                             | Content                                          |
-| --- | ---------------------------------------------------- | ------------------------------------------------ |
-| 01  | [Vision & scope](01-vision-scope.md)                 | Goals, non-goals, success metrics                |
-| 02  | [Roles & personas](02-roles-personas.md)             | Tenant, admin; permission matrix                 |
-| 03  | [Resource catalog](03-resource-catalog.md)           | The 10 reservable units and their attributes     |
-| 04  | [Functional requirements](04-functional/)            | FR-\* per area, with acceptance criteria         |
-| 05  | [Non-functional requirements](05-non-functional.md)  | NFR-\* (security, a11y, performance, cost, …)    |
-| 06  | [Business rules](06-business-rules.md)               | BR-\* booking rules (proposed defaults)          |
-| 07  | [Data model](07-data-model.md)                       | Conceptual ERD                                   |
-| 08  | [Architecture & hosting](08-architecture-hosting.md) | Components, providers, free-tier capacity        |
-| 09  | [Notification matrix](09-notification-matrix.md)     | Event × channel                                  |
-| 10  | [UI/UX guidelines](10-ui-ux-guidelines.md)           | Design principles, tokens, layout (TBD by owner) |
-| 11  | [Backup & disaster recovery](11-backup-dr.md)        | Backup schedule, restore runbook                 |
-| 12  | [Privacy & GDPR](12-privacy-gdpr.md)                 | Data inventory, retention, location data         |
-| 13  | [Glossary](13-glossary.md)                           | Shared vocabulary                                |
-| 14  | [Open questions](14-open-questions.md)               | Decisions pending from the owner                 |
-| 15  | [Roadmap](15-roadmap.md)                             | MVP / v1 / later                                 |
+| #   | Document                                             | Content                                       |
+| --- | ---------------------------------------------------- | --------------------------------------------- |
+| 01  | [Vision & scope](01-vision-scope.md)                 | Goals, non-goals, success metrics             |
+| 02  | [Roles & personas](02-roles-personas.md)             | Tenant, admin; permission matrix              |
+| 03  | [Resource catalog](03-resource-catalog.md)           | The 10 reservable units and their attributes  |
+| 04  | [Functional requirements](04-functional/)            | FR-\* per area, with acceptance criteria      |
+| 05  | [Non-functional requirements](05-non-functional.md)  | NFR-\* (security, a11y, performance, cost, …) |
+| 06  | [Business rules](06-business-rules.md)               | BR-\* booking rules (proposed defaults)       |
+| 07  | [Data model](07-data-model.md)                       | Conceptual ERD                                |
+| 08  | [Architecture & hosting](08-architecture-hosting.md) | Components, providers, free-tier capacity     |
+| 09  | [Notification matrix](09-notification-matrix.md)     | Event × channel                               |
+| 10  | [UI/UX guidelines](10-ui-ux-guidelines.md)           | Design principles, tokens, confirmed layouts  |
+| 11  | [Backup & disaster recovery](11-backup-dr.md)        | Backup schedule, restore runbook              |
+| 12  | [Privacy & GDPR](12-privacy-gdpr.md)                 | Data inventory, retention, location data      |
+| 13  | [Glossary](13-glossary.md)                           | Shared vocabulary                             |
+| 14  | [Open questions](14-open-questions.md)               | Decisions pending from the owner              |
+| 15  | [Roadmap](15-roadmap.md)                             | MVP / v1 / later                              |
 
 Architecture decisions are recorded separately in [../adr/](../adr/).
 Templates for extending this set live in [../templates/](../templates/).

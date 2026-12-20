@@ -44,6 +44,7 @@ user before they ever sign in. Reservations and quotas are tracked **per person 
 | Create / edit / deactivate resources, opening hours, cleaning windows |           |        |   ✓   |
 | Manage whitelist (add/remove/import, roles)                           |           |        |   ✓   |
 | Cancel any reservation                                                |           |        |   ✓   |
+| Transfer a removed user's reservations                                |           |        |   ✓   |
 | Edit settings (booking rules)                                         |           |        |   ✓   |
 | View audit log, statistics                                            |           |        |   ✓   |
 

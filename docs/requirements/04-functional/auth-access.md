@@ -6,9 +6,8 @@
 | -------- | -------- | ------- |
 | Approved | Must     | MVP     |
 
-Users sign in passwordlessly with **Google**, **Facebook** or **Microsoft** (personal and work
-accounts) via Supabase Auth OAuth. E-mail OTP, magic-link and password-based e-mail login are not
-offered (FR-AUTH-002 is deprecated).
+Users sign in with **Google**, **Facebook** or **Microsoft** (personal and work accounts) via Supabase
+Auth OAuth. These are always available. E-mail + password is an optional addition (FR-AUTH-007).
 
 **Acceptance criteria**
 
@@ -22,9 +21,8 @@ offered (FR-AUTH-002 is deprecated).
 | ---------- | ----------------- | ------- |
 | Deprecated | Won't (this time) | –       |
 
-E-mail OTP, magic-link and password-based e-mail sign-in are not supported. Sign-in is passwordless
-and uses the OAuth providers listed in FR-AUTH-001. E-mail remains the whitelist identity and may be
-used for service notifications.
+Signing in with an e-mailed code or link is not supported. Codes are used only to confirm an address when
+registering or resetting a password (FR-AUTH-007).
 
 ### FR-AUTH-003 – Whitelist enforcement
 
@@ -69,3 +67,33 @@ identity linking for verified e-mails).
 
 Publicly reachable pages: privacy policy, data-deletion instructions, imprint – required by Meta
 (Facebook) and Microsoft app registration.
+
+### FR-AUTH-007 – E-mail + password (optional)
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+Residents without a suitable provider account can register with e-mail and password. The feature is
+**disabled by default**; an admin can enable or disable it in the settings (FR-ADM-003).
+
+Registration and "forgot password" use the same steps: enter e-mail → enter the 6-digit confirmation code
+→ choose a password. Afterwards the user signs in with e-mail and password. The code is valid for 15
+minutes; passwords have at least 10 characters, without required symbols.
+
+**Acceptance criteria**
+
+- Given the feature is disabled, then the sign-in page shows only the providers, no codes are sent and a
+  direct call to the Auth API yields no session.
+- Given an admin enables it, then the sign-in page offers e-mail + password, registration and "forgot
+  password" without a deployment; the change is written to the audit log (FR-ADM-004).
+- Given an admin disables it, then new e-mail sign-ins are blocked at once, while residents already signed
+  in with a password stay signed in.
+- Given any e-mail address, when a code is requested, then the response is the same whether or not the
+  address is whitelisted or registered; only whitelisted addresses receive an e-mail.
+- Given a wrong or expired code, then no password can be set and a new code can be requested.
+- Given a wrong e-mail or password, then one common message is shown that does not say which is wrong.
+- Given a resident who used a provider before, when they register with the same e-mail, then they keep the
+  same account and reservations.
+
+**Notes / links:** ADR-0014, FR-AUTH-003, FR-NOTIF-007, OQ-017

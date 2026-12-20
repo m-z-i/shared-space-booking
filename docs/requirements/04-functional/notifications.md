@@ -38,7 +38,7 @@ started – tap to check in". Check-in remains optional (FR-CHK-002).
 | Approved | Must     | MVP     |
 
 Push + e-mail when an admin cancels a reservation, a resource is deactivated/blocked, or the
-user's access is removed.
+user's access is removed. Also when an admin transfers reservations to the user (FR-WL-006).
 
 ### FR-NOTIF-005 – Push subscription management
 
@@ -77,10 +77,12 @@ fall back to push; critical ones (access removal, admin cancellation) are deferr
 
 When a waitlist entry receives an offer (FR-BOOK-008), the user gets a push and in-app
 notification: "{resource} is free {start}–{end} – accept or decline by {deadline}". Tapping opens
-the offer with **Accept** and **Decline** actions. E-mail fallback for users without push is open
-(OQ-014).
+the offer with **Accept** and **Decline** actions. Users without an active push
+subscription get the offer by e-mail instead (non-critical, FR-NOTIF-007).
 
 **Acceptance criteria**
 
 - Given an offer, then exactly one notification per offer is sent (outbox `dedupe_key`).
+- Given a user without an active push subscription, when they get an offer, then it is sent by e-mail;
+  given an active subscription, then no e-mail is sent.
 - Given the offer expires or is declined, then the user's offer view shows it as no longer available.

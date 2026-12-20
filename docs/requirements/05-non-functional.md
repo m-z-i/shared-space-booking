@@ -28,4 +28,4 @@
 | NFR-MAINT-002 | Maintainability | Database types generated from the schema (`npm run db:types`); CI fails on drift.                                                                     | Must     | Approved |
 | NFR-MAINT-003 | Maintainability | Every FR has at least one automated test referencing its ID (`npm run trace`).                                                                        | Should   | Approved |
 | NFR-OBS-001   | Observability   | Front-end errors reported to Sentry (free plan) without PII; Edge Function logs in Supabase.                                                          | Should   | Proposed |
-| NFR-RET-001   | Retention       | Reservations older than 12 months are archived (CSV to R2) and deleted; audit log retained 12 months.                                                 | Should   | Approved |
+| NFR-RET-001   | Retention       | Reservations older than 12 months are anonymised: the link to the user and any free text are removed; audit log retained 12 months.                   | Should   | Approved |

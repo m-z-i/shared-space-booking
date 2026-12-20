@@ -7,8 +7,8 @@
 
 ## Milestone 1 – MVP
 
-- FR-AUTH-001…004, 006 – login + whitelist enforcement
-- FR-WL-001…005 – whitelist admin
+- FR-AUTH-001, 003, 004, 006, 007 – login, whitelist enforcement, optional e-mail + password
+- FR-WL-001…006 – whitelist admin
 - FR-RES-001…004, 006 – resource admin, maintenance and cleaning windows
 - FR-BOOK-001…004, 006, 008 – availability, flexible booking with guests, cancellation, calendar export, waitlist
 - FR-CHK-002, 004 – optional check-in and user-initiated early end
@@ -16,7 +16,7 @@
 - FR-ADM-001…004 – dashboard, reservations, settings, audit
 - FR-PROF-001…005 – profile (apartment code, visibility), 5 languages, theme, GDPR
 - FR-PWA-001…004 – install, offline, update, push handling
-- Layout from owner (OQ-011)
+- Screens as in the confirmed sample pages (`docs/mockups/`, [10](10-ui-ux-guidelines.md))
 
 ## Milestone 2 – v1
 

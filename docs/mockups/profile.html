@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Profil – mintaoldal</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <script src="mockup.js" defer></script>
+  </head>
+  <body>
+    <svg class="sr" aria-hidden="true">
+      <symbol id="cal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4" />
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" /></symbol>
+      <symbol id="user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="gym" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10" /></symbol>
+      <symbol id="sofa" viewBox="0 0 24 24">
+        <path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11h3v4h12v-4h3v8H3zM6 19v2M18 19v2" />
+      </symbol>
+      <symbol id="heat" viewBox="0 0 24 24">
+        <path d="M4 20h16M7 16c-2-3 2-5 0-9M12 16c-2-3 2-5 0-9M17 16c-2-3 2-5 0-9" />
+      </symbol>
+      <symbol id="fire" viewBox="0 0 24 24">
+        <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 0-3 0-6 2-9z" />
+      </symbol>
+      <symbol id="pool" viewBox="0 0 24 24">
+        <path
+          d="M2 16c2 0 2 1.500 4 1.500S8 16 10 16s2 1.500 4 1.500 2-1.500 4-1.500 2 1.500 4 1.500M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 1 4 0M8 9h8"
+        />
+      </symbol>
+    </svg>
+    <header class="top">
+      <div>
+        <a class="brand" href="sample-page.html"
+          ><svg aria-hidden="true"><use href="#cal" /></svg>Közösségi foglalás</a
+        >
+      </div>
+    </header>
+    <div class="shell two">
+      <nav class="nav" aria-label="Fő navigáció">
+        <ul>
+          <li>
+            <a href="sample-page.html"
+              ><svg aria-hidden="true"><use href="#home" /></svg>Kezdőlap</a
+            >
+          </li>
+          <li>
+            <a href="my-reservations.html"
+              ><svg aria-hidden="true"><use href="#cal" /></svg>Foglalásaim</a
+            >
+          </li>
+          <li>
+            <a href="profile.html" aria-current="page"
+              ><svg aria-hidden="true"><use href="#user" /></svg>Profil</a
+            >
+          </li>
+        </ul>
+      </nav>
+      <main>
+        <h1>Profil</h1>
+        <div class="settings">
+          <section class="card" aria-labelledby="s1">
+            <h2 id="s1">Adataim</h2>
+            <form onsubmit="return false;">
+              <label class="field"
+                >Teljes név<input type="text" autocomplete="name" required value="Kovács Anna"
+              /></label>
+              <label class="field">Telefonszám (nem kötelező)<input type="tel" autocomplete="tel" /></label>
+              <dl>
+                <div>
+                  <dt>E-mail-cím</dt>
+                  <dd>anna@example.com</dd>
+                </div>
+                <div>
+                  <dt>Lakáskód</dt>
+                  <dd>D12</dd>
+                </div>
+              </dl>
+              <p class="note">Ezt a két adatot csak a lakópark kezelője módosíthatja.</p>
+              <button class="btn main" type="submit">Mentés</button>
+            </form>
+          </section>
+          <section class="card" aria-labelledby="s2">
+            <h2 id="s2">Láthatóság</h2>
+            <label class="set" for="public"
+              ><span
+                >Nyilvános profil<small id="public-d">A lakók csak a lakáskódodat látják a foglalásaidnál.</small></span
+              ><input class="switch" type="checkbox" role="switch" id="public" aria-describedby="public-d"
+            /></label>
+          </section>
+          <section class="card" aria-labelledby="s3">
+            <h2 id="s3">Megjelenés</h2>
+            <label class="set"
+              >Nyelv<select>
+                <option lang="hu">Magyar</option>
+                <option lang="en">English</option>
+                <option lang="de">Deutsch</option>
+                <option lang="fr">Français</option>
+                <option lang="es">Español</option>
+              </select></label
+            >
+            <label class="set" for="system"
+              ><span>Az eszköz beállítását követi</span
+              ><input class="switch" type="checkbox" role="switch" id="system" checked /></label
+            ><label class="set" for="dark"
+              ><span>Sötét mód</span><input class="switch" type="checkbox" role="switch" id="dark"
+            /></label>
+          </section>
+          <section class="card" aria-labelledby="s4">
+            <h2 id="s4">Értesítések</h2>
+            <label class="set" for="push"
+              ><span
+                >Értesítések ezen az eszközön<small id="push-d"
+                  >iPhone-on előbb add az appot a kezdőképernyőhöz.</small
+                ></span
+              ><input class="switch" type="checkbox" role="switch" id="push" aria-describedby="push-d"
+            /></label>
+            <label class="set"
+              >Emlékeztető a kezdés előtt<select id="reminder" disabled>
+                <option>15 perc</option>
+                <option selected>30 perc</option>
+                <option>60 perc</option>
+              </select></label
+            >
+            <label class="set" for="mail"
+              ><span>Visszaigazolás e-mailben</span
+              ><input class="switch" type="checkbox" role="switch" id="mail" checked
+            /></label>
+          </section>
+          <section class="card" aria-labelledby="s5">
+            <h2 id="s5">Fiók és adatok</h2>
+            <div class="stack">
+              <a class="btn" href="#">Adatvédelmi tájékoztató</a
+              ><button class="btn" type="button">Adataim letöltése</button
+              ><a class="btn" href="sign-in.html">Kijelentkezés</a
+              ><button
+                class="btn danger"
+                type="button"
+                data-dialog="del-d"
+                data-what="A profilod törlődik, a korábbi foglalásaidból eltávolítjuk a nevedet. Ez nem vonható vissza."
+              >
+                Fiók törlése
+              </button>
+            </div>
+          </section>
+        </div>
+        <dialog id="del-d" aria-labelledby="del-h">
+          <h2 id="del-h">Törlöd a fiókodat?</h2>
+          <p class="what"></p>
+          <form method="dialog" class="acts">
+            <button class="btn">Mégsem</button><button class="btn danger">Törlöm</button>
+          </form>
+        </dialog>
+      </main>
+    </div>
+  </body>
+</html>

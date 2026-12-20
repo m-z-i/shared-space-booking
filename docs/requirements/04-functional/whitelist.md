@@ -15,7 +15,10 @@ display label (e.g. "Building B / 4th floor"), role (`tenant` / `admin`), active
 - Given an admin, when they add an e-mail that already exists (case-insensitive), then a validation
   error is shown and no duplicate is created.
 - Given an admin deactivates an entry, then that user immediately loses data access (FR-AUTH-003)
-  and their future reservations are cancelled with a notification (BR-012).
+  and their running and future reservations are cancelled with a notification, unless the admin chose to
+  transfer them (BR-012, FR-WL-006).
+- Given an apartment code that does not match `^[A-Z][0-9]{2,4}$`, then the entry is rejected.
+- Given role `tenant` without an apartment code, then the entry is rejected; for `admin` it is optional.
 - Every change is written to the audit log (FR-ADM-004).
 
 ### FR-WL-002 – Bulk import
@@ -52,3 +55,24 @@ The system prevents deactivating or demoting the last active admin.
 
 The first admin e-mail is set via a deployment secret / one-off SQL (never committed to the public
 repo), documented in the setup guide.
+
+### FR-WL-006 – Transfer reservations on removal
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+When deactivating a user, the admin can transfer all their running and future reservations to another
+user, for example another member of the same household. Without a transfer they are cancelled.
+
+**Acceptance criteria**
+
+- Given a user with running or future reservations, when an admin deactivates them, then the admin sees the
+  number of reservations and chooses "cancel" (default) or "transfer".
+- Given "transfer", then the target must be a different, active user who has already signed in.
+- Given a confirmed transfer, then deactivation and transfer happen in one transaction: either all
+  reservations move or nothing changes, and no slot becomes free in between.
+- Given a completed transfer, then the new owner is notified (FR-NOTIF-004) and the change is written to the
+  audit log (FR-ADM-004).
+
+**Notes / links:** BR-012, OQ-018

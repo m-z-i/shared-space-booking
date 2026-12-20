@@ -1,23 +1,24 @@
 # 12 – Privacy & GDPR
 
-The complex's residents' association (or its operator) is the **data controller**; the providers
+The complex's residents' association is the **data controller**; the providers
 below are processors. A privacy policy page is published in the app (FR-AUTH-006).
 
 ## Data inventory
 
-| Data                                               | Purpose                                                      | Legal basis                                  | Location                  | Retention                             |
-| -------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------- | ------------------------- | ------------------------------------- |
-| E-mail, whitelist label, role, apartment code      | Access control, identifying the apartment at reservations    | Legitimate interest (residents-only service) | Supabase (EU region)      | Until removed from whitelist          |
-| Full name, phone (optional), language, preferences | Service operation                                            | Contract / consent                           | Supabase                  | Until account deletion                |
-| Profile visibility (public/private)                | Controls sharing of name, phone, e-mail with other residents | Consent (public = opt-in; default private)   | Supabase                  | Until account deletion                |
-| OAuth identity (provider, provider user id)        | Authentication                                               | Contract                                     | Supabase Auth             | Until account deletion                |
-| Reservations                                       | Service operation, fair use                                  | Legitimate interest                          | Supabase                  | 12 months, then archived (anonymised) |
-| Waitlist entries                                   | Fair allocation of freed capacity                            | Contract                                     | Supabase                  | Until requested start, then deleted   |
-| Check-in status and timestamp                      | Show reservation occupancy                                   | Contract                                     | Supabase                  | With reservation                      |
-| Push subscription endpoint + keys                  | Push notifications                                           | Consent                                      | Supabase                  | Until unsubscribed/expired            |
-| Audit log                                          | Security, accountability                                     | Legitimate interest                          | Supabase                  | 12 months                             |
-| Error reports (no PII)                             | Reliability                                                  | Legitimate interest                          | Sentry                    | 30 days                               |
-| Backups                                            | Disaster recovery                                            | Legitimate interest                          | Cloudflare R2 (encrypted) | ≤ 12 months                           |
+| Data                                               | Purpose                                                      | Legal basis                                  | Location                  | Retention                           |
+| -------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------- | ------------------------- | ----------------------------------- |
+| E-mail, whitelist label, role, apartment code      | Access control, identifying the apartment at reservations    | Legitimate interest (residents-only service) | Supabase (EU region)      | Until removed from whitelist        |
+| Full name, phone (optional), language, preferences | Service operation                                            | Contract / consent                           | Supabase                  | Until account deletion              |
+| Profile visibility (public/private)                | Controls sharing of name, phone, e-mail with other residents | Consent (public = opt-in; default private)   | Supabase                  | Until account deletion              |
+| OAuth identity (provider, provider user id)        | Authentication                                               | Contract                                     | Supabase Auth             | Until account deletion              |
+| Password hash (only with e-mail + password)        | Authentication                                               | Contract                                     | Supabase Auth             | Until account deletion              |
+| Reservations                                       | Service operation, fair use                                  | Legitimate interest                          | Supabase                  | 12 months, then anonymised          |
+| Waitlist entries                                   | Fair allocation of freed capacity                            | Contract                                     | Supabase                  | Until requested start, then deleted |
+| Check-in status and timestamp                      | Show reservation occupancy                                   | Contract                                     | Supabase                  | With reservation                    |
+| Push subscription endpoint + keys                  | Push notifications                                           | Consent                                      | Supabase                  | Until unsubscribed/expired          |
+| Audit log                                          | Security, accountability                                     | Legitimate interest                          | Supabase                  | 12 months                           |
+| Error reports (no PII)                             | Reliability                                                  | Legitimate interest                          | Sentry                    | 30 days                             |
+| Backups                                            | Disaster recovery                                            | Legitimate interest                          | Cloudflare R2 (encrypted) | ≤ 12 months                         |
 
 ## Processors
 

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Áttekintés – Kezelés – mintaoldal</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="mockup.js" defer></script>
+    <script src="admin.js" defer></script>
+  </head>
+  <body>
+    <svg class="sr" aria-hidden="true">
+      <symbol id="cal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4" />
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" /></symbol>
+      <symbol id="user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="gym" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10" /></symbol>
+      <symbol id="sofa" viewBox="0 0 24 24">
+        <path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11h3v4h12v-4h3v8H3zM6 19v2M18 19v2" />
+      </symbol>
+      <symbol id="heat" viewBox="0 0 24 24">
+        <path d="M4 20h16M7 16c-2-3 2-5 0-9M12 16c-2-3 2-5 0-9M17 16c-2-3 2-5 0-9" />
+      </symbol>
+      <symbol id="fire" viewBox="0 0 24 24">
+        <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 0-3 0-6 2-9z" />
+      </symbol>
+      <symbol id="pool" viewBox="0 0 24 24">
+        <path
+          d="M2 16c2 0 2 1.500 4 1.500S8 16 10 16s2 1.500 4 1.500 2-1.500 4-1.500 2 1.500 4 1.500M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 1 4 0M8 9h8"
+        />
+      </symbol>
+      <symbol id="tools" viewBox="0 0 24 24">
+        <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4" />
+        <circle cx="16" cy="6" r="2" />
+        <circle cx="8" cy="12" r="2" />
+        <circle cx="14" cy="18" r="2" />
+      </symbol>
+    </svg>
+    <header class="top">
+      <div>
+        <a class="brand" href="sample-page.html"
+          ><svg aria-hidden="true"><use href="#cal" /></svg>Közösségi foglalás</a
+        >
+      </div>
+    </header>
+    <div class="shell admin">
+      <nav class="nav" aria-label="Fő navigáció">
+        <ul>
+          <li>
+            <a href="sample-page.html"
+              ><svg aria-hidden="true"><use href="#home" /></svg>Kezdőlap</a
+            >
+          </li>
+          <li>
+            <a href="my-reservations.html"
+              ><svg aria-hidden="true"><use href="#cal" /></svg>Foglalásaim</a
+            >
+          </li>
+          <li>
+            <a href="profile.html"
+              ><svg aria-hidden="true"><use href="#user" /></svg>Profil</a
+            >
+          </li>
+          <li>
+            <a href="admin-overview.html" aria-current="true"
+              ><svg aria-hidden="true"><use href="#tools" /></svg>Kezelés</a
+            >
+          </li>
+        </ul>
+      </nav>
+      <main>
+        <nav class="tabs" aria-label="Kezelés">
+          <a href="admin-overview.html" aria-current="page">Áttekintés</a>
+          <a href="admin-reservations.html">Foglalások</a>
+          <a href="admin-resources.html">Terek</a>
+          <a href="admin-residents.html">Lakók</a>
+          <a href="admin-settings.html">Beállítások</a>
+        </nav>
+        <h1>Áttekintés</h1>
+        <p class="sub">Szombat, május 15., 15:10</p>
+        <div class="cols">
+          <section>
+            <h2 class="group">Ma</h2>
+            <div class="card flush">
+              <table class="plain">
+                <caption class="sr">
+                  Mai foglalások helyenként
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Hely</th>
+                    <th scope="col">Most</th>
+                    <th scope="col">Mai foglalás</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Szobakerékpár (bal)</th>
+                    <td data-l="Most">Szabad</td>
+                    <td data-l="Mai foglalás" class="num">2</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Szobakerékpár (jobb)</th>
+                    <td data-l="Most">Szabad 19:00-ig</td>
+                    <td data-l="Mai foglalás" class="num">2</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Futópad (bal)</th>
+                    <td data-l="Most">D12, 15:45-ig</td>
+                    <td data-l="Mai foglalás" class="num">3</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Futópad (jobb)</th>
+                    <td data-l="Most">Szabad</td>
+                    <td data-l="Mai foglalás" class="num">1</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Elliptikus tréner</th>
+                    <td data-l="Most">Szabad</td>
+                    <td data-l="Mai foglalás" class="num">0</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Edzőterem</th>
+                    <td data-l="Most">3 / 5 hely szabad</td>
+                    <td data-l="Mai foglalás" class="num">5</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Közös pihenőszoba</th>
+                    <td data-l="Most">Szabad 17:00-ig</td>
+                    <td data-l="Mai foglalás" class="num">1</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Szauna</th>
+                    <td data-l="Most">Szabad 18:00-ig</td>
+                    <td data-l="Mai foglalás" class="num">2</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Grillező</th>
+                    <td data-l="Most">A41, 18:00-ig</td>
+                    <td data-l="Mai foglalás" class="num">1</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Medence</th>
+                    <td data-l="Most">7 fő</td>
+                    <td data-l="Mai foglalás" class="num">5</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <div class="cards side">
+            <section class="card">
+              <h2>Most folyamatban</h2>
+              <p class="big">7 foglalás</p>
+              <p class="note">Ebből 4 bejelentkezett. A bejelentkezés nem kötelező.</p>
+              <a class="btn" href="admin-reservations.html">Foglalások</a>
+            </section>
+            <section class="card">
+              <h2>Közelgő karbantartás</h2>
+              <p><b>Szauna</b><br />Május 18., kedd 14:00–18:00<br />Fűtőelem cseréje</p>
+            </section>
+            <section class="card">
+              <h2 id="mail-h">E-mailek ma</h2>
+              <p class="big">34 / 280</p>
+              <progress value="34" max="280" aria-labelledby="mail-h"></progress>
+            </section>
+            <section class="card">
+              <h2>Utolsó biztonsági mentés</h2>
+              <p>✓ Ma 3:00, sikeres</p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

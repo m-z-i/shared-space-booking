@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Foglalások – Kezelés – mintaoldal</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="mockup.js" defer></script>
+    <script src="admin.js" defer></script>
+  </head>
+  <body>
+    <svg class="sr" aria-hidden="true">
+      <symbol id="cal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4" />
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" /></symbol>
+      <symbol id="user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="gym" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10" /></symbol>
+      <symbol id="sofa" viewBox="0 0 24 24">
+        <path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11h3v4h12v-4h3v8H3zM6 19v2M18 19v2" />
+      </symbol>
+      <symbol id="heat" viewBox="0 0 24 24">
+        <path d="M4 20h16M7 16c-2-3 2-5 0-9M12 16c-2-3 2-5 0-9M17 16c-2-3 2-5 0-9" />
+      </symbol>
+      <symbol id="fire" viewBox="0 0 24 24">
+        <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 0-3 0-6 2-9z" />
+      </symbol>
+      <symbol id="pool" viewBox="0 0 24 24">
+        <path
+          d="M2 16c2 0 2 1.500 4 1.500S8 16 10 16s2 1.500 4 1.500 2-1.500 4-1.500 2 1.500 4 1.500M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 1 4 0M8 9h8"
+        />
+      </symbol>
+      <symbol id="tools" viewBox="0 0 24 24">
+        <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4" />
+        <circle cx="16" cy="6" r="2" />
+        <circle cx="8" cy="12" r="2" />
+        <circle cx="14" cy="18" r="2" />
+      </symbol>
+    </svg>
+    <header class="top">
+      <div>
+        <a class="brand" href="sample-page.html"
+          ><svg aria-hidden="true"><use href="#cal" /></svg>Közösségi foglalás</a
+        >
+      </div>
+    </header>
+    <div class="shell admin">
+      <nav class="nav" aria-label="Fő navigáció">
+        <ul>
+          <li>
+            <a href="sample-page.html"
+              ><svg aria-hidden="true"><use href="#home" /></svg>Kezdőlap</a
+            >
+          </li>
+          <li>
+            <a href="my-reservations.html"
+              ><svg aria-hidden="true"><use href="#cal" /></svg>Foglalásaim</a
+            >
+          </li>
+          <li>
+            <a href="profile.html"
+              ><svg aria-hidden="true"><use href="#user" /></svg>Profil</a
+            >
+          </li>
+          <li>
+            <a href="admin-overview.html" aria-current="true"
+              ><svg aria-hidden="true"><use href="#tools" /></svg>Kezelés</a
+            >
+          </li>
+        </ul>
+      </nav>
+      <main>
+        <nav class="tabs" aria-label="Kezelés">
+          <a href="admin-overview.html">Áttekintés</a>
+          <a href="admin-reservations.html" aria-current="page">Foglalások</a>
+          <a href="admin-resources.html">Terek</a>
+          <a href="admin-residents.html">Lakók</a>
+          <a href="admin-settings.html">Beállítások</a>
+        </nav>
+        <h1>Foglalások</h1>
+        <form class="filters" role="search" data-filter="book">
+          <label class="field grow">Lakó neve vagy lakáskódja<input type="search" data-f="text" /></label
+          ><label class="field"
+            >Nap<select data-f="day">
+              <option value="">Mind</option>
+              <option value="ma" selected>Ma</option>
+              <option value="holnap">Holnap</option>
+            </select></label
+          ><label class="field"
+            >Hely<select data-f="place">
+              <option value="">Mind</option>
+              <option>Szobakerékpár (bal)</option>
+              <option>Grillező</option>
+              <option>Futópad (bal)</option>
+              <option>Edzőterem</option>
+              <option>Szauna</option>
+              <option>Medence</option>
+            </select></label
+          ><label class="field"
+            >Állapot<select data-f="state">
+              <option value="">Mind</option>
+              <option>Közelgő</option>
+              <option>Folyamatban</option>
+              <option>Bejelentkezett</option>
+              <option>Teljesült</option>
+              <option>Lemondva</option>
+            </select></label
+          >
+        </form>
+        <p class="sub" role="status" id="count"></p>
+        <p class="toast" role="status" id="toast"></p>
+        <div class="card flush">
+          <table id="book">
+            <caption class="sr">
+              Foglalások
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Időpont</th>
+                <th scope="col">Hely</th>
+                <th scope="col">Lakó</th>
+                <th scope="col">Fő</th>
+                <th scope="col">Állapot</th>
+                <th scope="col"><span class="sr">Művelet</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-day="ma" data-place="Szobakerékpár (bal)" data-state="Teljesült" data-text="Horváth Zsolt B31">
+                <th scope="row">Ma 09:00–09:45</th>
+                <td data-l="Hely">Szobakerékpár (bal)</td>
+                <td data-l="Lakó">
+                  <span>Horváth Zsolt, <b>B31</b><small>zsolt@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">1</td>
+                <td data-l="Állapot">Teljesült</td>
+                <td class="act"></td>
+              </tr>
+              <tr data-day="ma" data-place="Grillező" data-state="Bejelentkezett" data-text="Tóth Gábor A41">
+                <th scope="row">Ma 14:00–18:00</th>
+                <td data-l="Hely">Grillező</td>
+                <td data-l="Lakó">
+                  <span>Tóth Gábor, <b>A41</b><small>gabor@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">–</td>
+                <td data-l="Állapot">Bejelentkezett</td>
+                <td class="act">
+                  <button
+                    class="btn danger"
+                    type="button"
+                    data-dialog="cancel-d"
+                    data-what="Grillező, ma 14:00–18:00, Tóth Gábor (A41)"
+                    aria-label="Lemondás: Tóth Gábor, Grillező, ma 14:00–18:00"
+                  >
+                    Lemondás
+                  </button>
+                </td>
+              </tr>
+              <tr data-day="ma" data-place="Futópad (bal)" data-state="Folyamatban" data-text="Kovács Anna D12">
+                <th scope="row">Ma 15:00–15:45</th>
+                <td data-l="Hely">Futópad (bal)</td>
+                <td data-l="Lakó">
+                  <span>Kovács Anna, <b>D12</b><small>anna@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">1</td>
+                <td data-l="Állapot">Folyamatban</td>
+                <td class="act">
+                  <button
+                    class="btn danger"
+                    type="button"
+                    data-dialog="cancel-d"
+                    data-what="Futópad (bal), ma 15:00–15:45, Kovács Anna (D12)"
+                    aria-label="Lemondás: Kovács Anna, Futópad (bal), ma 15:00–15:45"
+                  >
+                    Lemondás
+                  </button>
+                </td>
+              </tr>
+              <tr data-day="ma" data-place="Edzőterem" data-state="Bejelentkezett" data-text="Nagy Péter B12">
+                <th scope="row">Ma 15:00–16:30</th>
+                <td data-l="Hely">Edzőterem</td>
+                <td data-l="Lakó">
+                  <span>Nagy Péter, <b>B12</b><small>peter@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">1</td>
+                <td data-l="Állapot">Bejelentkezett</td>
+                <td class="act">
+                  <button
+                    class="btn danger"
+                    type="button"
+                    data-dialog="cancel-d"
+                    data-what="Edzőterem, ma 15:00–16:30, Nagy Péter (B12)"
+                    aria-label="Lemondás: Nagy Péter, Edzőterem, ma 15:00–16:30"
+                  >
+                    Lemondás
+                  </button>
+                </td>
+              </tr>
+              <tr data-day="ma" data-place="Edzőterem" data-state="Folyamatban" data-text="Szabó Éva E23">
+                <th scope="row">Ma 15:00–16:30</th>
+                <td data-l="Hely">Edzőterem</td>
+                <td data-l="Lakó">
+                  <span>Szabó Éva, <b>E23</b><small>eva@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">1</td>
+                <td data-l="Állapot">Folyamatban</td>
+                <td class="act">
+                  <button
+                    class="btn danger"
+                    type="button"
+                    data-dialog="cancel-d"
+                    data-what="Edzőterem, ma 15:00–16:30, Szabó Éva (E23)"
+                    aria-label="Lemondás: Szabó Éva, Edzőterem, ma 15:00–16:30"
+                  >
+                    Lemondás
+                  </button>
+                </td>
+              </tr>
+              <tr data-day="ma" data-place="Edzőterem" data-state="Közelgő" data-text="Kovács Anna D12">
+                <th scope="row">Ma 17:00–18:00</th>
+                <td data-l="Hely">Edzőterem</td>
+                <td data-l="Lakó">
+                  <span>Kovács Anna, <b>D12</b><small>anna@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">2</td>
+                <td data-l="Állapot">Közelgő</td>
+                <td class="act">
+                  <button
+                    class="btn danger"
+                    type="button"
+                    data-dialog="cancel-d"
+                    data-what="Edzőterem, ma 17:00–18:00, Kovács Anna (D12)"
+                    aria-label="Lemondás: Kovács Anna, Edzőterem, ma 17:00–18:00"
+                  >
+                    Lemondás
+                  </button>
+                </td>
+              </tr>
+              <tr data-day="ma" data-place="Szauna" data-state="Közelgő" data-text="Balogh Réka C32">
+                <th scope="row">Ma 18:00–19:30</th>
+                <td data-l="Hely">Szauna</td>
+                <td data-l="Lakó">
+                  <span>Balogh Réka, <b>C32</b><small>reka@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">2</td>
+                <td data-l="Állapot">Közelgő</td>
+                <td class="act">
+                  <button
+                    class="btn danger"
+                    type="button"
+                    data-dialog="cancel-d"
+                    data-what="Szauna, ma 18:00–19:30, Balogh Réka (C32)"
+                    aria-label="Lemondás: Balogh Réka, Szauna, ma 18:00–19:30"
+                  >
+                    Lemondás
+                  </button>
+                </td>
+              </tr>
+              <tr data-day="ma" data-place="Edzőterem" data-state="Közelgő" data-text="Kiss Márta A34">
+                <th scope="row">Ma 18:30–19:30</th>
+                <td data-l="Hely">Edzőterem</td>
+                <td data-l="Lakó">
+                  <span>Kiss Márta, <b>A34</b><small>marta@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">3</td>
+                <td data-l="Állapot">Közelgő</td>
+                <td class="act">
+                  <button
+                    class="btn danger"
+                    type="button"
+                    data-dialog="cancel-d"
+                    data-what="Edzőterem, ma 18:30–19:30, Kiss Márta (A34)"
+                    aria-label="Lemondás: Kiss Márta, Edzőterem, ma 18:30–19:30"
+                  >
+                    Lemondás
+                  </button>
+                </td>
+              </tr>
+              <tr data-day="ma" data-place="Edzőterem" data-state="Közelgő" data-text="Varga Dániel C21">
+                <th scope="row">Ma 18:30–19:30</th>
+                <td data-l="Hely">Edzőterem</td>
+                <td data-l="Lakó">
+                  <span>Varga Dániel, <b>C21</b><small>daniel@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">2</td>
+                <td data-l="Állapot">Közelgő</td>
+                <td class="act">
+                  <button
+                    class="btn danger"
+                    type="button"
+                    data-dialog="cancel-d"
+                    data-what="Edzőterem, ma 18:30–19:30, Varga Dániel (C21)"
+                    aria-label="Lemondás: Varga Dániel, Edzőterem, ma 18:30–19:30"
+                  >
+                    Lemondás
+                  </button>
+                </td>
+              </tr>
+              <tr data-day="holnap" data-place="Medence" data-state="Közelgő" data-text="Szabó Éva E23">
+                <th scope="row">Holnap 10:00–11:30</th>
+                <td data-l="Hely">Medence</td>
+                <td data-l="Lakó">
+                  <span>Szabó Éva, <b>E23</b><small>eva@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">4</td>
+                <td data-l="Állapot">Közelgő</td>
+                <td class="act">
+                  <button
+                    class="btn danger"
+                    type="button"
+                    data-dialog="cancel-d"
+                    data-what="Medence, holnap 10:00–11:30, Szabó Éva (E23)"
+                    aria-label="Lemondás: Szabó Éva, Medence, holnap 10:00–11:30"
+                  >
+                    Lemondás
+                  </button>
+                </td>
+              </tr>
+              <tr data-day="holnap" data-place="Futópad (bal)" data-state="Lemondva" data-text="Nagy Péter B12">
+                <th scope="row">Holnap 18:00–19:00</th>
+                <td data-l="Hely">Futópad (bal)</td>
+                <td data-l="Lakó">
+                  <span>Nagy Péter, <b>B12</b><small>peter@example.com</small></span>
+                </td>
+                <td data-l="Fő" class="num">1</td>
+                <td data-l="Állapot">Lemondva</td>
+                <td class="act"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <dialog id="cancel-d" aria-labelledby="cancel-d-h">
+          <h2 id="cancel-d-h">Lemondod a lakó foglalását?</h2>
+          <p class="what"></p>
+          <form method="dialog" data-done="A foglalást lemondtuk, a lakót értesítettük.">
+            <label class="field">Indoklás<textarea rows="3" required aria-describedby="why-d"></textarea></label>
+            <p class="note" id="why-d">A lakó értesítésben és e-mailben is megkapja.</p>
+            <div class="acts">
+              <button class="btn" formnovalidate value="no">Mégsem</button
+              ><button class="btn danger" value="yes">Lemondom</button>
+            </div>
+          </form>
+        </dialog>
+      </main>
+    </div>
+  </body>
+</html>
