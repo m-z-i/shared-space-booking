@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Beállítások – Kezelés – mintaoldal</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="mockup.js" defer></script>
+    <script src="admin.js" defer></script>
+  </head>
+  <body>
+    <svg class="sr" aria-hidden="true">
+      <symbol id="cal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4" />
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" /></symbol>
+      <symbol id="user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="gym" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10" /></symbol>
+      <symbol id="sofa" viewBox="0 0 24 24">
+        <path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11h3v4h12v-4h3v8H3zM6 19v2M18 19v2" />
+      </symbol>
+      <symbol id="heat" viewBox="0 0 24 24">
+        <path d="M4 20h16M7 16c-2-3 2-5 0-9M12 16c-2-3 2-5 0-9M17 16c-2-3 2-5 0-9" />
+      </symbol>
+      <symbol id="fire" viewBox="0 0 24 24">
+        <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 0-3 0-6 2-9z" />
+      </symbol>
+      <symbol id="pool" viewBox="0 0 24 24">
+        <path
+          d="M2 16c2 0 2 1.500 4 1.500S8 16 10 16s2 1.500 4 1.500 2-1.500 4-1.500 2 1.500 4 1.500M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 1 4 0M8 9h8"
+        />
+      </symbol>
+      <symbol id="tools" viewBox="0 0 24 24">
+        <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4" />
+        <circle cx="16" cy="6" r="2" />
+        <circle cx="8" cy="12" r="2" />
+        <circle cx="14" cy="18" r="2" />
+      </symbol>
+    </svg>
+    <header class="top">
+      <div>
+        <a class="brand" href="sample-page.html"
+          ><svg aria-hidden="true"><use href="#cal" /></svg>Közösségi foglalás</a
+        >
+      </div>
+    </header>
+    <div class="shell admin">
+      <nav class="nav" aria-label="Fő navigáció">
+        <ul>
+          <li>
+            <a href="sample-page.html"
+              ><svg aria-hidden="true"><use href="#home" /></svg>Kezdőlap</a
+            >
+          </li>
+          <li>
+            <a href="my-reservations.html"
+              ><svg aria-hidden="true"><use href="#cal" /></svg>Foglalásaim</a
+            >
+          </li>
+          <li>
+            <a href="profile.html"
+              ><svg aria-hidden="true"><use href="#user" /></svg>Profil</a
+            >
+          </li>
+          <li>
+            <a href="admin-overview.html" aria-current="true"
+              ><svg aria-hidden="true"><use href="#tools" /></svg>Kezelés</a
+            >
+          </li>
+        </ul>
+      </nav>
+      <main>
+        <nav class="tabs" aria-label="Kezelés">
+          <a href="admin-overview.html">Áttekintés</a>
+          <a href="admin-reservations.html">Foglalások</a>
+          <a href="admin-resources.html">Terek</a>
+          <a href="admin-residents.html">Lakók</a>
+          <a href="admin-settings.html" aria-current="page">Beállítások</a>
+        </nav>
+        <h1>Beállítások</h1>
+        <p class="toast" role="status" id="toast"></p>
+        <form data-save="A beállításokat elmentettük." class="cols even">
+          <div>
+            <section class="card">
+              <h2>Foglalási korlátok</h2>
+              <label class="field"
+                >Jövőbeli foglalás személyenként, legfeljebb<input
+                  type="number"
+                  min="1"
+                  max="50"
+                  value="3"
+                  required /></label
+              ><label class="field"
+                >Foglalás naponta és helyenként, legfeljebb<input
+                  type="number"
+                  min="1"
+                  max="20"
+                  value="1"
+                  required /></label
+              ><label class="field"
+                >Várólista: ennyi percig él egy ajánlat<input type="number" min="5" max="240" value="30" required
+              /></label>
+              <p class="note">A nyitvatartás és az időkorlátok a Terek oldalon állíthatók.</p>
+            </section>
+          </div>
+          <div>
+            <section class="card">
+              <h2>Belépés</h2>
+              <label class="set" for="email-login"
+                ><span
+                  >E-mail + jelszó<small id="email-login-d"
+                    >Kikapcsolva csak Google-, Facebook- és Microsoft-fiókkal lehet belépni.</small
+                  ></span
+                ><input class="switch" type="checkbox" role="switch" id="email-login" aria-describedby="email-login-d"
+              /></label>
+              <p class="note" id="mail-warn" hidden>
+                Csak akkor kapcsold be, ha már saját domainről mennek az e-mailek. Különben a kódok a spam mappába
+                kerülhetnek.
+              </p>
+            </section>
+            <section class="card">
+              <h2>Rendszer</h2>
+              <label class="field"
+                >E-mailek naponta, legfeljebb<input type="number" min="0" max="300" value="280" required /></label
+              ><label class="field"
+                >Időzóna<select>
+                  <option selected>Europe/Budapest</option>
+                </select></label
+              >
+            </section>
+          </div>
+          <div class="savebar"><button class="btn main" type="submit">Mentés</button></div>
+        </form>
+        <h2 class="group">Változásnapló</h2>
+        <p class="sub">12 hónapig őrizzük, és nem módosítható.</p>
+        <div class="card flush">
+          <table id="log">
+            <caption class="sr">
+              Változásnapló
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Mikor</th>
+                <th scope="col">Ki</th>
+                <th scope="col">Mi változott</th>
+                <th scope="col">Részlet</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Ma 14:52</th>
+                <td data-l="Ki">kezelo@example.com</td>
+                <td data-l="Mi változott">Lakó felvéve</td>
+                <td data-l="Részlet">uj.lako@example.com, C15</td>
+              </tr>
+              <tr>
+                <th scope="row">Ma 9:10</th>
+                <td data-l="Ki">kezelo@example.com</td>
+                <td data-l="Mi változott">Szauna: karbantartás</td>
+                <td data-l="Részlet">Május 18. 14:00–18:00</td>
+              </tr>
+              <tr>
+                <th scope="row">Tegnap 17:31</th>
+                <td data-l="Ki">kezelo@example.com</td>
+                <td data-l="Mi változott">Foglalás lemondva</td>
+                <td data-l="Részlet">Grillező, C21, ok: vihar</td>
+              </tr>
+              <tr>
+                <th scope="row">Május 12. 8:05</th>
+                <td data-l="Ki">kezelo@example.com</td>
+                <td data-l="Mi változott">Medence: zárás</td>
+                <td data-l="Részlet">19:00 → 20:00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

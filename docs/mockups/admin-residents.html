@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Lakók – Kezelés – mintaoldal</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="mockup.js" defer></script>
+    <script src="admin.js" defer></script>
+  </head>
+  <body>
+    <svg class="sr" aria-hidden="true">
+      <symbol id="cal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4" />
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" /></symbol>
+      <symbol id="user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="gym" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10" /></symbol>
+      <symbol id="sofa" viewBox="0 0 24 24">
+        <path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11h3v4h12v-4h3v8H3zM6 19v2M18 19v2" />
+      </symbol>
+      <symbol id="heat" viewBox="0 0 24 24">
+        <path d="M4 20h16M7 16c-2-3 2-5 0-9M12 16c-2-3 2-5 0-9M17 16c-2-3 2-5 0-9" />
+      </symbol>
+      <symbol id="fire" viewBox="0 0 24 24">
+        <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 0-3 0-6 2-9z" />
+      </symbol>
+      <symbol id="pool" viewBox="0 0 24 24">
+        <path
+          d="M2 16c2 0 2 1.500 4 1.500S8 16 10 16s2 1.500 4 1.500 2-1.500 4-1.500 2 1.500 4 1.500M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 1 4 0M8 9h8"
+        />
+      </symbol>
+      <symbol id="tools" viewBox="0 0 24 24">
+        <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4" />
+        <circle cx="16" cy="6" r="2" />
+        <circle cx="8" cy="12" r="2" />
+        <circle cx="14" cy="18" r="2" />
+      </symbol>
+    </svg>
+    <header class="top">
+      <div>
+        <a class="brand" href="sample-page.html"
+          ><svg aria-hidden="true"><use href="#cal" /></svg>Közösségi foglalás</a
+        >
+      </div>
+    </header>
+    <div class="shell admin">
+      <nav class="nav" aria-label="Fő navigáció">
+        <ul>
+          <li>
+            <a href="sample-page.html"
+              ><svg aria-hidden="true"><use href="#home" /></svg>Kezdőlap</a
+            >
+          </li>
+          <li>
+            <a href="my-reservations.html"
+              ><svg aria-hidden="true"><use href="#cal" /></svg>Foglalásaim</a
+            >
+          </li>
+          <li>
+            <a href="profile.html"
+              ><svg aria-hidden="true"><use href="#user" /></svg>Profil</a
+            >
+          </li>
+          <li>
+            <a href="admin-overview.html" aria-current="true"
+              ><svg aria-hidden="true"><use href="#tools" /></svg>Kezelés</a
+            >
+          </li>
+        </ul>
+      </nav>
+      <main>
+        <nav class="tabs" aria-label="Kezelés">
+          <a href="admin-overview.html">Áttekintés</a>
+          <a href="admin-reservations.html">Foglalások</a>
+          <a href="admin-resources.html">Terek</a>
+          <a href="admin-residents.html" aria-current="page">Lakók</a>
+          <a href="admin-settings.html">Beállítások</a>
+        </nav>
+        <div class="titlebar">
+          <h1>Lakók</h1>
+          <div class="acts">
+            <button class="btn" type="button" data-dialog="imp-d">Importálás</button
+            ><button class="btn main" type="button" data-person>Új lakó</button>
+          </div>
+        </div>
+        <form class="filters" role="search" data-filter="people">
+          <label class="field grow">E-mail, lakáskód vagy megjegyzés<input type="search" data-f="text" /></label
+          ><label class="field"
+            >Szerep<select data-f="role">
+              <option value="">Mind</option>
+              <option>Lakó</option>
+              <option>Kezelő</option>
+            </select></label
+          ><label class="field"
+            >Állapot<select data-f="state">
+              <option value="">Mind</option>
+              <option>Aktív</option>
+              <option>Inaktív</option>
+            </select></label
+          ><label class="field"
+            >Belépett már<select data-f="seen">
+              <option value="">Mind</option>
+              <option>Igen</option>
+              <option>Nem</option>
+            </select></label
+          >
+        </form>
+        <p class="sub" role="status" id="count"></p>
+        <p class="toast" role="status" id="toast"></p>
+        <div class="card flush">
+          <table id="people">
+            <caption class="sr">
+              Lakók listája
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">E-mail-cím</th>
+                <th scope="col">Lakáskód</th>
+                <th scope="col">Szerep</th>
+                <th scope="col">Belépett már</th>
+                <th scope="col">Állapot</th>
+                <th scope="col"><span class="sr">Művelet</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-role="Lakó" data-state="Aktív" data-seen="Igen" data-text="anna@example.com D12 ">
+                <th scope="row">anna@example.com</th>
+                <td data-l="Lakáskód">D12</td>
+                <td data-l="Szerep">Lakó</td>
+                <td data-l="Belépett már">Igen</td>
+                <td data-l="Állapot">Aktív</td>
+                <td class="act">
+                  <button
+                    class="btn"
+                    type="button"
+                    data-person='["anna@example.com","D12","","Lakó","Igen","Aktív"]'
+                    aria-label="Szerkesztés: anna@example.com"
+                  >
+                    Szerkesztés
+                  </button>
+                </td>
+              </tr>
+              <tr data-role="Lakó" data-state="Aktív" data-seen="Igen" data-text="peter@example.com B12 ">
+                <th scope="row">peter@example.com</th>
+                <td data-l="Lakáskód">B12</td>
+                <td data-l="Szerep">Lakó</td>
+                <td data-l="Belépett már">Igen</td>
+                <td data-l="Állapot">Aktív</td>
+                <td class="act">
+                  <button
+                    class="btn"
+                    type="button"
+                    data-person='["peter@example.com","B12","","Lakó","Igen","Aktív"]'
+                    aria-label="Szerkesztés: peter@example.com"
+                  >
+                    Szerkesztés
+                  </button>
+                </td>
+              </tr>
+              <tr data-role="Lakó" data-state="Aktív" data-seen="Igen" data-text="eva@example.com E23 ">
+                <th scope="row">eva@example.com</th>
+                <td data-l="Lakáskód">E23</td>
+                <td data-l="Szerep">Lakó</td>
+                <td data-l="Belépett már">Igen</td>
+                <td data-l="Állapot">Aktív</td>
+                <td class="act">
+                  <button
+                    class="btn"
+                    type="button"
+                    data-person='["eva@example.com","E23","","Lakó","Igen","Aktív"]'
+                    aria-label="Szerkesztés: eva@example.com"
+                  >
+                    Szerkesztés
+                  </button>
+                </td>
+              </tr>
+              <tr data-role="Lakó" data-state="Aktív" data-seen="Igen" data-text="gabor@example.com A41 ">
+                <th scope="row">gabor@example.com</th>
+                <td data-l="Lakáskód">A41</td>
+                <td data-l="Szerep">Lakó</td>
+                <td data-l="Belépett már">Igen</td>
+                <td data-l="Állapot">Aktív</td>
+                <td class="act">
+                  <button
+                    class="btn"
+                    type="button"
+                    data-person='["gabor@example.com","A41","","Lakó","Igen","Aktív"]'
+                    aria-label="Szerkesztés: gabor@example.com"
+                  >
+                    Szerkesztés
+                  </button>
+                </td>
+              </tr>
+              <tr
+                data-role="Lakó"
+                data-state="Aktív"
+                data-seen="Nem"
+                data-text="uj.lako@example.com C15 Beköltözik júniusban"
+              >
+                <th scope="row">uj.lako@example.com<small>Beköltözik júniusban</small></th>
+                <td data-l="Lakáskód">C15</td>
+                <td data-l="Szerep">Lakó</td>
+                <td data-l="Belépett már">Nem</td>
+                <td data-l="Állapot">Aktív</td>
+                <td class="act">
+                  <button
+                    class="btn"
+                    type="button"
+                    data-person='["uj.lako@example.com","C15","Beköltözik júniusban","Lakó","Nem","Aktív"]'
+                    aria-label="Szerkesztés: uj.lako@example.com"
+                  >
+                    Szerkesztés
+                  </button>
+                </td>
+              </tr>
+              <tr data-role="Lakó" data-state="Inaktív" data-seen="Igen" data-text="elkoltozott@example.com B22 ">
+                <th scope="row">elkoltozott@example.com</th>
+                <td data-l="Lakáskód">B22</td>
+                <td data-l="Szerep">Lakó</td>
+                <td data-l="Belépett már">Igen</td>
+                <td data-l="Állapot">Inaktív</td>
+                <td class="act">
+                  <button
+                    class="btn"
+                    type="button"
+                    data-person='["elkoltozott@example.com","B22","","Lakó","Igen","Inaktív"]'
+                    aria-label="Szerkesztés: elkoltozott@example.com"
+                  >
+                    Szerkesztés
+                  </button>
+                </td>
+              </tr>
+              <tr
+                data-role="Kezelő"
+                data-state="Aktív"
+                data-seen="Igen"
+                data-text="kezelo@example.com – Közös képviselő"
+              >
+                <th scope="row">kezelo@example.com<small>Közös képviselő</small></th>
+                <td data-l="Lakáskód">–</td>
+                <td data-l="Szerep">Kezelő</td>
+                <td data-l="Belépett már">Igen</td>
+                <td data-l="Állapot">Aktív</td>
+                <td class="act">
+                  <button
+                    class="btn"
+                    type="button"
+                    data-person='["kezelo@example.com","–","Közös képviselő","Kezelő","Igen","Aktív"]'
+                    aria-label="Szerkesztés: kezelo@example.com"
+                  >
+                    Szerkesztés
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <dialog id="person-d" aria-labelledby="person-d-h">
+          <h2 id="person-d-h">Új lakó</h2>
+          <form method="dialog" data-done="Elmentve.">
+            <label class="field">E-mail-cím<input type="email" id="p-e" required /></label>
+            <div class="grid2">
+              <label class="field"
+                >Szerep<select id="p-r">
+                  <option>Lakó</option>
+                  <option>Kezelő</option>
+                </select></label
+              ><label class="field"
+                >Lakáskód<input
+                  type="text"
+                  id="p-c"
+                  pattern="[A-Z][0-9]{2,4}"
+                  title="Egy nagybetű és 2–4 számjegy, például E23"
+                  placeholder="E23"
+                  required
+              /></label>
+            </div>
+            <label class="field">Megjegyzés (nem kötelező)<input type="text" id="p-n" /></label>
+            <div data-edit>
+              <label class="set" for="p-a"
+                ><span>Beléphet<small id="p-a-d">Kikapcsolva azonnal elveszíti a hozzáférést.</small></span
+                ><input class="switch" type="checkbox" role="switch" id="p-a" aria-describedby="p-a-d" checked
+              /></label>
+              <fieldset class="handover" id="handover" hidden>
+                <legend>Mi legyen a 2 foglalásával?</legend>
+                <label><input type="radio" name="then" value="cancel" checked />Lemondás</label
+                ><label><input type="radio" name="then" value="move" />Átadás másik lakónak</label>
+                <div id="heir" hidden>
+                  <label class="field">Új tulajdonos<select id="p-h"></select></label>
+                  <p class="note">Csak olyan lakó választható, aki már belépett. Értesítést kap a foglalásokról.</p>
+                </div>
+              </fieldset>
+            </div>
+            <p class="note" id="last" hidden>Ő az egyetlen kezelő, ezért a szerepe és a belépése nem módosítható.</p>
+            <div class="acts">
+              <button class="btn" formnovalidate value="no">Mégsem</button
+              ><button class="btn main" value="yes">Mentés</button>
+            </div>
+          </form>
+        </dialog>
+        <dialog id="imp-d" aria-labelledby="imp-d-h">
+          <h2 id="imp-d-h">Lakók importálása</h2>
+          <form method="dialog" data-done="Az új sorokat felvettük.">
+            <label class="field"
+              >Soronként: e-mail, lakáskód, megjegyzés, szerep (tenant vagy admin)<textarea
+                rows="5"
+                id="csv"
+                spellcheck="false"
+              >
+elso@example.com,A11,,tenant
+masodik@example.com,B205,2. emelet,tenant
+anna@example.com,D12,,tenant
+hibas-cim,C33,,tenant</textarea>
+            </label>
+            <ul class="preview" id="prev" aria-live="polite"></ul>
+            <div class="acts">
+              <button class="btn" value="no">Mégsem</button
+              ><button class="btn main" value="yes" id="imp-ok">Felvétel</button>
+            </div>
+          </form>
+        </dialog>
+      </main>
+    </div>
+  </body>
+</html>

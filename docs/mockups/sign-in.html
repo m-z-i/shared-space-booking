@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Belépés – mintaoldal</title>
+    <link rel="stylesheet" href="mockup.css" />
+    <script src="mockup.js" defer></script>
+  </head>
+  <body class="auth">
+    <svg class="sr" aria-hidden="true">
+      <symbol id="cal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4" />
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" /></symbol>
+      <symbol id="user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="gym" viewBox="0 0 24 24"><path d="M7 6v12M17 6v12M3 9v6M21 9v6M7 12h10" /></symbol>
+      <symbol id="sofa" viewBox="0 0 24 24">
+        <path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11h3v4h12v-4h3v8H3zM6 19v2M18 19v2" />
+      </symbol>
+      <symbol id="heat" viewBox="0 0 24 24">
+        <path d="M4 20h16M7 16c-2-3 2-5 0-9M12 16c-2-3 2-5 0-9M17 16c-2-3 2-5 0-9" />
+      </symbol>
+      <symbol id="fire" viewBox="0 0 24 24">
+        <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 1 2 2 2 2 2 0-3 0-6 2-9z" />
+      </symbol>
+      <symbol id="pool" viewBox="0 0 24 24">
+        <path
+          d="M2 16c2 0 2 1.500 4 1.500S8 16 10 16s2 1.500 4 1.500 2-1.500 4-1.500 2 1.500 4 1.500M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 1 4 0M8 9h8"
+        />
+      </symbol>
+    </svg>
+    <header class="top">
+      <div>
+        <span class="brand"
+          ><svg aria-hidden="true"><use href="#cal" /></svg>Közösségi foglalás</span
+        ><label class="lang"
+          ><span class="sr">Nyelv</span
+          ><select>
+            <option lang="hu">Magyar</option>
+            <option lang="en">English</option>
+            <option lang="de">Deutsch</option>
+            <option lang="fr">Français</option>
+            <option lang="es">Español</option>
+          </select></label
+        >
+      </div>
+    </header>
+    <main class="signin">
+      <section class="view" id="belepes" hidden aria-labelledby="belepes-h">
+        <h1 id="belepes-h" tabindex="-1">Üdv!</h1>
+        <p class="sub">Foglald le a lakópark közös tereit pár koppintással.</p>
+        <div class="card stack">
+          <a class="btn" href="#nev"
+            ><svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+              <path
+                fill="#EA4335"
+                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+              />
+              <path
+                fill="#4285F4"
+                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+              />
+              <path
+                fill="#34A853"
+                d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+              /></svg
+            >Folytatás Google-fiókkal</a
+          ><a class="btn" href="#nev"
+            ><svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="11" fill="#fff" />
+              <path
+                fill="#1877F2"
+                d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+              /></svg
+            >Folytatás Facebook-fiókkal</a
+          ><a class="btn" href="#nev"
+            ><svg class="logo" viewBox="0 0 21 21" aria-hidden="true">
+              <path fill="#F25022" d="M1 1h9v9H1z" />
+              <path fill="#7FBA00" d="M11 1h9v9h-9z" />
+              <path fill="#00A4EF" d="M1 11h9v9H1z" />
+              <path fill="#FFB900" d="M11 11h9v9h-9z" /></svg
+            >Folytatás Microsoft-fiókkal</a
+          >
+          <div data-email hidden>
+            <p class="or">vagy</p>
+            <form data-go="sample-page.html">
+              <label class="field">E-mail-cím<input type="email" autocomplete="username" required /></label
+              ><label class="field">Jelszó<input type="password" autocomplete="current-password" required /></label
+              ><button class="btn main" type="submit">Belépés</button>
+            </form>
+            <div class="links"><a href="#email">Regisztráció</a><a href="#email">Elfelejtett jelszó</a></div>
+          </div>
+        </div>
+        <p class="sub">Csak a lakópark lakói léphetnek be.</p>
+      </section>
+      <section class="view" id="email" hidden aria-labelledby="email-h">
+        <h1 id="email-h" tabindex="-1">Add meg az e-mail-címed</h1>
+        <p class="sub">1. lépés a 3-ból</p>
+        <form class="card" data-go="#kod">
+          <label class="field">E-mail-cím<input type="email" autocomplete="email" required /></label>
+          <p class="note">Azt a címet add meg, amelyet a lakópark kezelőjének megadtál.</p>
+          <button class="btn main" type="submit">Kód küldése</button>
+        </form>
+        <a class="back show" href="#belepes">← Vissza</a>
+      </section>
+      <section class="view" id="kod" hidden aria-labelledby="kod-h">
+        <h1 id="kod-h" tabindex="-1">Írd be a kódot</h1>
+        <p class="sub">2. lépés a 3-ból</p>
+        <form class="card" data-go="#jelszo">
+          <p>Ha a cím szerepel a lakók listáján, elküldtük rá a 6 jegyű kódot. A kód 15 percig érvényes.</p>
+          <label class="field"
+            >Megerősítő kód<input
+              class="code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              title="6 számjegy"
+              required /></label
+          ><button class="btn main" type="submit">Tovább</button
+          ><button class="btn plain" type="button">Új kódot kérek</button>
+        </form>
+        <a class="back show" href="#email">← Vissza</a>
+      </section>
+      <section class="view" id="jelszo" hidden aria-labelledby="jelszo-h">
+        <h1 id="jelszo-h" tabindex="-1">Válassz jelszót</h1>
+        <p class="sub">3. lépés a 3-ból</p>
+        <form class="card" data-go="#nev">
+          <label class="field"
+            >Új jelszó<input
+              id="pw"
+              type="password"
+              autocomplete="new-password"
+              minlength="10"
+              aria-describedby="pw-d"
+              required
+          /></label>
+          <p class="note" id="pw-d">Legalább 10 karakter. Egy rövid mondat is jó.</p>
+          <label class="set" for="show"
+            ><span>Jelszó mutatása</span><input class="switch" type="checkbox" role="switch" id="show" /></label
+          ><button class="btn main" type="submit">Mentés és belépés</button>
+        </form>
+      </section>
+      <section class="view" id="nev" hidden aria-labelledby="nev-h">
+        <h1 id="nev-h" tabindex="-1">Hogy hívnak?</h1>
+        <p class="sub">Ezt csak az első belépéskor kérjük.</p>
+        <form class="card" data-go="sample-page.html">
+          <label class="field">Teljes név<input type="text" autocomplete="name" required /></label
+          ><label class="field">Telefonszám (nem kötelező)<input type="tel" autocomplete="tel" /></label>
+          <p class="note">A többi lakó csak a lakáskódodat látja. Ezt később a profilodban módosíthatod.</p>
+          <button class="btn main" type="submit">Kezdjük</button>
+        </form>
+      </section>
+      <section class="view" id="nincs" hidden aria-labelledby="nincs-h">
+        <h1 id="nincs-h" tabindex="-1">Ez a cím nincs a lakók listáján</h1>
+        <div class="card">
+          <p>Ezzel próbáltál belépni: <b>anna@example.com</b></p>
+          <p class="note">
+            Ha itt laksz, kérd meg a lakópark kezelőjét, hogy vegye fel ezt a címet. Ha másik címet adtál meg neki,
+            azzal lépj be.
+          </p>
+          <a class="btn main" href="#belepes">Belépés másik fiókkal</a>
+        </div>
+      </section>
+    </main>
+    <footer class="legal"><a href="#belepes">Adatvédelmi tájékoztató</a><a href="#belepes">Impresszum</a></footer>
+    <aside class="demo" aria-label="Minta beállításai">
+      <b>Csak a mintában:</b
+      ><label class="set" for="mail-on"
+        ><span>E-mail + jelszó bekapcsolva</span
+        ><input class="switch" type="checkbox" role="switch" id="mail-on" /></label
+      ><a href="#nincs">„Nincs a listán” üzenet</a>
+    </aside>
+  </body>
+</html>
