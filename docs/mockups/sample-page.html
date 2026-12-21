@@ -71,22 +71,51 @@
         <p class="sub" role="status" id="ended"></p>
         <section class="next" data-active aria-labelledby="next-h">
           <div>
-            <h2 id="next-h">Most tart a foglalásod</h2>
-            <strong>Futópad (bal), 15:45-ig</strong
-            ><span data-state role="status">Itt vagy? Jelentkezz be, ha szeretnél.</span>
+            <h2 id="next-h">Most tart</h2>
+            <strong data-until="Futópad (bal), {t}-ig">Futópad (bal), 15:45-ig</strong
+            ><span data-state role="status"></span>
           </div>
+          <!-- Compact: the check-in button is the prompt (BR-010); the status line appears after check-in. -->
           <div class="acts">
             <button class="btn" type="button" data-checkin>Bejelentkezés</button
+            ><button class="btn ghost" type="button" data-dialog="ext-d" data-what="Futópad (bal), most 15:45-ig">
+              Hosszabbítás</button
             ><button
               class="btn ghost"
               type="button"
               data-dialog="end-d"
               data-what="Futópad (bal): a 15:45-ig hátralévő időt más is lefoglalhatja."
             >
-              Befejezem
+              Befejezés
             </button>
           </div>
         </section>
+
+        <!-- FR-BOOK-007: collapsed by default; built only from the tenant's own past bookings;
+             state is for the selected day. -->
+        <details class="again">
+          <summary>Foglald újra <span class="count">(3)</span></summary>
+          <ul class="rebook">
+            <li>
+              <a href="#foglalas" data-rebook="1020-1080-1"
+                ><svg aria-hidden="true"><use href="#gym" /></svg><b>Edzőterem</b><span>17:00–18:00, 1 vendéggel</span
+                ><small>Ma szabad</small></a
+              >
+            </li>
+            <li>
+              <a href="#foglalas" data-rebook="1110-1170-0"
+                ><svg aria-hidden="true"><use href="#gym" /></svg><b>Edzőterem</b><span>18:30–19:30</span
+                ><small>Ma betelt</small></a
+              >
+            </li>
+            <li>
+              <a href="#foglalas"
+                ><svg aria-hidden="true"><use href="#gym" /></svg><b>Futópad (bal)</b><span>7:00–7:45</span
+                ><small>Ma már elmúlt</small></a
+              >
+            </li>
+          </ul>
+        </details>
 
         <div class="picker">
           <button
@@ -233,6 +262,50 @@
             <button class="btn">Még maradok</button><button class="btn main" data-end>Befejezem</button>
           </form>
         </dialog>
+        <!-- FR-BOOK-010, BR-023: only free time, total within the resource's max duration. -->
+        <dialog id="ext-d" aria-labelledby="ext-h">
+          <h2 id="ext-h">Meghosszabbítod?</h2>
+          <p class="what"></p>
+          <form method="dialog">
+            <fieldset class="opts">
+              <legend class="sr">Mennyivel?</legend>
+              <label><input type="radio" name="ext" value="16:00" checked />+15 perc, 16:00-ig</label>
+              <label
+                ><input type="radio" name="ext" value="16:15" disabled aria-describedby="ext-why" />+30 perc,
+                16:15-ig</label
+              >
+              <small id="ext-why">A futópad legfeljebb 60 percre foglalható.</small>
+            </fieldset>
+            <div class="acts">
+              <button class="btn">Mégsem</button><button class="btn main" data-extend>Meghosszabbítom</button>
+            </div>
+          </form>
+        </dialog>
+        <!-- FR-PWA-005: phones only, not when installed. Preview on any device: ?install=android or ?install=ios -->
+        <dialog id="install-d" class="sheet" aria-labelledby="install-h" aria-describedby="install-p">
+          <div class="app">
+            <img src="../../public/icons/icon-192.png" alt="" width="52" height="52" />
+            <div>
+              <h2 id="install-h">Tedd ki a főképernyőre</h2>
+              <p id="install-p">Egy érintéssel megnyílik, és értesítést kaphatsz a foglalásaidról.</p>
+            </div>
+          </div>
+          <ol class="steps" data-os="ios" hidden>
+            <li>
+              Koppints a
+              <svg class="share" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" /></svg
+              ><b>Megosztás</b> gombra a Safari sávjában.
+            </li>
+            <li>Válaszd a <b>Főképernyőhöz adás</b> lehetőséget.</li>
+            <li>Koppints a <b>Hozzáadás</b> gombra.</li>
+          </ol>
+          <form method="dialog" class="acts">
+            <button class="btn" value="later">Most nem</button
+            ><button class="btn main" value="install" data-os="android">Telepítés</button
+            ><button class="btn main" value="ok" data-os="ios" hidden>Értem</button>
+          </form>
+        </dialog>
       </main>
 
       <section class="panel" id="foglalas" aria-labelledby="book-h">
@@ -241,7 +314,10 @@
         <p class="sub">Ma, nyitva 6:00–22:00</p>
         <ul class="slots">
           <li>
-            <time>15:00–16:30</time><span>3 / 5 hely szabad<small>B12 (bejelentkezett), E23</small></span>
+            <time>15:00–15:50</time><span>3 / 5 hely szabad<small>B12 (bejelentkezett), E23</small></span>
+          </li>
+          <li>
+            <time>15:50–16:30</time><span>1 / 5 hely szabad<small>A34 (3 fő), E23</small></span>
           </li>
           <li><time>16:30–18:30</time><span>5 / 5 hely szabad</span></li>
           <li>
@@ -249,32 +325,60 @@
           </li>
           <li><time>19:30–22:00</time><span>5 / 5 hely szabad</span></li>
         </ul>
-        <form action="booking-confirmation.html">
-          <div class="fields">
+        <!-- FR-BOOK-009: "Start now" is the default while the resource is open and not full now. -->
+        <form action="booking-confirmation.html" data-book>
+          <fieldset class="seg">
+            <legend class="sr">Mikor kezded?</legend>
+            <label><input type="radio" name="mode" value="now" checked />Most indítom</label>
+            <label><input type="radio" name="mode" value="later" />Időpontot választok</label>
+          </fieldset>
+          <div class="fields" data-mode="now">
+            <label>Kezdés<input class="fixed" value="Most, 15:10" readonly aria-describedby="now-h" /></label>
             <label
-              >Kezdés<select>
-                <option>16:30</option>
-                <option>16:35</option>
-                <option selected>17:00</option>
-              </select></label
-            >
-            <label
-              >Befejezés<select>
-                <option>17:30</option>
-                <option selected>18:00</option>
-                <option>18:30</option>
-              </select></label
-            >
-            <label
-              >Vendégek<select>
-                <option>Nincs vendég</option>
-                <option selected>1 vendég</option>
-                <option>2 vendég</option>
+              >Időtartam<select data-duration>
+                <option value="10">10 perc</option>
+                <option value="15">15 perc</option>
+                <option value="30" selected>30 perc</option>
+                <option value="45">45 perc</option>
+                <option value="60">60 perc</option>
+                <option value="90">90 perc</option>
               </select></label
             >
           </div>
-          <p class="sum"><b>Ma 17:00–18:00</b>, 2 hely</p>
-          <button class="btn main" type="submit">Lefoglalom</button>
+          <p class="sub" id="now-h" data-mode="now">5 perces lépésben indul, legfeljebb 90 percre.</p>
+          <div class="fields" data-mode="later" hidden>
+            <label
+              >Kezdés<select data-start>
+                <option value="990">16:30</option>
+                <option value="995">16:35</option>
+                <option value="1020" selected>17:00</option>
+                <option value="1110">18:30</option>
+              </select></label
+            >
+            <label
+              >Befejezés<select data-stop>
+                <option value="1050">17:30</option>
+                <option value="1080" selected>18:00</option>
+                <option value="1110">18:30</option>
+                <option value="1170">19:30</option>
+              </select></label
+            >
+          </div>
+          <p class="note" role="status" data-prefill hidden>
+            A korábbi foglalásod alapján kitöltöttük. Ellenőrizd, majd foglald le.
+          </p>
+          <div class="fields">
+            <label
+              >Vendégek<select data-guests>
+                <option value="0">Nincs vendég</option>
+                <option value="1" selected>1 vendég</option>
+                <option value="2">2 vendég</option>
+              </select></label
+            >
+          </div>
+          <p class="sum" role="status" data-sum><b>Ma 15:10–15:40</b>, 2 hely</p>
+          <button class="btn main" type="submit" data-submit>Indítás most</button>
+          <button class="btn" type="button" data-fit hidden></button>
         </form>
       </section>
     </div>

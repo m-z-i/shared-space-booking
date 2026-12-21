@@ -86,19 +86,21 @@
               <svg aria-hidden="true"><use href="#gym" /></svg>
               <div>
                 <h3>Futópad (bal)</h3>
-                <p class="when">Most tart, 15:45-ig</p>
+                <p class="when" data-until="Most tart, {t}-ig">Most tart, 15:45-ig</p>
                 <small data-state role="status">Itt vagy? Jelentkezz be, ha szeretnél.</small>
               </div>
             </div>
             <div class="acts">
               <button class="btn main" type="button" data-checkin>Bejelentkezés</button
+              ><button class="btn" type="button" data-dialog="ext-d" data-what="Futópad (bal), most 15:45-ig">
+                Hosszabbítás</button
               ><button
                 class="btn"
                 type="button"
                 data-dialog="end-d"
                 data-what="Futópad (bal): a 15:45-ig hátralévő időt más is lefoglalhatja."
               >
-                Befejezem
+                Befejezés
               </button>
             </div>
           </li>
@@ -107,12 +109,28 @@
               <svg aria-hidden="true"><use href="#gym" /></svg>
               <div>
                 <h3>Edzőterem</h3>
-                <p class="when">Ma 17:00–18:00</p>
+                <p class="when" data-until="Ma 17:00–{t}">Ma 17:00–18:00</p>
                 <small>2 hely: te és 1 vendég</small>
               </div>
             </div>
             <div class="acts">
               <button
+                class="btn"
+                type="button"
+                data-dialog="mod-d"
+                data-what="Edzőterem, Ma 17:00–18:00, 2 hely"
+                aria-label="Módosítás: Edzőterem"
+              >
+                Módosítás</button
+              ><button
+                class="btn"
+                type="button"
+                data-dialog="ext2-d"
+                data-what="Edzőterem, Ma 17:00–18:00, 2 hely"
+                aria-label="Hosszabbítás: Edzőterem"
+              >
+                Hosszabbítás</button
+              ><button
                 class="btn"
                 type="button"
                 data-dialog="cal-d"
@@ -182,6 +200,81 @@
           <p class="what"></p>
           <form method="dialog" class="acts">
             <button class="btn">Még maradok</button><button class="btn main" data-end>Befejezem</button>
+          </form>
+        </dialog>
+        <!-- FR-BOOK-010, BR-023: only free time, total within the resource's max duration. -->
+        <dialog id="ext-d" aria-labelledby="ext-h">
+          <h2 id="ext-h">Meghosszabbítod?</h2>
+          <p class="what"></p>
+          <form method="dialog">
+            <fieldset class="opts">
+              <legend class="sr">Mennyivel?</legend>
+              <label><input type="radio" name="ext" value="16:00" checked />+15 perc, 16:00-ig</label>
+              <label
+                ><input type="radio" name="ext" value="16:15" disabled aria-describedby="ext-why" />+30 perc,
+                16:15-ig</label
+              >
+              <small id="ext-why">A futópad legfeljebb 60 percre foglalható.</small>
+            </fieldset>
+            <div class="acts">
+              <button class="btn">Mégsem</button><button class="btn main" data-extend>Meghosszabbítom</button>
+            </div>
+          </form>
+        </dialog>
+        <!-- FR-BOOK-005: same resource, same reservation; the original is kept if the new period is not free. -->
+        <dialog id="mod-d" aria-labelledby="mod-h">
+          <h2 id="mod-h">Módosítod a foglalást?</h2>
+          <p class="what"></p>
+          <form method="dialog" data-modify>
+            <div class="fields">
+              <label
+                >Nap<select data-day>
+                  <option value="Ma" selected>Ma, május 15.</option>
+                  <option value="Holnap">Holnap, május 16.</option>
+                </select></label
+              >
+            </div>
+            <div class="fields">
+              <label
+                >Kezdés<select data-start>
+                  <option value="990">16:30</option>
+                  <option value="1020" selected>17:00</option>
+                  <option value="1050">17:30</option>
+                  <option value="1110">18:30</option>
+                </select></label
+              >
+              <label
+                >Befejezés<select data-stop>
+                  <option value="1050">17:30</option>
+                  <option value="1080" selected>18:00</option>
+                  <option value="1110">18:30</option>
+                  <option value="1170">19:30</option>
+                </select></label
+              >
+            </div>
+            <p class="sum" role="status" data-mod-sum>Nincs változás.</p>
+            <div class="acts">
+              <button class="btn">Mégsem</button><button class="btn main" data-save disabled>Mentés</button>
+            </div>
+          </form>
+        </dialog>
+        <dialog id="ext2-d" aria-labelledby="ext2-h">
+          <h2 id="ext2-h">Meghosszabbítod?</h2>
+          <p class="what"></p>
+          <form method="dialog">
+            <fieldset class="opts">
+              <legend class="sr">Mennyivel?</legend>
+              <label><input type="radio" name="ext2" value="18:15" />+15 perc, 18:15-ig</label>
+              <label><input type="radio" name="ext2" value="18:30" checked />+30 perc, 18:30-ig</label>
+              <label
+                ><input type="radio" name="ext2" value="18:45" disabled aria-describedby="ext2-why" />+45 perc,
+                18:45-ig</label
+              >
+              <small id="ext2-why">18:30-tól betelt az edzőterem, és legfeljebb 90 perc foglalható.</small>
+            </fieldset>
+            <div class="acts">
+              <button class="btn">Mégsem</button><button class="btn main" data-extend>Meghosszabbítom</button>
+            </div>
           </form>
         </dialog>
       </main>

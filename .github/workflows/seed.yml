@@ -1,0 +1,52 @@
+# Bootstraps a remote project with supabase/seed.prod.sql: first administrator + resource catalog.
+# Manual dispatch only; run `migrate` for the same target first. Agents never run this themselves.
+# Idempotent: re-running keeps admin-edited resources and re-activates the superadmin as admin.
+# Required secrets per environment (dev / prod; configure required reviewers on `prod`):
+#   SUPABASE_DB_URL   session pooler connection string
+#   SUPERADMIN_EMAIL  e-mail of the first administrator (secret: never commit it, the repo is public)
+# Never runs supabase/seed.sql (fake users) against a remote project.
+name: seed
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target environment
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seed-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install psql
+        run: command -v psql || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+      - name: Apply seed.prod.sql
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPERADMIN_EMAIL: ${{ secrets.SUPERADMIN_EMAIL }}
+        # Query output is discarded so no seeded value reaches the public log.
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::SUPABASE_DB_URL secret is missing"; exit 1; }
+          test -n "$SUPERADMIN_EMAIL" || { echo "::error::SUPERADMIN_EMAIL secret is missing"; exit 1; }
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -v superadmin_email="$SUPERADMIN_EMAIL" \
+            -f supabase/seed.prod.sql -o /dev/null
+      - name: Summary
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "
+            select 'admins: ' || count(*) from public.allowed_emails where role = 'admin' and active
+            union all select 'resources: ' || count(*) from public.resources
+            union all select 'opening hours: ' || count(*) from public.resource_opening_hours"

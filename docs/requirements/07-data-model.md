@@ -157,7 +157,7 @@ erDiagram
 - **Independent of the sign-in method:** app tables reference only `auth.users.id` and the whitelisted
   e-mail, never the provider. Supabase Auth keeps password hashes in its own `auth` schema; app tables
   never store passwords. `settings.email_password_enabled` switches e-mail + password on (ADR-0014).
-- **All writes to `reservations` go through SECURITY DEFINER functions** (`create_reservation`,
+- **All writes to `reservations` go through SECURITY DEFINER functions** (`create_reservation`, `extend_reservation`,
   `cancel_reservation`, `check_in`, `check_out`); tenants have no direct INSERT/UPDATE privilege.
 - **Translations** of resource names/descriptions are stored as `jsonb` keyed by locale (`{"hu": "...", "en": "..."}`).
 - **`settings`** is a singleton row (`id boolean primary key default true check (id)`).

@@ -7,6 +7,8 @@ Legend: ● always · ○ if enabled in user preferences (default in brackets) �
 | Reservation created      | user books                                         |   ●    |   –    |  ○ (on) + `.ics`  | FR-NOTIF-001 |
 | Reminder                 | start − reminder_minutes                           |   –    | ○ (on) |         –         | FR-NOTIF-002 |
 | Check-in prompt          | start of every reservation                         |   ●    | ○ (on) |         –         | FR-NOTIF-003 |
+| Reservation extended     | user extends own reservation                       |   ●    |   –    |         –         | FR-BOOK-010  |
+| Reservation modified     | user moves or shortens own reservation             |   ●    |   –    |         –         | FR-BOOK-005  |
 | Cancelled by user        | user cancels                                       |   ●    |   –    |         –         | FR-BOOK-004  |
 | Waitlist offer           | capacity frees up for the first waiting entry      |   ●    | ○ (on) | only without push | FR-NOTIF-008 |
 | Cancelled by admin       | admin cancels / resource deactivated / maintenance |   ●    |   ●    |         ●         | FR-NOTIF-004 |
