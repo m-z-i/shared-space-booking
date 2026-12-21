@@ -13,6 +13,8 @@
 | Apartment code           | `<building_letter><floor><apartment_no>`, e.g. `E23`; set by admins.                                             |
 | Public / private profile | Whether other residents see name, phone and e-mail, or only the apartment code (FR-PROF-005).                    |
 | Reservation              | A person's booking of a resource for a period (`tstzrange`).                                                     |
+| Quick start              | Booking that starts now and ends after a chosen duration (FR-BOOK-009, BR-021).                                  |
+| Extension                | Moving the end of one's own reservation later by a chosen duration (FR-BOOK-010, BR-023).                        |
 | Whitelist                | List of e-mail addresses allowed to use the app (`allowed_emails`).                                              |
 | Check-in                 | Optional user action that marks an active reservation as checked in.                                             |
 | Outbox                   | Queue table for e-mails/push messages sent by Edge Functions.                                                    |

@@ -81,10 +81,29 @@ available immediately.
 
 | Status   | Priority | Release |
 | -------- | -------- | ------- |
-| Proposed | Should   | v1      |
+| Approved | Should   | MVP     |
 
-Tenants can change the duration or move a reservation to another free period (implemented as an
-atomic cancel + create).
+Tenants can change the start and end of their own upcoming reservation on the same resource: move it
+to another free period or shorten it. The change is applied atomically by a database function (RPC):
+either the new period is stored or the reservation stays unchanged. Extending the end only is
+FR-BOOK-010; ending a running reservation early is FR-CHK-004.
+
+**Acceptance criteria**
+
+- Given the tenant's own `booked` reservation that has not started, when they move it to a free
+  period of the same resource, then the same reservation (same `UID` in calendar exports, FR-BOOK-006)
+  holds the new period and the change is confirmed in-app.
+- Given the new period is not free or breaks a rule (BR-002…BR-005, BR-009, BR-013…BR-017, BR-019,
+  BR-020), then it is rejected naming the rule and the original period is kept.
+- Given two tenants, when one moves a reservation into a period the other is booking at the same
+  moment, then exactly one succeeds (ADR-0006).
+- The modified reservation counts once for BR-006 and BR-007: its own old period never blocks its
+  new period.
+- Given a modification frees time that a waitlist entry is waiting for, then the waitlist offer is
+  made as for a cancellation (BR-018).
+- Given a running, completed or cancelled reservation, or another tenant's reservation, then it
+  cannot be modified.
+- Given a modified reservation, then reminders follow the new start time.
 
 ### FR-BOOK-006 – Export to calendar (Google & Apple)
 
@@ -109,9 +128,23 @@ reminders (FR-NOTIF-002).
 
 | Status   | Priority | Release |
 | -------- | -------- | ------- |
-| Proposed | Could    | v1      |
+| Approved | Could    | MVP     |
 
 The home screen offers "Book again" shortcuts for the tenant's most frequent resource/time.
+
+**Acceptance criteria**
+
+- Given a tenant with past reservations, then the home screen shows "Book again" shortcuts built
+  only from that tenant's own reservations, each naming the resource, time of day and duration.
+- Given a tenant taps a shortcut, then the booking form opens pre-filled with that resource, time and
+  duration on the selected day; nothing is booked until the tenant confirms (FR-BOOK-002).
+- Given the pre-filled period is not available on the selected day, then the form says so and the
+  tenant can change it; all booking rules apply as for any reservation.
+- Given a tenant without past reservations, or a resource that is no longer active, then no
+  shortcut is shown for it.
+
+**Notes / links:** How many shortcuts to show and over which period to count them are UI details
+for the mockup; they are not booking rules.
 
 ### FR-BOOK-008 – Waitlist
 
@@ -155,3 +188,67 @@ stateDiagram-v2
   the user sees the rule message and the offer passes to the next user.
 - Given the requested start has passed, then remaining waiting entries are closed without offers.
 - Tenants can see and leave their own waitlist entries; they never see other users' entries.
+
+### FR-BOOK-009 – Quick start
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+A tenant standing at a free resource wants to use it right away without picking times on the
+timeline. They tap "Start now", choose a duration (and, for shared bookings, guests per BR-017),
+and confirm. The reservation starts now (BR-022) and ends after the chosen duration. It is created by
+`create_reservation()` with all business rules applied, like FR-BOOK-002.
+
+**Acceptance criteria**
+
+- Given a resource with no active reservation until now + 30 min, when the tenant starts it now for
+  30 min, then a `booked` reservation from the current 5-minute step (BR-022) to start + 30 min is
+  stored and confirmed (FR-NOTIF-001).
+- Given an exclusive resource free now but reserved by someone else from now + 20 min, when the tenant
+  starts it now for 30 min, then it is rejected (BR-021) and no reservation is created.
+- Given a shared resource whose free places drop below the party size at any moment before the
+  chosen end, then the quick start is rejected (BR-021, BR-014).
+- Given a rejected quick start, then the app shows the longest duration that is still free from now
+  if it is at least the resource's minimum duration (BR-002), and never shortens the booking
+  without the tenant confirming.
+- Given the chosen end lies after closing time, in a cleaning or maintenance window, or outside the
+  season, then it is rejected naming the rule (BR-004, BR-009, BR-016, BR-020).
+- Given a resource with a lead time above 0 (BR-019, e.g. the sauna), then "Start now" is not offered (BR-024).
+- The duration picker offers only durations between the resource's min and max (BR-002) in 5-minute
+  steps (BR-015).
+- Given two tenants starting the same exclusive resource at the same moment, then exactly one
+  succeeds (ADR-0006).
+
+**Notes / links:** BR-021, BR-022, BR-024; OQ-019 (round down) and OQ-020 (hidden for the sauna) resolved.
+
+### FR-BOOK-010 – Extend reservation
+
+| Status   | Priority | Release |
+| -------- | -------- | ------- |
+| Approved | Must     | MVP     |
+
+A tenant can move the end of their own upcoming or running reservation later by a chosen duration,
+e.g. when a workout takes longer than planned. Resource, start, party size and mode stay the same.
+The extension is applied atomically by a database function (RPC), like every reservation write.
+
+**Acceptance criteria**
+
+- Given the tenant's own `booked` or `checked_in` reservation that has not ended, when they extend it
+  by 15 min and the added period is free, then its end moves 15 min later and the change is
+  confirmed in-app.
+- Given the added period overlaps another reservation on an exclusive resource, or the shared
+  resource lacks places for the party size at any moment of it, then the extension is rejected
+  (BR-023) and the reservation is unchanged.
+- Given the new total duration would exceed the resource's max duration (BR-002), then it is
+  rejected naming the rule.
+- Given the new end lies after closing time, in a cleaning or maintenance window, or outside the
+  season, then it is rejected naming the rule (BR-004, BR-009, BR-016, BR-020).
+- Given the tenant holds another reservation overlapping the added period, then the extension is
+  rejected unless BR-013 allows that overlap.
+- An extension does not count as a new reservation for BR-006 and BR-007.
+- Given another tenant's reservation, a completed or cancelled reservation, then it cannot be extended.
+- Given an extended reservation, then its calendar export (FR-BOOK-006) shows the new end with the
+  same `UID`, and reminders are unaffected.
+
+**Notes / links:** BR-023; OQ-021 resolved (capped at max duration). Moving or shortening a reservation stays in FR-BOOK-005.

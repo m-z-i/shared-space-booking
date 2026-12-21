@@ -153,21 +153,44 @@ h1 {
 }
 .next {
   display: grid;
-  gap: 14px;
-  margin: 20px 0;
-  padding: 18px;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 12px 14px;
   border-radius: 16px;
   background: var(--primary);
   color: var(--on-primary);
 }
 .next h2 {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 550;
 }
 .next strong {
   display: block;
-  font-size: 22px;
+  font-size: 18px;
   line-height: 1.3;
+}
+.next [data-state] {
+  display: block;
+  font-size: 14px;
+}
+.next [data-state]:empty {
+  display: none;
+}
+/* One row of equal buttons; still 44 px high (touch target). */
+.next .acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 6px;
+}
+.next .btn {
+  padding: 6px 4px;
+  font-size: 14px;
+}
+@media (max-width: 359px) {
+  .next .btn {
+    padding: 6px 2px;
+    font-size: 12.5px;
+  }
 }
 .acts {
   display: flex;
@@ -393,7 +416,7 @@ h1 {
   font-weight: 600;
   font-size: 15px;
 }
-.fields label:last-child {
+.fields label:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 select {
@@ -409,6 +432,91 @@ select {
 }
 .sum {
   margin: 14px 0;
+}
+.fields + .fields,
+.fields + .sub + .fields {
+  margin-top: 12px;
+}
+.fields .fixed {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 1px dashed var(--muted);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+/* Two-option switch: "Most indítom" / "Időpontot választok" (FR-BOOK-009). */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 14px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 4px;
+}
+.seg label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  text-align: center;
+  line-height: 1.25;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg input {
+  position: absolute;
+  opacity: 0;
+}
+.seg label:has(:checked) {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.seg label:has(:focus-visible) {
+  outline: 3px solid var(--accent, #0ea5e9);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+[data-fit] {
+  width: 100%;
+  margin-top: 8px;
+}
+/* Extension options (FR-BOOK-010). */
+.opts {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+.opts label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.opts input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+}
+.opts label:has(:disabled) {
+  color: var(--muted);
+  font-weight: 400;
+}
+.opts small {
+  color: var(--muted);
+  font-size: 14px;
 }
 .nav {
   position: fixed;
@@ -469,8 +577,14 @@ select {
 }
 @media (min-width: 640px) {
   .next {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(12rem, 1fr) auto;
     align-items: center;
+  }
+  .next .acts {
+    grid-template-columns: repeat(3, auto);
+  }
+  .next .btn {
+    padding: 6px 12px;
   }
 }
 @media (min-width: 1024px) {
@@ -883,4 +997,109 @@ body.auth {
 .demo .set {
   gap: 10px;
   min-height: 44px;
+}
+/* Book again (FR-BOOK-007): own frequent bookings, scrolls sideways on phones. */
+.rebook {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(180px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x mandatory;
+}
+.rebook a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+.rebook a:hover {
+  border-color: var(--primary);
+}
+.rebook svg {
+  grid-row: span 3;
+  width: 22px;
+  height: 22px;
+}
+.rebook span,
+.rebook small {
+  font-size: 14px;
+}
+.rebook small {
+  color: var(--muted);
+}
+/* Book again is collapsed by default (FR-BOOK-007); same toggle as "Elmúlt 30 nap". */
+details.again summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 650;
+  cursor: pointer;
+}
+details.again summary::before {
+  content: '›';
+  font-size: 24px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+details.again[open] summary {
+  margin-bottom: 8px;
+}
+details.again[open] summary::before {
+  transform: rotate(90deg);
+}
+details.again + .picker {
+  margin-top: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  details.again summary::before {
+    transition: none;
+  }
+}
+/* Install popup (FR-PWA-005): bottom sheet on phones. */
+dialog.sheet {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+}
+.sheet .app {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.sheet .app img {
+  flex: none;
+  border-radius: 12px;
+}
+.sheet .app p {
+  margin: 4px 0 0;
+}
+.sheet .steps {
+  margin: 16px 0 0;
+  padding-left: 22px;
+  list-style: decimal;
+  display: grid;
+  gap: 8px;
+}
+.sheet .share {
+  width: 20px;
+  height: 20px;
+  margin: 0 4px;
+  vertical-align: -4px;
+  color: var(--accent, #0ea5e9);
+}
+.sheet .acts {
+  margin-top: 18px;
 }
