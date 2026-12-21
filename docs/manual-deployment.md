@@ -26,7 +26,7 @@ skeleton. The site is public at this stage and does not contain resident data or
    | Root directory             | Leave blank (repository root)                            |
    | Build command              | `npm run build`                                          |
    | Build output directory     | `dist`                                                   |
-   | Build environment variable | `NODE_VERSION=24` (matches GitHub CI)                    |
+   | Build environment variable | None: `.node-version` in the repository pins Node 24     |
    | App environment variables  | Leave all `VITE_*` variables unset for this first deploy |
 
 4. Click **Save and Deploy**. After the build succeeds, open the production URL shown under

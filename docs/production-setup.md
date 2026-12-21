@@ -70,7 +70,9 @@ Facebook and Microsoft login and push notifications work without one. Decided (O
 1. In the GitHub repository, open **Settings → Environments → New environment** and name it `dev`.
 2. Under **Deployment branches**, allow only `main`.
 3. Add the environment secret `SUPABASE_DB_URL` with the value from step 4.
-4. Open **Actions → migrate → Run workflow**. Choose branch `main` and target `dev`.
+4. Add the environment secret `SUPERADMIN_EMAIL`: the first administrator's e-mail address. It is a
+   secret so the address never appears in this public repository or its workflow logs.
+5. Open **Actions → migrate → Run workflow**. Choose branch `main` and target `dev`.
 
 **Check:** the _Dry run_ and _Apply migrations_ steps are both green. Later migrations reach `dev`
 automatically when they are merged to `main`.
@@ -134,24 +136,25 @@ npx web-push generate-vapid-keys
 
 ### Step 9. Supabase: add the first data
 
-Open **SQL Editor** in the Supabase project.
-
-1. Connect the notification job and add yourself as administrator. Replace the placeholders, and
-   type your e-mail address in lowercase:
+1. Open **SQL Editor** in the Supabase project and connect the notification job. Replace the
+   placeholders:
 
    ```sql
    select vault.create_secret('https://<ref>.supabase.co/functions/v1/dispatch-notifications', 'dispatch_url');
    select vault.create_secret('<CRON_SECRET>', 'cron_secret');
-
-   insert into public.allowed_emails (email, role) values ('<your e-mail>', 'admin');
    ```
 
-2. Add the bookable resources: from [seed.sql](../supabase/seed.sql), copy **only** the _Resources_
-   and _Opening hours_ blocks and run them once. Do not copy the other blocks; they contain fake
-   users. The pool is not in the file yet; its values are in
-   [06-business-rules.md](requirements/06-business-rules.md).
+2. Open **Actions → seed → Run workflow**. Choose branch `main` and the same target as in step 5.
+   It runs [seed.prod.sql](../supabase/seed.prod.sql): it whitelists `SUPERADMIN_EMAIL` as admin and
+   adds the bookable resources with their opening hours. Running it again is safe: it keeps
+   resources an admin has edited. It never adds the fake users of `seed.sql`.
 
-**Check:** `select jobname, schedule from cron.job;` returns 4 jobs.
+   The schema does not yet support the pool, the 4-place sauna, the 10-minute minimum or lead times
+   and seasons. Until a migration adds them, the seed uses a 15-minute minimum and an exclusive
+   1-place sauna, and leaves out the pool. See the header of `seed.prod.sql`.
+
+**Check:** the workflow's _Summary_ step shows `admins: 1`, `resources: 9`, `opening hours: 63`, and
+`select jobname, schedule from cron.job;` returns 4 jobs.
 
 ### Step 10. Supabase: configure sign-in
 
@@ -193,7 +196,6 @@ Leave automatic identity linking on: the same e-mail address across providers is
 
    | Variable                 | Value                            |
    | ------------------------ | -------------------------------- |
-   | `NODE_VERSION`           | `24`                             |
    | `VITE_SUPABASE_URL`      | Project URL from step 4          |
    | `VITE_SUPABASE_ANON_KEY` | Publishable / `anon` key, step 4 |
    | `VITE_VAPID_PUBLIC_KEY`  | `VAPID_PUBLIC_KEY` from step 6   |
@@ -244,7 +246,7 @@ Then repeat these steps with **new** keys and passwords:
 | Step 6  | New keys. Never regenerate the VAPID keys later: existing push subscriptions would stop working.                                                                |
 | Step 7  | Only item 4: a new API key named `ssb-prod`.                                                                                                                    |
 | Step 8  | File `ssb-prod-functions.env`; change the file name in the command too.                                                                                         |
-| Step 9  | Use the approved booking values in the resource blocks. **Never run the whole `seed.sql` on production.**                                                       |
+| Step 9  | New `cron_secret`; run the **seed** workflow with target `prod` and approve it. **Never run `seed.sql` on production.**                                         |
 | Step 10 | Redirect URL `<app>/` only, no localhost.                                                                                                                       |
 | Step 11 | Google project `ssb-prod`; also add the privacy policy URL under **Branding**.                                                                                  |
 | Step 12 | Set the variables for **Production**, then **Deployments → latest production → Retry deployment**. This opens login on the public site, so do this repeat last. |
@@ -389,6 +391,7 @@ Keep a copy of each in the password manager, except the `service_role` key, whic
 | Secret                                     | Stored in                                                         |
 | ------------------------------------------ | ----------------------------------------------------------------- |
 | `SUPABASE_DB_URL` (contains DB password)   | GitHub environments `dev`, `prod`, `prod-backup`                  |
+| `SUPERADMIN_EMAIL` (personal data)         | GitHub environments `dev`, `prod`                                 |
 | `service_role` / secret API key            | Supabase only (provided to functions automatically)               |
 | `CRON_SECRET`                              | Supabase Vault `cron_secret` **and** Edge Function secret (equal) |
 | `SEND_EMAIL_HOOK_SECRET`                   | Edge Function secret                                              |

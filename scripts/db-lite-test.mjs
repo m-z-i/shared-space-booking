@@ -57,18 +57,24 @@ const listSql = (dir) =>
     .filter((f) => f.endsWith('.sql'))
     .sort();
 
-const db = await PGlite.create({ extensions: { btree_gist, pgcrypto, pgtap } });
-await db.exec(SUPABASE_STUB);
-
 const migrationsDir = path.join(root, 'supabase', 'migrations');
-for (const file of listSql(migrationsDir)) {
-  try {
-    await db.exec(adapt(readFileSync(path.join(migrationsDir, file), 'utf8')));
-  } catch (error) {
-    console.error(`[FAIL] migration ${file}: ${error.message}`);
-    process.exit(1);
+
+/** Fresh PGlite database with the Supabase stub and all migrations applied. */
+async function createMigratedDb() {
+  const instance = await PGlite.create({ extensions: { btree_gist, pgcrypto, pgtap } });
+  await instance.exec(SUPABASE_STUB);
+  for (const file of listSql(migrationsDir)) {
+    try {
+      await instance.exec(adapt(readFileSync(path.join(migrationsDir, file), 'utf8')));
+    } catch (error) {
+      console.error(`[FAIL] migration ${file}: ${error.message}`);
+      process.exit(1);
+    }
   }
+  return instance;
 }
+
+const db = await createMigratedDb();
 try {
   await db.exec(readFileSync(path.join(root, 'supabase', 'seed.sql'), 'utf8'));
 } catch (error) {
@@ -110,6 +116,69 @@ for (const file of listSql(testsDir)) {
   }
   failed += fileFailed;
   console.log(`${fileFailed ? '[FAIL]' : '[ok]'} ${file}`);
+}
+
+// Production bootstrap (supabase/seed.prod.sql) on an empty database, applied twice (idempotent).
+// psql substitutes :'superadmin_email' in the seed workflow; a fake address is used here.
+if (!filter) {
+  const prodSeedFor = (literal) =>
+    readFileSync(path.join(root, 'supabase', 'seed.prod.sql'), 'utf8').replace(":'superadmin_email'", literal);
+  const prodSeed = prodSeedFor("'  Superadmin@Example.com '");
+  const prod = await createMigratedDb();
+  let seedFailed = 0;
+  const check = async (label, sql, expected) => {
+    const { rows } = await prod.query(sql);
+    if (JSON.stringify(rows) === JSON.stringify(expected)) {
+      passed++;
+    } else {
+      seedFailed++;
+      console.error(`  not ok - ${label}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(rows)}`);
+    }
+  };
+  try {
+    await prod.exec(prodSeed);
+    await prod.exec("update public.resources set max_minutes = 45 where key = 'bike-1'");
+    await prod.exec(prodSeed);
+    await check(
+      '[FR-WL-001] seed.prod.sql whitelists the normalised superadmin as admin',
+      'select email, role, active from public.allowed_emails',
+      [{ email: 'superadmin@example.com', role: 'admin', active: true }],
+    );
+    await check('[FR-RES-001] seed.prod.sql creates 9 resources', 'select count(*)::int as n from public.resources', [
+      { n: 9 },
+    ]);
+    await check(
+      '[BR-004] seed.prod.sql creates opening hours for all 7 weekdays',
+      'select count(*)::int as n from public.resource_opening_hours',
+      [{ n: 63 }],
+    );
+    await check(
+      '[FR-RES-001] seed.prod.sql keeps admin-edited resource values on re-run',
+      "select max_minutes from public.resources where key = 'bike-1'",
+      [{ max_minutes: 45 }],
+    );
+    await check(
+      '[BR-010] seed.prod.sql makes check-in optional (no no-show release)',
+      'select count(*)::int as n from public.resources where requires_checkin',
+      [{ n: 0 }],
+    );
+    await check('[NFR-SEC-006] seed.prod.sql creates no auth users', 'select count(*)::int as n from auth.users', [
+      { n: 0 },
+    ]);
+  } catch (error) {
+    seedFailed++;
+    console.error(`  not ok - seed.prod.sql: ${error.message}`);
+  }
+  try {
+    await prod.exec(prodSeedFor("''"));
+    seedFailed++;
+    console.error('  not ok - [FR-WL-001] seed.prod.sql rejects a missing superadmin e-mail');
+  } catch {
+    passed++;
+    await prod.exec('rollback').catch(() => {});
+  }
+  failed += seedFailed;
+  console.log(`${seedFailed ? '[FAIL]' : '[ok]'} seed.prod.sql`);
 }
 
 console.log(`\npgTAP (PGlite): ${passed} passed, ${failed} failed`);

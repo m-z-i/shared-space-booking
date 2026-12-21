@@ -65,6 +65,12 @@ jobs:
         run: supabase start
       - name: pgTAP tests
         run: supabase test db
+      - name: Production seed applies (twice, idempotent)
+        run: |
+          for run in 1 2; do
+            psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -X -q -v ON_ERROR_STOP=1 \
+              -v superadmin_email=superadmin@example.com -f supabase/seed.prod.sql -o /dev/null
+          done
       - name: Generated types are up to date (NFR-MAINT-002)
         id: types
         run: |
