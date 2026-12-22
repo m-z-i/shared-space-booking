@@ -88,13 +88,18 @@ erDiagram
     }
     WAITLIST_ENTRIES {
         uuid id PK
+        bigint queue_no "FIFO position"
         uuid resource_id FK
         uuid user_id FK
         tstzrange period
         boolean exclusive
         int party_size
         waitlist_status status
+        timestamptz offered_at
         timestamptz offer_expires_at
+        timestamptz responded_at
+        text decline_reason "SSBnn of a failed accept"
+        uuid reservation_id FK
         timestamptz created_at
     }
     PUSH_SUBSCRIPTIONS {
@@ -150,18 +155,23 @@ erDiagram
 - **Cleaning windows** are recurring weekly per resource and block bookings like maintenance windows.
 - **Own overlapping bookings (BR-013):** two own reservations may overlap only if both resources have
   `allow_parallel_booking` (BBQ + relax room) or at least one has `overlaps_any` (pool).
-- **Waitlist:** `waitlist_entries` are written only through SECURITY DEFINER RPCs (join, leave,
-  accept, decline). Cancelling/ending a reservation triggers offer matching in FIFO order; a pg_cron
-  job expires offers after `waitlist_offer_minutes` and offers the next entry. Tenants read only their own entries.
+- **Waitlist:** `waitlist_entries` are written only through SECURITY DEFINER RPCs (`join_waitlist`,
+  `leave_waitlist`, `accept_waitlist_offer`, `decline_waitlist_offer`). Cancelling, ending early or moving
+  a reservation runs offer matching in `queue_no` order; open offers hold their period during matching so
+  a place is never offered twice. A pg_cron job (`process_waitlist`, every minute) expires offers after
+  `waitlist_offer_minutes`, offers the next entry and deletes entries whose requested start has passed.
+  A failed accept is stored as `declined` with the rule's code in `decline_reason`. Tenants read only their own entries.
 - **Owner visibility:** other users' profile data is never readable through table RLS; reservation
-  owners are exposed via a SECURITY DEFINER view/RPC that returns only `apartment_code` for private
+  owners are exposed via the SECURITY DEFINER RPC `get_occupancy()`, which returns only `apartment_code` for private
   profiles (FR-PROF-005) and all details to admins. `apartment_code` lives on `allowed_emails`
   so admins can set it before the first sign-in.
 - **Independent of the sign-in method:** app tables reference only `auth.users.id` and the whitelisted
   e-mail, never the provider. Supabase Auth keeps password hashes in its own `auth` schema; app tables
   never store passwords. `settings.email_password_enabled` switches e-mail + password on (ADR-0014).
-- **All writes to `reservations` go through SECURITY DEFINER functions** (`create_reservation`, `extend_reservation`,
-  `cancel_reservation`, `check_in`, `check_out`); tenants have no direct INSERT/UPDATE privilege.
+- **All writes to `reservations` go through SECURITY DEFINER functions** (`create_reservation`, `quick_start`,
+  `extend_reservation`, `modify_reservation`, `cancel_reservation`, `check_in`, `check_out`, `accept_waitlist_offer`);
+  tenants have no direct INSERT/UPDATE privilege. Every rule check is shared in the internal
+  `assert_booking_rules()`; every write locks the resource row before the reservation row.
 - **Translations** of resource names/descriptions are stored as `jsonb` keyed by locale (`{"hu": "...", "en": "..."}`).
 - **`settings`** is a singleton row (`id boolean primary key default true check (id)`).
 - **Check-in** is optional and records only whether/when the user checked in; no location or
