@@ -27,4 +27,12 @@ export const handlers = [
   http.post('*/rest/v1/rpc/email_password_enabled', () => HttpResponse.json(false)),
   http.post('*/rest/v1/rpc/get_my_account', () => HttpResponse.json([accountFixture])),
   http.post('*/auth/v1/logout', () => new HttpResponse(null, { status: 204 })),
+  // Admin area (FR-ADM-001…004): empty by default.
+  http.get('*/rest/v1/allowed_emails', () => HttpResponse.json([])),
+  http.get('*/rest/v1/profiles', () => HttpResponse.json([])),
+  http.get('*/rest/v1/maintenance_windows', () => HttpResponse.json([])),
+  http.get('*/rest/v1/audit_log', () => HttpResponse.json([])),
+  http.post('*/rest/v1/rpc/admin_overview', () =>
+    HttpResponse.json({ emailsSentToday: 0, emailDailyBudget: 100, lastBackup: null }),
+  ),
 ];

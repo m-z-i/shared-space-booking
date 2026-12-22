@@ -186,9 +186,22 @@ const adminRoute = createRoute({
 const adminIndexRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/',
-  beforeLoad: () => {
-    throw redirect({ to: '/admin/resources', replace: true });
-  },
+  component: lazyRouteComponent(() => import('@/features/admin/components/OverviewPage'), 'OverviewPage'),
+});
+
+const adminReservationsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'reservations',
+  component: lazyRouteComponent(
+    () => import('@/features/admin/components/ReservationsAdminPage'),
+    'ReservationsAdminPage',
+  ),
+});
+
+const adminSettingsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'settings',
+  component: lazyRouteComponent(() => import('@/features/admin/components/SettingsPage'), 'SettingsPage'),
 });
 
 const adminResidentsRoute = createRoute({
@@ -232,7 +245,14 @@ const routeTree = rootRoute.addChildren([
     confirmationRoute,
     reservationsRoute,
     profileRoute,
-    adminRoute.addChildren([adminIndexRoute, adminResidentsRoute, adminResourcesRoute, adminResourceEditorRoute]),
+    adminRoute.addChildren([
+      adminIndexRoute,
+      adminReservationsRoute,
+      adminSettingsRoute,
+      adminResidentsRoute,
+      adminResourcesRoute,
+      adminResourceEditorRoute,
+    ]),
   ]),
 ]);
 
