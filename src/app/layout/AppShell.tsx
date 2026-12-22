@@ -1,49 +1,36 @@
-import { Link, Outlet } from '@tanstack/react-router';
-import { CalendarCheck, LogOut } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { signOut, useSession } from '@/features/auth/api';
+import { Outlet, useNavigate } from '@tanstack/react-router';
+import { useEffect } from 'react';
+import { signOutRevoked, useAccount } from '@/features/auth/api';
+import { Brand } from './Brand';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { OfflineBanner } from './OfflineBanner';
-import { PwaUpdatePrompt } from './PwaUpdatePrompt';
+import { MainNav } from './MainNav';
 
-/**
- * Application frame. The confirmed layout (docs/mockups/) is not built yet;
- * this shell only guarantees skip link, landmarks, language switch and PWA prompts.
- */
+/** Signed-in area: header, main navigation (admin entry for admins) and content. */
 export function AppShell() {
-  const { t } = useTranslation();
-  const session = useSession();
+  const account = useAccount();
+  const navigate = useNavigate();
+  const revoked = account.isSuccess && account.data === null;
+
+  // Whitelist entry removed or deactivated while the app is open (FR-AUTH-003).
+  useEffect(() => {
+    if (!revoked) return;
+    void signOutRevoked().then(() => navigate({ to: '/login', search: { reason: 'revoked' } }));
+  }, [revoked, navigate]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:p-3"
-      >
-        {t('skipToContent')}
-      </a>
-      <OfflineBanner />
-      <header className="sticky top-0 z-40 border-b bg-card/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
-          <Link to="/" className="flex min-h-11 items-center gap-2 font-semibold">
-            <CalendarCheck aria-hidden className="size-6 text-primary" />
-            <span className="truncate">{t('appName')}</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher />
-            {session ? (
-              <Button variant="ghost" size="icon" aria-label={t('actions.signOut')} onClick={() => void signOut()}>
-                <LogOut aria-hidden />
-              </Button>
-            ) : null}
-          </div>
+    <>
+      <header className="sticky top-0 z-40 border-b bg-card">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+          <Brand />
+          <LanguageSwitcher />
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-        <Outlet />
-      </main>
-      <PwaUpdatePrompt />
-    </div>
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 lg:grid lg:grid-cols-[180px_minmax(0,1fr)] lg:items-start lg:gap-7 lg:pt-7">
+        <MainNav isAdmin={account.data?.role === 'admin'} />
+        <main id="main" className="min-w-0 pt-6 pb-28 lg:pt-0 lg:pb-8">
+          <Outlet />
+        </main>
+      </div>
+    </>
   );
 }
