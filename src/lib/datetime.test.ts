@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { formatTime, formatTimeRange, parseTstzRange, toTstzRange } from './datetime';
+import {
+  addDays,
+  formatTime,
+  formatTimeRange,
+  isoWeekday,
+  localDay,
+  minutesIntoDay,
+  parseTstzRange,
+  timeOfDayMinutes,
+  toTstzRange,
+  zonedDate,
+} from './datetime';
 
 describe('datetime', () => {
   it('[NFR-I18N-001] formats times in Europe/Budapest regardless of input offset', () => {
@@ -37,5 +48,30 @@ describe('datetime', () => {
     expect(toTstzRange(new Date('2026-12-01T10:00:00Z'), new Date('2026-12-01T11:00:00Z'))).toBe(
       '[2026-12-01T10:00:00.000Z,2026-12-01T11:00:00.000Z)',
     );
+  });
+});
+
+describe('local calendar math (Europe/Budapest)', () => {
+  it('[BR-015] converts wall-clock minutes to instants across DST', () => {
+    expect(zonedDate('2026-12-22', 6 * 60).toISOString()).toBe('2026-12-22T05:00:00.000Z');
+    expect(zonedDate('2026-07-01', 6 * 60).toISOString()).toBe('2026-07-01T04:00:00.000Z');
+    // 2026-03-29: clocks go 02:00 -> 03:00
+    expect(zonedDate('2026-03-29', 4 * 60).toISOString()).toBe('2026-03-29T02:00:00.000Z');
+    expect(zonedDate('2026-12-22', 24 * 60).toISOString()).toBe('2026-12-22T23:00:00.000Z');
+  });
+
+  it('[BR-005] finds the local day and minutes of an instant', () => {
+    const lateEvening = new Date('2026-12-22T23:30:00Z');
+    expect(localDay(lateEvening)).toBe('2026-12-23');
+    expect(minutesIntoDay(lateEvening, '2026-12-23')).toBe(30);
+    expect(minutesIntoDay(lateEvening, '2026-12-22')).toBe(1470);
+  });
+
+  it('[BR-004] counts days and weekdays and reads opening times', () => {
+    expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
+    expect(isoWeekday('2026-12-21')).toBe(1);
+    expect(isoWeekday('2026-12-27')).toBe(7);
+    expect(timeOfDayMinutes('06:30:00')).toBe(390);
+    expect(timeOfDayMinutes('24:00:00')).toBe(1440);
   });
 });
