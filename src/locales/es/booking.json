@@ -1,4 +1,45 @@
 {
+  "book": {
+    "back": "Volver",
+    "end": "Fin",
+    "guestCount_one": "{{count}} invitado",
+    "guestCount_other": "{{count}} invitados",
+    "guests": "Invitados",
+    "mode": {
+      "exclusive": "Privado",
+      "legend": "¿Cómo quieres usarlo?",
+      "shared": "Compartido"
+    },
+    "noGuests": "Sin invitados",
+    "noTime": "No queda tiempo libre este día. Elige otro día.",
+    "notFound": "Este espacio no está disponible.",
+    "occupancy": "Ocupación este día",
+    "openHours": "{{day}}, abierto {{hours}}",
+    "owner": {
+      "checkedIn": "ha llegado",
+      "party_one": "{{count}} persona",
+      "party_other": "{{count}} personas",
+      "you": "Tú"
+    },
+    "places_one": "{{count}} plaza",
+    "places_other": "{{count}} plazas",
+    "private": "uso privado",
+    "row": {
+      "booked": "Reservado",
+      "cleaning": "Limpieza",
+      "free": "Libre",
+      "full": "Completo",
+      "maintenance": "Mantenimiento",
+      "maintenanceReason": "Mantenimiento: {{reason}}",
+      "people_one": "{{count}} persona",
+      "people_other": "{{count}} personas",
+      "placesFree": "{{free}} / {{capacity}} plazas libres"
+    },
+    "start": "Inicio",
+    "submit": "Reservar",
+    "title": "Reservar: {{resource}}",
+    "titleFallback": "Reserva"
+  },
   "bookingMode": {
     "exclusive": "Uso privado",
     "exclusiveOrShared": "Privado o compartido, hasta {{places}} personas",
@@ -12,11 +53,50 @@
     "outdoor": "Exterior",
     "space": "Salas"
   },
+  "confirmation": {
+    "bookMore": "Reservar otra cosa",
+    "info": "Si no puedes venir, cancela en Mis reservas para que otros puedan usarlo.",
+    "myReservations": "Mis reservas",
+    "notFound": "No se encontró esta reserva.",
+    "party_one": "{{count}} plaza",
+    "party_other": "{{count}} plazas: tú y tus invitados",
+    "title": "Reservado para ti"
+  },
+  "days": {
+    "earlier": "Días anteriores",
+    "label": "Elegir un día",
+    "later": "Días siguientes",
+    "today": "Hoy"
+  },
   "home": {
-    "subtitle": "Elige un espacio para ver los horarios libres.",
     "title": "¿Qué quieres reservar?"
+  },
+  "legend": {
+    "cleaning": "Limpieza",
+    "closed": "Cerrado",
+    "free": "Libre",
+    "full": "Reservado",
+    "label": "Leyenda",
+    "maintenance": "Mantenimiento",
+    "partial": "Parcialmente reservado"
   },
   "resources": {
     "empty": "No hay espacios disponibles en este momento."
+  },
+  "status": {
+    "bookedUntil": "Reservado hasta las {{time}}",
+    "cleaningUntil": "Limpieza hasta las {{time}}",
+    "closed": "Cerrado este día",
+    "closedNow": "Cerrado por hoy",
+    "freeFrom": "Reservable desde las {{time}}",
+    "freeUntil": "Libre hasta las {{time}}",
+    "maintenance": "Mantenimiento hasta las {{time}}",
+    "maintenanceReason": "Mantenimiento hasta las {{time}}: {{reason}}",
+    "noFreeTime": "No queda tiempo libre este día",
+    "notYetBookable": "Reservable desde el {{date}}",
+    "openNow_one": "Abierto, ahora {{count}} persona",
+    "openNow_other": "Abierto, ahora {{count}} personas",
+    "outOfSeason": "Fuera de temporada",
+    "placesNow": "Ahora {{free}} / {{capacity}} plazas libres"
   }
 }

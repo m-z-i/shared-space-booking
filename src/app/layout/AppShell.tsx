@@ -1,6 +1,7 @@
-import { Outlet, useNavigate } from '@tanstack/react-router';
+import { Outlet, useMatches, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { signOutRevoked, useAccount } from '@/features/auth/api';
+import { cn } from '@/lib/utils';
 import { Brand } from './Brand';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MainNav } from './MainNav';
@@ -10,6 +11,7 @@ export function AppShell() {
   const account = useAccount();
   const navigate = useNavigate();
   const revoked = account.isSuccess && account.data === null;
+  const fullScreenOnMobile = useMatches({ select: (matches) => matches.some((m) => m.staticData.fullScreenOnMobile) });
 
   // Whitelist entry removed or deactivated while the app is open (FR-AUTH-003).
   useEffect(() => {
@@ -26,8 +28,8 @@ export function AppShell() {
         </div>
       </header>
       <div className="mx-auto w-full max-w-6xl flex-1 px-4 lg:grid lg:grid-cols-[180px_minmax(0,1fr)] lg:items-start lg:gap-7 lg:pt-7">
-        <MainNav isAdmin={account.data?.role === 'admin'} />
-        <main id="main" className="min-w-0 pt-6 pb-28 lg:pt-0 lg:pb-8">
+        <MainNav isAdmin={account.data?.role === 'admin'} hideOnMobile={fullScreenOnMobile} />
+        <main id="main" className={cn('min-w-0 pt-6 lg:pt-0 lg:pb-8', fullScreenOnMobile ? 'pb-8' : 'pb-28')}>
           <Outlet />
         </main>
       </div>

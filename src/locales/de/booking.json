@@ -1,4 +1,45 @@
 {
+  "book": {
+    "back": "Zurück",
+    "end": "Ende",
+    "guestCount_one": "{{count}} Gast",
+    "guestCount_other": "{{count}} Gäste",
+    "guests": "Gäste",
+    "mode": {
+      "exclusive": "Privat",
+      "legend": "Wie möchtest du es nutzen?",
+      "shared": "Gemeinsam"
+    },
+    "noGuests": "Keine Gäste",
+    "noTime": "An diesem Tag ist nichts mehr frei. Wähle einen anderen Tag.",
+    "notFound": "Dieses Angebot ist nicht verfügbar.",
+    "occupancy": "Belegung an diesem Tag",
+    "openHours": "{{day}}, geöffnet {{hours}}",
+    "owner": {
+      "checkedIn": "eingecheckt",
+      "party_one": "{{count}} Person",
+      "party_other": "{{count}} Personen",
+      "you": "Du"
+    },
+    "places_one": "{{count}} Platz",
+    "places_other": "{{count}} Plätze",
+    "private": "private Nutzung",
+    "row": {
+      "booked": "Gebucht",
+      "cleaning": "Reinigung",
+      "free": "Frei",
+      "full": "Voll",
+      "maintenance": "Wartung",
+      "maintenanceReason": "Wartung: {{reason}}",
+      "people_one": "{{count}} Person",
+      "people_other": "{{count}} Personen",
+      "placesFree": "{{free}} / {{capacity}} Plätze frei"
+    },
+    "start": "Beginn",
+    "submit": "Buchen",
+    "title": "Buchen: {{resource}}",
+    "titleFallback": "Buchung"
+  },
   "bookingMode": {
     "exclusive": "Alleinige Nutzung",
     "exclusiveOrShared": "Privat oder gemeinsam, bis zu {{places}} Personen",
@@ -12,11 +53,50 @@
     "outdoor": "Außenbereich",
     "space": "Räume"
   },
+  "confirmation": {
+    "bookMore": "Etwas anderes buchen",
+    "info": "Wenn du doch nicht kommst, storniere unter „Meine Buchungen“, damit andere es nutzen können.",
+    "myReservations": "Meine Buchungen",
+    "notFound": "Diese Buchung wurde nicht gefunden.",
+    "party_one": "{{count}} Platz",
+    "party_other": "{{count}} Plätze: du und deine Gäste",
+    "title": "Für dich gebucht"
+  },
+  "days": {
+    "earlier": "Frühere Tage",
+    "label": "Tag wählen",
+    "later": "Spätere Tage",
+    "today": "Heute"
+  },
   "home": {
-    "subtitle": "Wähle eine Einrichtung, um freie Zeiten zu sehen.",
     "title": "Was möchtest du buchen?"
+  },
+  "legend": {
+    "cleaning": "Reinigung",
+    "closed": "Geschlossen",
+    "free": "Frei",
+    "full": "Gebucht",
+    "label": "Legende",
+    "maintenance": "Wartung",
+    "partial": "Teilweise gebucht"
   },
   "resources": {
     "empty": "Derzeit sind keine Einrichtungen verfügbar."
+  },
+  "status": {
+    "bookedUntil": "Gebucht bis {{time}}",
+    "cleaningUntil": "Reinigung bis {{time}}",
+    "closed": "An diesem Tag geschlossen",
+    "closedNow": "Für heute geschlossen",
+    "freeFrom": "Buchbar ab {{time}}",
+    "freeUntil": "Frei bis {{time}}",
+    "maintenance": "Wartung bis {{time}}",
+    "maintenanceReason": "Wartung bis {{time}}: {{reason}}",
+    "noFreeTime": "An diesem Tag nichts mehr frei",
+    "notYetBookable": "Buchbar ab {{date}}",
+    "openNow_one": "Geöffnet, jetzt {{count}} Person",
+    "openNow_other": "Geöffnet, jetzt {{count}} Personen",
+    "outOfSeason": "Außerhalb der Saison",
+    "placesNow": "Jetzt {{free}} / {{capacity}} Plätze frei"
   }
 }
