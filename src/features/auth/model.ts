@@ -20,7 +20,7 @@ export function oauthScopes(provider: OAuthProviderId): string | undefined {
 }
 
 /** Why the user landed on the login page; shown as a message there. */
-export const LOGIN_REASONS = ['not_resident', 'no_email', 'failed', 'revoked'] as const;
+export const LOGIN_REASONS = ['not_resident', 'no_email', 'failed', 'revoked', 'deleted'] as const;
 export type LoginReason = (typeof LOGIN_REASONS)[number];
 
 export function parseLoginReason(value: unknown): LoginReason | undefined {
@@ -85,6 +85,11 @@ export type Account = {
   phone: string | null;
   apartmentCode: string | null;
   role: 'tenant' | 'admin';
+  /** Others see name, phone and e-mail only when public (FR-PROF-005). */
+  profilePublic: boolean;
+  /** Stored language and theme, applied on every device (FR-PROF-002, FR-PROF-003). */
+  locale: string;
+  theme: string;
 };
 
 /** First sign-in is complete once the user entered a name (FR-PROF-001). */

@@ -1,6 +1,38 @@
 {
+  "account": {
+    "delete": "Delete account",
+    "download": "Download my data",
+    "privacy": "Privacy policy",
+    "title": "Account and data"
+  },
   "apartmentCode": "Apartment code",
+  "appearance": {
+    "dark": "Dark mode",
+    "followDevice": "Follow the device setting",
+    "language": "Language",
+    "title": "Appearance"
+  },
+  "delete": {
+    "confirm": "Delete",
+    "info": "Your upcoming bookings are cancelled, your profile is deleted and your name is removed from past bookings. This cannot be undone.",
+    "keep": "Cancel",
+    "title": "Delete your account?"
+  },
+  "details": {
+    "adminOnly": "Only the complex manager can change your e-mail address and apartment code.",
+    "save": "Save",
+    "title": "My details"
+  },
   "email": "E-mail address",
   "fullName": "Full name",
-  "title": "Profile"
+  "phone": "Phone number (optional)",
+  "saveFailed": "Saving did not work. Please try again.",
+  "saved": "Saved.",
+  "title": "Profile",
+  "visibility": {
+    "privateHint": "Other residents see only your apartment code with your bookings.",
+    "public": "Public profile",
+    "publicHint": "Other residents see your name, phone and e-mail with your bookings.",
+    "title": "Visibility"
+  }
 }

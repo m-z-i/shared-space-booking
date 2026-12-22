@@ -2,9 +2,9 @@
 
 ### FR-PROF-001 – Profile
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Users can view and edit their profile and sign out. Profile data:
 
@@ -20,9 +20,9 @@ Users also choose language and theme and manage notification preferences (FR-NOT
 
 ### FR-PROF-002 – Languages
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 UI available in **Hungarian (default), English, German, French, Spanish**. Initial language is
 detected from the browser, falling back to Hungarian; the user's choice is stored in the profile and
@@ -36,17 +36,17 @@ shown in the complex timezone (Europe/Budapest).
 
 ### FR-PROF-003 – Theme
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Should   | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
 
 Light, dark and "system" themes.
 
 ### FR-PROF-004 – Data export & account deletion
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Users can download their data (JSON) and request deletion of their account (GDPR, see
 [12-privacy-gdpr.md](../12-privacy-gdpr.md)). Deletion removes profile, push subscriptions and
@@ -54,9 +54,9 @@ anonymises past reservations.
 
 ### FR-PROF-005 – Profile visibility
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Users set their profile to **public** or **private** (default private). Other tenants see the
 owner of a reservation (FR-BOOK-001) as follows; admins always see all details.

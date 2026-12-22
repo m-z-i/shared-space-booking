@@ -1,6 +1,38 @@
 {
+  "account": {
+    "delete": "Eliminar cuenta",
+    "download": "Descargar mis datos",
+    "privacy": "Política de privacidad",
+    "title": "Cuenta y datos"
+  },
   "apartmentCode": "Código del apartamento",
+  "appearance": {
+    "dark": "Modo oscuro",
+    "followDevice": "Seguir el ajuste del dispositivo",
+    "language": "Idioma",
+    "title": "Apariencia"
+  },
+  "delete": {
+    "confirm": "Eliminar",
+    "info": "Se cancelan tus próximas reservas, se elimina tu perfil y se quita tu nombre de las reservas pasadas. No se puede deshacer.",
+    "keep": "Cancelar",
+    "title": "¿Eliminar tu cuenta?"
+  },
+  "details": {
+    "adminOnly": "Solo la administración puede cambiar tu e-mail y tu código de vivienda.",
+    "save": "Guardar",
+    "title": "Mis datos"
+  },
   "email": "Correo electrónico",
   "fullName": "Nombre completo",
-  "title": "Perfil"
+  "phone": "Teléfono (opcional)",
+  "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+  "saved": "Guardado.",
+  "title": "Perfil",
+  "visibility": {
+    "privateHint": "Otros residentes solo ven tu código de vivienda en tus reservas.",
+    "public": "Perfil público",
+    "publicHint": "Otros residentes ven tu nombre, teléfono y e-mail en tus reservas.",
+    "title": "Visibilidad"
+  }
 }

@@ -1,6 +1,38 @@
 {
+  "account": {
+    "delete": "Fiók törlése",
+    "download": "Adataim letöltése",
+    "privacy": "Adatvédelmi tájékoztató",
+    "title": "Fiók és adatok"
+  },
   "apartmentCode": "Lakáskód",
+  "appearance": {
+    "dark": "Sötét mód",
+    "followDevice": "Az eszköz beállítását követi",
+    "language": "Nyelv",
+    "title": "Megjelenés"
+  },
+  "delete": {
+    "confirm": "Törlöm",
+    "info": "A közelgő foglalásaidat lemondjuk, a profilod törlődik, a korábbi foglalásaidból eltávolítjuk a nevedet. Ez nem vonható vissza.",
+    "keep": "Mégsem",
+    "title": "Törlöd a fiókodat?"
+  },
+  "details": {
+    "adminOnly": "Az e-mail-címet és a lakáskódot csak a lakópark kezelője módosíthatja.",
+    "save": "Mentés",
+    "title": "Adataim"
+  },
   "email": "E-mail-cím",
   "fullName": "Teljes név",
-  "title": "Profil"
+  "phone": "Telefonszám (nem kötelező)",
+  "saveFailed": "A mentés nem sikerült. Próbáld újra.",
+  "saved": "Mentve.",
+  "title": "Profil",
+  "visibility": {
+    "privateHint": "A lakók csak a lakáskódodat látják a foglalásaidnál.",
+    "public": "Nyilvános profil",
+    "publicHint": "A lakók látják a nevedet, telefonszámodat és e-mail-címedet a foglalásaidnál.",
+    "title": "Láthatóság"
+  }
 }

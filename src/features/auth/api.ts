@@ -123,6 +123,12 @@ export async function signOutRevoked() {
   await requireSupabase().auth.signOut({ scope: 'local' });
 }
 
+/** The account was deleted (FR-PROF-004): the user no longer exists, so end only the local session. */
+export async function signOutDeleted() {
+  signOutReason = 'deleted';
+  await requireSupabase().auth.signOut({ scope: 'local' });
+}
+
 export async function getSession(): Promise<Session | null> {
   if (!supabase) return null;
   const { data } = await supabase.auth.getSession();
@@ -142,6 +148,9 @@ export async function fetchAccount(): Promise<Account | null> {
     phone: row.phone,
     apartmentCode: row.apartment_code,
     role: row.role,
+    profilePublic: row.profile_public,
+    locale: row.locale,
+    theme: row.theme,
   };
 }
 
@@ -157,10 +166,11 @@ export function useAccount() {
 }
 
 /** First sign-in: name and optional phone (FR-PROF-001). */
-export async function completeWelcome(userId: string, values: WelcomeValues) {
+/** First sign-in: name, phone, and the language detected so far becomes the stored one (FR-PROF-002). */
+export async function completeWelcome(userId: string, values: WelcomeValues, locale: string) {
   const { error } = await requireSupabase()
     .from('profiles')
-    .update({ full_name: values.fullName, phone: values.phone === '' ? null : values.phone })
+    .update({ full_name: values.fullName, phone: values.phone === '' ? null : values.phone, locale })
     .eq('id', userId);
   if (error) throw error;
 }

@@ -57,7 +57,7 @@ describe('route guards and navigation', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Your access has ended.');
   });
 
-  it('[FR-PROF-001] asks for the name at first sign-in before the app can be used', async () => {
+  it('[FR-PROF-001] [FR-PROF-002] asks for the name at first sign-in before the app can be used', async () => {
     signInAs();
     account({ full_name: null });
     let saved: unknown;
@@ -80,7 +80,7 @@ describe('route guards and navigation', () => {
     await userEvent.click(screen.getByRole('button', { name: "Let's start" }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
-    expect(saved).toEqual({ full_name: 'Anna Kovács', phone: null });
+    expect(saved).toEqual({ full_name: 'Anna Kovács', phone: null, locale: 'en' });
   });
 
   it('[FR-AUTH-004] signs out from the profile', async () => {

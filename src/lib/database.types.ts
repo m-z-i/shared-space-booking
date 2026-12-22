@@ -801,6 +801,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       dispatch_due_notifications: { Args: Record<PropertyKey, never>; Returns: boolean };
       email_password_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       emails_sent_today: { Args: Record<PropertyKey, never>; Returns: number };

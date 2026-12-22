@@ -1,6 +1,38 @@
 {
+  "account": {
+    "delete": "Konto löschen",
+    "download": "Meine Daten herunterladen",
+    "privacy": "Datenschutzerklärung",
+    "title": "Konto und Daten"
+  },
   "apartmentCode": "Wohnungscode",
+  "appearance": {
+    "dark": "Dunkelmodus",
+    "followDevice": "Geräteeinstellung folgen",
+    "language": "Sprache",
+    "title": "Darstellung"
+  },
+  "delete": {
+    "confirm": "Löschen",
+    "info": "Deine anstehenden Buchungen werden storniert, dein Profil gelöscht und dein Name aus früheren Buchungen entfernt. Das lässt sich nicht rückgängig machen.",
+    "keep": "Abbrechen",
+    "title": "Konto löschen?"
+  },
+  "details": {
+    "adminOnly": "E-Mail-Adresse und Wohnungscode kann nur die Verwaltung ändern.",
+    "save": "Speichern",
+    "title": "Meine Daten"
+  },
   "email": "E-Mail-Adresse",
   "fullName": "Vollständiger Name",
-  "title": "Profil"
+  "phone": "Telefonnummer (optional)",
+  "saveFailed": "Speichern hat nicht geklappt. Bitte versuche es erneut.",
+  "saved": "Gespeichert.",
+  "title": "Profil",
+  "visibility": {
+    "privateHint": "Andere Bewohner sehen bei deinen Buchungen nur deinen Wohnungscode.",
+    "public": "Öffentliches Profil",
+    "publicHint": "Andere Bewohner sehen bei deinen Buchungen Name, Telefon und E-Mail.",
+    "title": "Sichtbarkeit"
+  }
 }
