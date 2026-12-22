@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-router';
 import { accountQuery, completeOAuthSignIn, getSession, signOutRevoked } from '@/features/auth/api';
 import { needsWelcome, parseLoginReason, type Account } from '@/features/auth/model';
+import { parseBookingPrefill, type BookingPrefill } from '@/features/booking/prefill';
 import { supabase } from '@/lib/supabase';
 import { AppShell } from './layout/AppShell';
 import { PublicLayout } from './layout/PublicLayout';
@@ -146,6 +147,7 @@ const indexRoute = createRoute({
 const bookRoute = createRoute({
   getParentRoute: () => homeLayout,
   path: '/book/$resourceId',
+  validateSearch: (search: Record<string, unknown>): Partial<BookingPrefill> => parseBookingPrefill(search),
   // Phones: the form is its own screen without the bottom navigation (10-ui-ux-guidelines).
   staticData: { fullScreenOnMobile: true },
   component: lazyRouteComponent(() => import('@/features/booking/components/BookingPanel'), 'BookingPanel'),
@@ -160,7 +162,10 @@ const confirmationRoute = createRoute({
 const reservationsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/reservations',
-  component: () => <PlaceholderPage titleKey="nav.myReservations" />,
+  component: lazyRouteComponent(
+    () => import('@/features/reservations/components/ReservationsPage'),
+    'ReservationsPage',
+  ),
 });
 
 const profileRoute = createRoute({

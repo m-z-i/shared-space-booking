@@ -1,0 +1,76 @@
+{
+  "actionFor": "{{action}}: {{resource}}",
+  "actions": {
+    "calendar": "Add to calendar",
+    "cancel": "Cancel",
+    "end": "End now",
+    "modify": "Change"
+  },
+  "bookSomething": "Book something",
+  "calendar": {
+    "apple": "Apple Calendar (.ics)",
+    "google": "Google Calendar",
+    "newWindow": "(opens in a new window)",
+    "title": "Add to calendar"
+  },
+  "cancel": {
+    "confirm": "Cancel it",
+    "done": "Reservation cancelled. The time is free for others again.",
+    "keep": "Keep it",
+    "title": "Cancel this reservation?"
+  },
+  "current": "Current and upcoming",
+  "dialog": {
+    "back": "Back",
+    "close": "Close"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
+  },
+  "empty": "You have no upcoming reservations.",
+  "end": {
+    "confirm": "End now",
+    "done": "Reservation ended. The rest of the time is free for others.",
+    "info": "{{resource}}: others can book the rest of the time until {{time}}.",
+    "keep": "Stay",
+    "title": "End it now?"
+  },
+  "modify": {
+    "day": "Day",
+    "done": "Reservation changed.",
+    "newTime": "New time: {{when}}.",
+    "noChange": "No change yet.",
+    "noTime": "No free time for this reservation on this day.",
+    "save": "Save",
+    "title": "Change this reservation?"
+  },
+  "past": "Past 30 days",
+  "pastEmpty": "No reservations in the past 30 days.",
+  "private": "Private use",
+  "rebook": {
+    "closed": "Not bookable on this day",
+    "free": "Free on this day",
+    "item": "{{time}}, {{duration}}",
+    "notFree": "Not free on this day",
+    "prefilled": "Pre-filled from your earlier bookings. Nothing is booked until you tap Book.",
+    "prefilledNotFree": "The pre-filled time is not free on this day. Choose another time.",
+    "title": "Book again"
+  },
+  "state": {
+    "cancelled": "Cancelled",
+    "checked_in": "Checked in",
+    "completed": "Completed"
+  },
+  "title": "My reservations",
+  "unknownResource": "Resource no longer available",
+  "when": {
+    "other": "{{date}} {{range}}",
+    "today": "Today {{range}}",
+    "tomorrow": "Tomorrow {{range}}",
+    "until": "Now, until {{time}}"
+  }
+}

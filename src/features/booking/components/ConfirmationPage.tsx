@@ -3,6 +3,7 @@ import { CircleCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { CalendarButtons } from '@/features/reservations/components/CalendarButtons';
 import { ResourceIcon } from '@/features/resources/components/ResourceIcon';
 import { useResourcesQuery } from '@/features/resources/api';
 import { localizedText } from '@/features/resources/model';
@@ -30,6 +31,7 @@ export function ConfirmationPage() {
 
   const { start, end, partySize, exclusive } = reservation.data;
   const isToday = localDay(start) === localDay(new Date());
+  const name = localizedText(resource.name, i18n.language);
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center gap-5 text-center">
@@ -38,7 +40,7 @@ export function ConfirmationPage() {
       <Card className="w-full flex-row items-start gap-4 text-left">
         <ResourceIcon category={resource.category} className="mt-1 size-6 shrink-0 text-primary" />
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">{localizedText(resource.name, i18n.language)}</h2>
+          <h2 className="text-lg font-semibold">{name}</h2>
           <p className="text-xl font-bold">
             {isToday ? `${t('booking:days.today')} ` : null}
             {formatTimeRange(start, end, i18n.language)}
@@ -51,6 +53,7 @@ export function ConfirmationPage() {
           </p>
         </div>
       </Card>
+      <CalendarButtons reservationId={reservationId} title={name} start={start} end={end} />
       <p className="text-muted-foreground">{t('booking:confirmation.info')}</p>
       <div className="flex w-full flex-col gap-2">
         <Button asChild size="lg">

@@ -132,6 +132,17 @@ describe('home and booking', () => {
     expect(screen.getByText('Today 05:00 PM–05:30 PM')).toBeInTheDocument();
   });
 
+  it('[FR-BOOK-006] the confirmation offers Google and Apple calendar export', async () => {
+    captureBooking();
+    renderApp('/booked/r-1');
+
+    const google = await screen.findByRole('link', { name: /Google Calendar/ });
+    expect(new URL(google.getAttribute('href') ?? '').searchParams.get('dates')).toBe(
+      '20261222T160000Z/20261222T163000Z',
+    );
+    expect(screen.getByRole('button', { name: 'Apple Calendar (.ics)' })).toBeInTheDocument();
+  });
+
   it('[FR-BOOK-002] shows "just taken" when someone else was faster', async () => {
     server.use(
       http.post('*/rest/v1/rpc/create_reservation', () =>

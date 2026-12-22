@@ -4,6 +4,7 @@ import { SetupNotice } from '@/app/layout/SetupNotice';
 import { Button } from '@/components/ui/button';
 import { useResourcesQuery } from '@/features/resources/api';
 import { groupByCategory } from '@/features/resources/model';
+import { BookAgain } from '@/features/reservations/components/BookAgain';
 import { formatDateTime, localDay } from '@/lib/datetime';
 import { supabase } from '@/lib/supabase';
 import { useNow } from '@/lib/use-now';
@@ -96,6 +97,14 @@ function Availability({ now, selectedResourceId }: { now: Date; selectedResource
 
   return (
     <>
+      <BookAgain
+        resources={resources.data}
+        hours={hours.data}
+        settings={settings.data}
+        entries={occupancy.data}
+        day={day}
+        now={now}
+      />
       <DayPicker today={today} selected={day} lastDay={lastDay} resourceId={selectedResourceId} />
       <AvailabilityLegend />
       {groups.map((group) => (

@@ -64,9 +64,9 @@ are cached for offline viewing (FR-PWA-002).
 
 ### FR-BOOK-004 – Cancel reservation
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Tenants can cancel their own reservation before or during its reserved period (BR-008). They may
 also end an active reservation early, whether or not they checked in. The unused time becomes
@@ -79,9 +79,9 @@ available immediately.
 
 ### FR-BOOK-005 – Modify reservation
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Should   | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
 
 Tenants can change the start and end of their own upcoming reservation on the same resource: move it
 to another free period or shorten it. The change is applied atomically by a database function (RPC):
@@ -126,9 +126,9 @@ reminders (FR-NOTIF-002).
 
 ### FR-BOOK-007 – Quick rebook
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Could    | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Could    | MVP     |
 
 The home screen offers "Book again" shortcuts for the tenant's most frequent resource/time.
 

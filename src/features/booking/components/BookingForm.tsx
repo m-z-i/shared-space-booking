@@ -1,10 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
+import { History, Info } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Label } from '@/components/ui/label';
-import { formatDate, formatTime, formatTimeRange, localDay } from '@/lib/datetime';
+import { formatDate, formatTime, formatTimeRange, localDay, zonedDate } from '@/lib/datetime';
 import { rpcErrorKey } from '@/lib/rpc-errors';
 import { useCreateReservationMutation } from '../api';
 import {
@@ -17,6 +18,7 @@ import {
   type BookingSettings,
   type Segment,
 } from '../model';
+import type { BookingPrefill } from '../prefill';
 
 /** Guests offered for resources without a capacity limit (pool). */
 const MAX_GUESTS_UNLIMITED = 9;
@@ -29,35 +31,64 @@ type Props = {
   now: Date;
   /** Why nothing can be booked on this day (closed, out of season, …), or null. */
   unavailable: string | null;
+  /** "Book again" values (FR-BOOK-007); the form says it was pre-filled. */
+  prefill?: BookingPrefill | null;
 };
 
 /** "Pick a time" booking: start, end, guests and private/shared use (FR-BOOK-002, BR-015, BR-017). */
-export function BookingForm({ resource, segments, settings, day, now, unavailable }: Props) {
+export function BookingForm({ resource, segments, settings, day, now, unavailable, prefill = null }: Props) {
   const { t, i18n } = useTranslation(['booking', 'errors']);
   const navigate = useNavigate();
   const create = useCreateReservationMutation(day);
   const ids = { mode: useId(), start: useId(), end: useId(), guests: useId() };
 
   const canChoose = resource.booking_mode === 'exclusive_or_shared';
-  const [exclusiveChoice, setExclusiveChoice] = useState(false);
+  const [exclusiveChoice, setExclusiveChoice] = useState(prefill?.private ?? false);
   const exclusive = resource.booking_mode === 'exclusive' || (canChoose && exclusiveChoice);
-  const [guests, setGuests] = useState(0);
+  const capacity = capacityOf(resource);
+  const maxGuests = Number.isFinite(capacity) ? capacity - 1 : MAX_GUESTS_UNLIMITED;
+  const [guests, setGuests] = useState(Math.min(prefill?.guests ?? 0, maxGuests));
   const partySize = exclusive ? 1 : 1 + guests;
-  const [startChoice, setStartChoice] = useState<number | null>(null);
-  const [endChoice, setEndChoice] = useState<number | null>(null);
+  const prefillStart = prefill ? zonedDate(day, prefill.start).getTime() : null;
+  const [startChoice, setStartChoice] = useState<number | null>(prefillStart);
+  const prefillEnd = prefill && prefillStart !== null ? prefillStart + prefill.minutes * 60_000 : null;
+  const [endChoice, setEndChoice] = useState<number | null>(prefillEnd);
+  const prefillNote = prefill ? <PrefillNote /> : null;
 
-  if (unavailable) return <p className="text-muted-foreground">{unavailable}</p>;
+  if (unavailable)
+    return (
+      <>
+        {prefillNote}
+        <p className="text-muted-foreground">{unavailable}</p>
+      </>
+    );
 
   const needed = placesNeeded(resource, exclusive, partySize);
   const starts = startOptions({ resource, segments, settings, now, needed });
   const start = starts.find((s) => s.getTime() === startChoice) ?? starts[0];
-  if (!start) return <p className="text-muted-foreground">{t('booking:book.noTime')}</p>;
+  if (!start)
+    return (
+      <>
+        {prefillNote}
+        <p className="text-muted-foreground">{t('booking:book.noTime')}</p>
+      </>
+    );
   const ends = endOptions({ resource, segments, settings, start, needed });
   const end = ends.find((e) => e.getTime() === endChoice) ?? defaultEnd(ends, start);
-  if (!end) return <p className="text-muted-foreground">{t('booking:book.noTime')}</p>;
-
-  const capacity = capacityOf(resource);
-  const maxGuests = Number.isFinite(capacity) ? capacity - 1 : MAX_GUESTS_UNLIMITED;
+  if (!end)
+    return (
+      <>
+        {prefillNote}
+        <p className="text-muted-foreground">{t('booking:book.noTime')}</p>
+      </>
+    );
+  // Whether the pre-filled period is free for the chosen party on this day (FR-BOOK-007).
+  const prefillFree =
+    prefillStart !== null &&
+    starts.some((s) => s.getTime() === prefillStart) &&
+    endOptions({ resource, segments, settings, start: new Date(prefillStart), needed }).some(
+      (e) => e.getTime() === prefillEnd,
+    );
   const dayLabel = localDay(now) === day ? t('booking:days.today') : formatDate(start, i18n.language);
   const range = formatTimeRange(start, end, i18n.language);
 
@@ -77,6 +108,7 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
         submit();
       }}
     >
+      {prefill ? <PrefillNote free={prefillFree} /> : null}
       {canChoose ? (
         <fieldset className="grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
           <legend className="sr-only">{t('booking:book.mode.legend')}</legend>
@@ -163,6 +195,21 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
         {t('booking:book.submit')}
       </Button>
     </form>
+  );
+}
+
+/** Says the form was pre-filled, or that the pre-filled time is not free on this day (FR-BOOK-007). */
+function PrefillNote({ free = false }: { free?: boolean }) {
+  const { t } = useTranslation('reservations');
+  return (
+    <p className="flex items-start gap-2 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
+      {free ? (
+        <History aria-hidden className="mt-0.5 size-4 shrink-0" />
+      ) : (
+        <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+      )}
+      {free ? t('rebook.prefilled') : t('rebook.prefilledNotFree')}
+    </p>
   );
 }
 

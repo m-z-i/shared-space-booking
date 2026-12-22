@@ -1,0 +1,76 @@
+{
+  "actionFor": "{{action}}: {{resource}}",
+  "actions": {
+    "calendar": "Naptárba",
+    "cancel": "Lemondás",
+    "end": "Befejezés",
+    "modify": "Módosítás"
+  },
+  "bookSomething": "Foglalok valamit",
+  "calendar": {
+    "apple": "Apple Naptár (.ics)",
+    "google": "Google Naptár",
+    "newWindow": "(új ablakban nyílik)",
+    "title": "Hozzáadás a naptárhoz"
+  },
+  "cancel": {
+    "confirm": "Lemondom",
+    "done": "Lemondtad a foglalást. Az idő újra szabad mások számára.",
+    "keep": "Megtartom",
+    "title": "Lemondod a foglalást?"
+  },
+  "current": "Aktuális és közelgő",
+  "dialog": {
+    "back": "Mégsem",
+    "close": "Bezárás"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} óra {{minutes}} perc",
+    "hours_one": "{{count}} óra",
+    "hours_other": "{{count}} óra",
+    "minutes_one": "{{count}} perc",
+    "minutes_other": "{{count}} perc"
+  },
+  "empty": "Nincs közelgő foglalásod.",
+  "end": {
+    "confirm": "Befejezem",
+    "done": "Befejezted a foglalást. A hátralévő idő szabad mások számára.",
+    "info": "{{resource}}: a {{time}}-ig hátralévő időt más is lefoglalhatja.",
+    "keep": "Még maradok",
+    "title": "Befejezed most?"
+  },
+  "modify": {
+    "day": "Nap",
+    "done": "Módosítottad a foglalást.",
+    "newTime": "Új időpont: {{when}}.",
+    "noChange": "Nincs változás.",
+    "noTime": "Ezen a napon nincs szabad idő ehhez a foglaláshoz.",
+    "save": "Mentés",
+    "title": "Módosítod a foglalást?"
+  },
+  "past": "Elmúlt 30 nap",
+  "pastEmpty": "Az elmúlt 30 napban nem volt foglalásod.",
+  "private": "Csak neked",
+  "rebook": {
+    "closed": "Ezen a napon nem foglalható",
+    "free": "Ezen a napon szabad",
+    "item": "{{time}}, {{duration}}",
+    "notFree": "Ezen a napon foglalt",
+    "prefilled": "Korábbi foglalásaid alapján kitöltöttük. Csak a Foglalás gombra koppintva foglalsz.",
+    "prefilledNotFree": "A kitöltött időpont ezen a napon nem szabad. Válassz másik időpontot.",
+    "title": "Foglald újra"
+  },
+  "state": {
+    "cancelled": "Lemondva",
+    "checked_in": "Bejelentkeztél",
+    "completed": "Teljesült"
+  },
+  "title": "Foglalásaim",
+  "unknownResource": "Már nem elérhető eszköz",
+  "when": {
+    "other": "{{date}} {{range}}",
+    "today": "Ma {{range}}",
+    "tomorrow": "Holnap {{range}}",
+    "until": "Most tart, {{time}}-ig"
+  }
+}
