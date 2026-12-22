@@ -49,9 +49,9 @@ The system prevents deactivating or demoting the last active admin.
 
 ### FR-WL-005 – Bootstrap admin
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 The first admin e-mail is set via a deployment secret / one-off SQL (never committed to the public
 repo), documented in the setup guide.

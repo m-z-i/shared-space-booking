@@ -5,7 +5,7 @@
 - Requirements, ADRs, AI agent harness, project skeleton, CI, backup workflow.
 - Database schema with RLS, booking functions and pgTAP tests.
 
-## Milestone 1 – MVP
+## Milestone 1 – MVP (implemented)
 
 - FR-AUTH-001, 003, 004, 006, 007 – login, whitelist enforcement, optional e-mail + password
 - FR-WL-001…006 – whitelist admin

@@ -141,7 +141,7 @@ if (!filter) {
     await prod.exec("update public.resources set max_minutes = 45 where key = 'bike-1'");
     await prod.exec(prodSeed);
     await check(
-      '[FR-WL-001] seed.prod.sql whitelists the normalised superadmin as admin',
+      '[FR-WL-001] [FR-WL-005] seed.prod.sql whitelists the normalised superadmin as admin',
       'select email, role, active from public.allowed_emails',
       [{ email: 'superadmin@example.com', role: 'admin', active: true }],
     );
