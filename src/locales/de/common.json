@@ -6,6 +6,30 @@
     "signOut": "Abmelden"
   },
   "appName": "Gemeinschaftsräume buchen",
+  "install": {
+    "gotIt": "Verstanden",
+    "install": "Installieren",
+    "ios": {
+      "step1": {
+        "after": ".",
+        "before": "Tippe in der Safari-Leiste auf",
+        "button": "Teilen"
+      },
+      "step2": {
+        "after": ".",
+        "before": "Wähle",
+        "button": "Zum Home-Bildschirm"
+      },
+      "step3": {
+        "after": ".",
+        "before": "Tippe auf",
+        "button": "Hinzufügen"
+      }
+    },
+    "notNow": "Jetzt nicht",
+    "title": "Zum Home-Bildschirm hinzufügen",
+    "why": "Die App öffnet sich mit einem Tipp, und du bekommst Benachrichtigungen zu deinen Buchungen."
+  },
   "language": {
     "label": "Sprache"
   },

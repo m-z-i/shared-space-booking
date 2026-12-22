@@ -1,6 +1,7 @@
-import { Outlet, useMatches, useNavigate } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { Outlet, useMatches, useNavigate, useRouterState } from '@tanstack/react-router';
+import { lazy, Suspense, useEffect } from 'react';
 import { signOutRevoked, useAccount, useComplexTimezoneQuery } from '@/features/auth/api';
+import { useInstallPopup } from '@/features/install/install-state';
 import { updateProfile } from '@/features/profile/api';
 import { useProfilePreferences } from '@/features/profile/use-profile-preferences';
 import { complexTimezone, setComplexTimezone } from '@/lib/datetime';
@@ -8,6 +9,11 @@ import { cn } from '@/lib/utils';
 import { Brand } from './Brand';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MainNav } from './MainNav';
+
+// Loaded only when it is shown, to keep the app shell small (NFR-PERF-002).
+const InstallPopup = lazy(() =>
+  import('@/features/install/components/InstallPopup').then((m) => ({ default: m.InstallPopup })),
+);
 
 /** Signed-in area: header, main navigation (admin entry for admins) and content. */
 export function AppShell() {
@@ -17,6 +23,9 @@ export function AppShell() {
   useProfilePreferences(account.data);
   // Times follow the complex timezone from settings; pages re-render when an admin changes it (FR-ADM-003).
   const timezone = setComplexTimezone(useComplexTimezoneQuery().data ?? complexTimezone());
+  // Install popup: phones, home screen only, never during a booking (FR-PWA-005).
+  const onHome = useRouterState({ select: (state) => state.location.pathname === '/' });
+  const installKind = useInstallPopup(onHome);
   const fullScreenOnMobile = useMatches({ select: (matches) => matches.some((m) => m.staticData.fullScreenOnMobile) });
 
   // Whitelist entry removed or deactivated while the app is open (FR-AUTH-003).
@@ -44,6 +53,11 @@ export function AppShell() {
           <Outlet key={timezone} />
         </main>
       </div>
+      {installKind ? (
+        <Suspense fallback={null}>
+          <InstallPopup kind={installKind} />
+        </Suspense>
+      ) : null}
     </>
   );
 }

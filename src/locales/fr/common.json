@@ -6,6 +6,30 @@
     "signOut": "Se déconnecter"
   },
   "appName": "Réservation des espaces communs",
+  "install": {
+    "gotIt": "Compris",
+    "install": "Installer",
+    "ios": {
+      "step1": {
+        "after": "dans la barre de Safari.",
+        "before": "Touchez",
+        "button": "Partager"
+      },
+      "step2": {
+        "after": ".",
+        "before": "Choisissez",
+        "button": "Sur l’écran d’accueil"
+      },
+      "step3": {
+        "after": ".",
+        "before": "Touchez",
+        "button": "Ajouter"
+      }
+    },
+    "notNow": "Plus tard",
+    "title": "Ajouter à l’écran d’accueil",
+    "why": "L’app s’ouvre d’un geste et vous recevez les notifications de vos réservations."
+  },
   "language": {
     "label": "Langue"
   },
