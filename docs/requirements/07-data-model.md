@@ -50,7 +50,8 @@ erDiagram
         int lead_minutes
         text season_start "MM-DD, null = all year"
         text season_end "MM-DD, null = all year"
-        boolean allow_parallel_booking
+        boolean allow_parallel_booking "BR-013 pairwise (BBQ + relax room)"
+        boolean overlaps_any "BR-013 overlaps any resource (pool)"
         boolean active
         int sort_order
     }
@@ -147,6 +148,8 @@ erDiagram
 - **Flexible times:** periods are free `tstzrange` values on `settings.time_step_minutes` (5) boundaries;
   there are no slot tables or slot lengths.
 - **Cleaning windows** are recurring weekly per resource and block bookings like maintenance windows.
+- **Own overlapping bookings (BR-013):** two own reservations may overlap only if both resources have
+  `allow_parallel_booking` (BBQ + relax room) or at least one has `overlaps_any` (pool).
 - **Waitlist:** `waitlist_entries` are written only through SECURITY DEFINER RPCs (join, leave,
   accept, decline). Cancelling/ending a reservation triggers offer matching in FIFO order; a pg_cron
   job expires offers after `waitlist_offer_minutes` and offers the next entry. Tenants read only their own entries.
