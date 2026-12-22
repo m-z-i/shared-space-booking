@@ -1,6 +1,38 @@
 {
+  "account": {
+    "delete": "Supprimer le compte",
+    "download": "Télécharger mes données",
+    "privacy": "Politique de confidentialité",
+    "title": "Compte et données"
+  },
   "apartmentCode": "Code de l’appartement",
+  "appearance": {
+    "dark": "Mode sombre",
+    "followDevice": "Suivre le réglage de l’appareil",
+    "language": "Langue",
+    "title": "Apparence"
+  },
+  "delete": {
+    "confirm": "Supprimer",
+    "info": "Vos réservations à venir sont annulées, votre profil est supprimé et votre nom est retiré des réservations passées. C’est irréversible.",
+    "keep": "Annuler",
+    "title": "Supprimer votre compte ?"
+  },
+  "details": {
+    "adminOnly": "Seul le gestionnaire de la résidence peut modifier votre e-mail et votre code d’appartement.",
+    "save": "Enregistrer",
+    "title": "Mes informations"
+  },
   "email": "Adresse e-mail",
   "fullName": "Nom complet",
-  "title": "Profil"
+  "phone": "Téléphone (facultatif)",
+  "saveFailed": "L’enregistrement a échoué. Veuillez réessayer.",
+  "saved": "Enregistré.",
+  "title": "Profil",
+  "visibility": {
+    "privateHint": "Les autres résidents ne voient que votre code d’appartement sur vos réservations.",
+    "public": "Profil public",
+    "publicHint": "Les autres résidents voient votre nom, téléphone et e-mail sur vos réservations.",
+    "title": "Visibilité"
+  }
 }
