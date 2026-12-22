@@ -1,5 +1,5 @@
 -- Production bootstrap data: first administrator + initial resource catalog.
--- Requirements: FR-WL-001, FR-RES-001, BR-002, BR-004, BR-005, BR-010, BR-013, BR-014
+-- Requirements: FR-WL-001, FR-RES-001, BR-002, BR-004, BR-005, BR-013, BR-014, BR-019, BR-020
 --
 -- Run ONLY through the `seed` GitHub Actions workflow (manual dispatch, environment approval):
 --   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -v superadmin_email="$SUPERADMIN_EMAIL" -f supabase/seed.prod.sql
@@ -9,14 +9,7 @@
 -- Idempotent: safe to run again. Existing resources and opening hours are never overwritten, so
 -- values an admin has edited in the app are kept. The superadmin entry is (re)activated as admin.
 --
--- Resource values follow docs/requirements/06-business-rules.md as far as the current schema allows.
--- Known gaps until the resource model migration lands (see 03-resource-catalog.md):
---   * minimum duration 15 min (schema minimum slot), approved value is 10 min (BR-002, BR-015)
---   * sauna is exclusive / 1 place, approved is exclusive_or_shared / 4 places (BR-014, BR-017)
---   * sauna lead time 60 min (BR-019) is not stored
---   * pool (unlimited, shared, season 1 May – 30 Sep, BR-020) is not seeded
--- Check-in is optional (BR-010, ADR-0011), so requires_checkin = false: no no-show release (BR-011).
--- Never put real coordinates of the complex here; admins set the geofence in the app.
+-- Resource values follow 03-resource-catalog.md and the defaults in 06-business-rules.md.
 
 begin;
 
@@ -44,27 +37,29 @@ $$;
 -- Resources (03-resource-catalog.md, 06-business-rules.md)
 -- ---------------------------------------------------------------------------
 insert into public.resources
-  (key, category, booking_mode, capacity, slot_minutes, min_minutes, max_minutes, advance_days,
-   requires_checkin, allow_parallel_booking, sort_order, name)
+  (key, category, booking_mode, capacity, min_minutes, max_minutes, advance_days, lead_minutes,
+   season_start, season_end, allow_parallel_booking, overlaps_any, sort_order, name)
 values
-  ('bike-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 10,
+  ('bike-1', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 10,
    '{"hu":"Szobakerékpár (bal)","en":"Fitness bicycle (left)","de":"Heimtrainer (links)","fr":"Vélo d''appartement (gauche)","es":"Bicicleta estática (izquierda)"}'),
-  ('bike-2', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 11,
+  ('bike-2', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 11,
    '{"hu":"Szobakerékpár (jobb)","en":"Fitness bicycle (right)","de":"Heimtrainer (rechts)","fr":"Vélo d''appartement (droite)","es":"Bicicleta estática (derecha)"}'),
-  ('treadmill-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 20,
+  ('treadmill-1', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 20,
    '{"hu":"Futópad (bal)","en":"Treadmill (left)","de":"Laufband (links)","fr":"Tapis de course (gauche)","es":"Cinta de correr (izquierda)"}'),
-  ('treadmill-2', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 21,
+  ('treadmill-2', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 21,
    '{"hu":"Futópad (jobb)","en":"Treadmill (right)","de":"Laufband (rechts)","fr":"Tapis de course (droite)","es":"Cinta de correr (derecha)"}'),
-  ('elliptical-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 30,
+  ('elliptical-1', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 30,
    '{"hu":"Elliptikus tréner","en":"Elliptical trainer","de":"Crosstrainer","fr":"Vélo elliptique","es":"Elíptica"}'),
-  ('gym', 'space', 'shared', 5, 15, 15, 90, 30, false, false, 40,
+  ('gym', 'space', 'shared', 5, 10, 90, 30, 0, null, null, false, false, 40,
    '{"hu":"Edzőterem","en":"Gym space","de":"Fitnessraum","fr":"Salle de sport","es":"Gimnasio"}'),
-  ('relax-room', 'space', 'exclusive', 1, 15, 15, 180, 30, false, true, 50,
+  ('relax-room', 'space', 'exclusive', 1, 10, 180, 30, 0, null, null, true, false, 50,
    '{"hu":"Közös pihenőszoba","en":"Common relax room","de":"Gemeinschaftsruheraum","fr":"Salle de détente","es":"Sala de relajación"}'),
-  ('sauna', 'space', 'exclusive', 1, 15, 15, 120, 30, false, false, 60,
+  ('sauna', 'space', 'exclusive_or_shared', 4, 10, 120, 30, 60, null, null, false, false, 60,
    '{"hu":"Szauna","en":"Sauna","de":"Sauna","fr":"Sauna","es":"Sauna"}'),
-  ('bbq', 'outdoor', 'exclusive', 1, 15, 15, 240, 30, false, true, 70,
-   '{"hu":"Grillező (kert)","en":"BBQ space (garden)","de":"Grillplatz (Garten)","fr":"Espace barbecue (jardin)","es":"Zona de barbacoa (jardín)"}')
+  ('bbq', 'outdoor', 'exclusive', 1, 10, 240, 30, 0, null, null, true, false, 70,
+   '{"hu":"Grillező (kert)","en":"BBQ space (garden)","de":"Grillplatz (Garten)","fr":"Espace barbecue (jardin)","es":"Zona de barbacoa (jardín)"}'),
+  ('pool', 'outdoor', 'shared', null, 10, 120, 30, 0, '05-01', '09-30', false, true, 80,
+   '{"hu":"Medence","en":"Swimming pool","de":"Schwimmbad","fr":"Piscine","es":"Piscina"}')
 on conflict (key) do nothing;
 
 -- Opening hours, all 7 weekdays (BR-004). Existing rows are kept.
@@ -80,7 +75,8 @@ select r.id, d.iso_weekday, h.opens_at, h.closes_at
     ('gym', '06:00', '22:00'),
     ('relax-room', '08:00', '22:00'),
     ('sauna', '14:00', '22:00'),
-    ('bbq', '10:00', '22:00')
+    ('bbq', '10:00', '22:00'),
+    ('pool', '08:00', '20:00')
   ) as h(key, opens_at, closes_at) on h.key = r.key
   cross join generate_series(1, 7) as d(iso_weekday)
 on conflict (resource_id, iso_weekday) do nothing;

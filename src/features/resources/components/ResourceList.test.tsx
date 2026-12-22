@@ -13,6 +13,8 @@ describe('ResourceList', () => {
     expect(screen.getByRole('heading', { name: 'Rooms' })).toBeInTheDocument();
     expect(screen.getByText('Treadmill 1')).toBeInTheDocument();
     expect(screen.getByText('Up to 5 people')).toBeInTheDocument();
+    expect(screen.getByText('Private or shared, up to 4 people')).toBeInTheDocument();
+    expect(screen.getByText('No capacity limit')).toBeInTheDocument();
   });
 
   it('[FR-BOOK-001] offers a retry when loading fails', async () => {

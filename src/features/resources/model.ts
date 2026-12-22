@@ -10,15 +10,33 @@ export type Resource = Pick<
   | 'capacity'
   | 'name'
   | 'description'
-  | 'slot_minutes'
   | 'min_minutes'
   | 'max_minutes'
   | 'advance_days'
-  | 'requires_checkin'
+  | 'lead_minutes'
+  | 'season_start'
+  | 'season_end'
   | 'sort_order'
 >;
 
 export type ResourceCategory = Resource['category'];
+
+/** i18n key (booking namespace) + values describing how a resource is shared (BR-014). */
+export function capacityLabel(resource: Pick<Resource, 'booking_mode' | 'capacity'>): {
+  key: 'bookingMode.exclusive' | 'bookingMode.exclusiveOrShared' | 'capacity' | 'capacityUnlimited';
+  values: Record<string, number>;
+} {
+  switch (resource.booking_mode) {
+    case 'exclusive':
+      return { key: 'bookingMode.exclusive', values: {} };
+    case 'exclusive_or_shared':
+      return { key: 'bookingMode.exclusiveOrShared', values: { places: resource.capacity ?? 0 } };
+    case 'shared':
+      return resource.capacity === null
+        ? { key: 'capacityUnlimited', values: {} }
+        : { key: 'capacity', values: { count: resource.capacity } };
+  }
+}
 
 export const CATEGORY_ORDER: readonly ResourceCategory[] = ['fitness', 'space', 'outdoor'];
 

@@ -144,23 +144,44 @@ if (!filter) {
       'select email, role, active from public.allowed_emails',
       [{ email: 'superadmin@example.com', role: 'admin', active: true }],
     );
-    await check('[FR-RES-001] seed.prod.sql creates 9 resources', 'select count(*)::int as n from public.resources', [
-      { n: 9 },
-    ]);
+    await check(
+      '[FR-RES-001] seed.prod.sql creates the 10 catalog resources',
+      'select count(*)::int as n from public.resources',
+      [{ n: 10 }],
+    );
     await check(
       '[BR-004] seed.prod.sql creates opening hours for all 7 weekdays',
       'select count(*)::int as n from public.resource_opening_hours',
-      [{ n: 63 }],
+      [{ n: 70 }],
+    );
+    await check(
+      '[BR-014] seed.prod.sql seeds the sauna as exclusive_or_shared and the pool as unlimited',
+      "select key, booking_mode, capacity, lead_minutes, season_start, season_end, overlaps_any from public.resources where key in ('sauna', 'pool') order by key",
+      [
+        {
+          key: 'pool',
+          booking_mode: 'shared',
+          capacity: null,
+          lead_minutes: 0,
+          season_start: '05-01',
+          season_end: '09-30',
+          overlaps_any: true,
+        },
+        {
+          key: 'sauna',
+          booking_mode: 'exclusive_or_shared',
+          capacity: 4,
+          lead_minutes: 60,
+          season_start: null,
+          season_end: null,
+          overlaps_any: false,
+        },
+      ],
     );
     await check(
       '[FR-RES-001] seed.prod.sql keeps admin-edited resource values on re-run',
       "select max_minutes from public.resources where key = 'bike-1'",
       [{ max_minutes: 45 }],
-    );
-    await check(
-      '[BR-010] seed.prod.sql makes check-in optional (no no-show release)',
-      'select count(*)::int as n from public.resources where requires_checkin',
-      [{ n: 0 }],
     );
     await check('[NFR-SEC-006] seed.prod.sql creates no auth users', 'select count(*)::int as n from auth.users', [
       { n: 0 },

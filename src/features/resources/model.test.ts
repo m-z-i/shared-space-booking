@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupByCategory, localizedText, type Resource } from './model';
+import { capacityLabel, groupByCategory, localizedText, type Resource } from './model';
 
 const resource = (overrides: Partial<Resource>): Resource => ({
   id: crypto.randomUUID(),
@@ -9,11 +9,12 @@ const resource = (overrides: Partial<Resource>): Resource => ({
   capacity: 1,
   name: { hu: 'X' },
   description: {},
-  slot_minutes: 30,
-  min_minutes: 30,
+  min_minutes: 10,
   max_minutes: 60,
-  advance_days: 7,
-  requires_checkin: true,
+  advance_days: 30,
+  lead_minutes: 0,
+  season_start: null,
+  season_end: null,
   sort_order: 0,
   ...overrides,
 });
@@ -47,5 +48,20 @@ describe('groupByCategory', () => {
     ]);
     expect(groups.map((g) => g.category)).toEqual(['fitness', 'outdoor']);
     expect(groups[0]?.items.map((r) => r.key)).toEqual(['bike-1', 'bike-2']);
+  });
+});
+
+describe('capacityLabel', () => {
+  it('[BR-014] describes exclusive, shared, exclusive-or-shared and unlimited resources', () => {
+    expect(capacityLabel({ booking_mode: 'exclusive', capacity: 1 })).toEqual({
+      key: 'bookingMode.exclusive',
+      values: {},
+    });
+    expect(capacityLabel({ booking_mode: 'shared', capacity: 5 })).toEqual({ key: 'capacity', values: { count: 5 } });
+    expect(capacityLabel({ booking_mode: 'shared', capacity: null })).toEqual({ key: 'capacityUnlimited', values: {} });
+    expect(capacityLabel({ booking_mode: 'exclusive_or_shared', capacity: 4 })).toEqual({
+      key: 'bookingMode.exclusiveOrShared',
+      values: { places: 4 },
+    });
   });
 });

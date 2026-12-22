@@ -2,20 +2,13 @@
 -- Applied by `npm run db:reset`. Never run against production.
 
 -- ---------------------------------------------------------------------------
--- Settings: fake geofence (somewhere in Hungary, not the real complex)
--- ---------------------------------------------------------------------------
-update public.settings
-   set geofence_lat = 47.0, geofence_lng = 19.0, geofence_radius_m = 150
- where id;
-
--- ---------------------------------------------------------------------------
 -- Whitelist
 -- ---------------------------------------------------------------------------
-insert into public.allowed_emails (email, label, role, active) values
-  ('admin@example.com',    'Committee',          'admin',  true),
-  ('tenant1@example.com',  'Building A / 1st',   'tenant', true),
-  ('tenant2@example.com',  'Building B / 3rd',   'tenant', true),
-  ('inactive@example.com', 'Moved out',          'tenant', false);
+insert into public.allowed_emails (email, apartment_code, label, role, active) values
+  ('admin@example.com',    null,   'Committee',          'admin',  true),
+  ('tenant1@example.com',  'A12',  'Building A / 1st',   'tenant', true),
+  ('tenant2@example.com',  'B34',  'Building B / 3rd',   'tenant', true),
+  ('inactive@example.com', 'C56',  'Moved out',          'tenant', false);
 
 -- ---------------------------------------------------------------------------
 -- Local password users for e2e tests (password: password123). OAuth is never automated.
@@ -60,27 +53,29 @@ $$;
 -- Resources (docs/requirements/03-resource-catalog.md, 06-business-rules.md)
 -- ---------------------------------------------------------------------------
 insert into public.resources
-  (key, category, booking_mode, capacity, slot_minutes, min_minutes, max_minutes, advance_days,
-   requires_checkin, allow_parallel_booking, sort_order, name)
+  (key, category, booking_mode, capacity, min_minutes, max_minutes, advance_days, lead_minutes,
+   season_start, season_end, allow_parallel_booking, overlaps_any, sort_order, name)
 values
-  ('bike-1', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 10,
-   '{"hu":"Szobakerékpár 1","en":"Fitness bicycle 1","de":"Heimtrainer 1","fr":"Vélo d''appartement 1","es":"Bicicleta estática 1"}'),
-  ('bike-2', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 11,
-   '{"hu":"Szobakerékpár 2","en":"Fitness bicycle 2","de":"Heimtrainer 2","fr":"Vélo d''appartement 2","es":"Bicicleta estática 2"}'),
-  ('treadmill-1', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 20,
-   '{"hu":"Futópad 1","en":"Treadmill 1","de":"Laufband 1","fr":"Tapis de course 1","es":"Cinta de correr 1"}'),
-  ('treadmill-2', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 21,
-   '{"hu":"Futópad 2","en":"Treadmill 2","de":"Laufband 2","fr":"Tapis de course 2","es":"Cinta de correr 2"}'),
-  ('elliptical-1', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 30,
+  ('bike-1', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 10,
+   '{"hu":"Szobakerékpár (bal)","en":"Fitness bicycle (left)","de":"Heimtrainer (links)","fr":"Vélo d''appartement (gauche)","es":"Bicicleta estática (izquierda)"}'),
+  ('bike-2', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 11,
+   '{"hu":"Szobakerékpár (jobb)","en":"Fitness bicycle (right)","de":"Heimtrainer (rechts)","fr":"Vélo d''appartement (droite)","es":"Bicicleta estática (derecha)"}'),
+  ('treadmill-1', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 20,
+   '{"hu":"Futópad (bal)","en":"Treadmill (left)","de":"Laufband (links)","fr":"Tapis de course (gauche)","es":"Cinta de correr (izquierda)"}'),
+  ('treadmill-2', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 21,
+   '{"hu":"Futópad (jobb)","en":"Treadmill (right)","de":"Laufband (rechts)","fr":"Tapis de course (droite)","es":"Cinta de correr (derecha)"}'),
+  ('elliptical-1', 'fitness', 'exclusive', 1, 10, 60, 30, 0, null, null, false, false, 30,
    '{"hu":"Elliptikus tréner","en":"Elliptical trainer","de":"Crosstrainer","fr":"Vélo elliptique","es":"Elíptica"}'),
-  ('gym', 'space', 'shared', 5, 30, 60, 90, 7, true, false, 40,
+  ('gym', 'space', 'shared', 5, 10, 90, 30, 0, null, null, false, false, 40,
    '{"hu":"Edzőterem","en":"Gym space","de":"Fitnessraum","fr":"Salle de sport","es":"Gimnasio"}'),
-  ('relax-room', 'space', 'exclusive', 1, 60, 60, 180, 14, true, true, 50,
+  ('relax-room', 'space', 'exclusive', 1, 10, 180, 30, 0, null, null, true, false, 50,
    '{"hu":"Közös pihenőszoba","en":"Common relax room","de":"Gemeinschaftsruheraum","fr":"Salle de détente","es":"Sala de relajación"}'),
-  ('sauna', 'space', 'exclusive', 1, 30, 90, 120, 7, true, false, 60,
+  ('sauna', 'space', 'exclusive_or_shared', 4, 10, 120, 30, 60, null, null, false, false, 60,
    '{"hu":"Szauna","en":"Sauna","de":"Sauna","fr":"Sauna","es":"Sauna"}'),
-  ('bbq', 'outdoor', 'exclusive', 1, 60, 120, 240, 30, false, true, 70,
-   '{"hu":"Grillező (kert)","en":"BBQ space (garden)","de":"Grillplatz (Garten)","fr":"Espace barbecue (jardin)","es":"Zona de barbacoa (jardín)"}');
+  ('bbq', 'outdoor', 'exclusive', 1, 10, 240, 30, 0, null, null, true, false, 70,
+   '{"hu":"Grillező (kert)","en":"BBQ space (garden)","de":"Grillplatz (Garten)","fr":"Espace barbecue (jardin)","es":"Zona de barbacoa (jardín)"}'),
+  ('pool', 'outdoor', 'shared', null, 10, 120, 30, 0, '05-01', '09-30', false, true, 80,
+   '{"hu":"Medence","en":"Swimming pool","de":"Schwimmbad","fr":"Piscine","es":"Piscina"}');
 
 -- Opening hours for all 7 weekdays
 insert into public.resource_opening_hours (resource_id, iso_weekday, opens_at, closes_at)
@@ -95,6 +90,14 @@ select r.id, d.iso_weekday, h.opens_at, h.closes_at
     ('gym', '06:00', '22:00'),
     ('relax-room', '08:00', '22:00'),
     ('sauna', '14:00', '22:00'),
-    ('bbq', '10:00', '22:00')
+    ('bbq', '10:00', '22:00'),
+    ('pool', '08:00', '20:00')
   ) as h(key, opens_at, closes_at) on h.key = r.key
   cross join generate_series(1, 7) as d(iso_weekday);
+
+-- Cleaning windows (FR-RES-006): gym Monday 09:00-09:30, sauna Monday 13:00-14:00
+insert into public.resource_cleaning_windows (resource_id, iso_weekday, starts_at, ends_at)
+select r.id, 1, c.starts_at, c.ends_at
+  from public.resources r
+  join (values ('gym', '09:00'::time, '09:30'::time), ('sauna', '13:00', '14:00')) as c(key, starts_at, ends_at)
+    on c.key = r.key;

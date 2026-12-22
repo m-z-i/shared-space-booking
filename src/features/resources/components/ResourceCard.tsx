@@ -1,7 +1,7 @@
 import { Dumbbell, Flame, Sofa, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { localizedText, type Resource, type ResourceCategory } from '../model';
+import { capacityLabel, localizedText, type Resource, type ResourceCategory } from '../model';
 
 const CATEGORY_ICON: Record<ResourceCategory, typeof Dumbbell> = {
   fitness: Dumbbell,
@@ -16,6 +16,7 @@ type Props = {
 export function ResourceCard({ resource }: Props) {
   const { t, i18n } = useTranslation('booking');
   const Icon = CATEGORY_ICON[resource.category];
+  const label = capacityLabel(resource);
 
   return (
     <Card className="flex-row items-center gap-4">
@@ -26,11 +27,7 @@ export function ResourceCard({ resource }: Props) {
         <CardTitle className="truncate">{localizedText(resource.name, i18n.language)}</CardTitle>
         <CardDescription className="flex items-center gap-1">
           <Users aria-hidden className="size-4" />
-          <span>
-            {resource.booking_mode === 'shared'
-              ? t('capacity', { count: resource.capacity })
-              : t('bookingMode.exclusive')}
-          </span>
+          <span>{t(label.key, label.values)}</span>
         </CardDescription>
       </CardHeader>
     </Card>

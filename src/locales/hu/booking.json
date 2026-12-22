@@ -1,8 +1,10 @@
 {
   "bookingMode": {
     "exclusive": "Egyéni használat",
+    "exclusiveOrShared": "Saját vagy közös használat, legfeljebb {{places}} fő",
     "shared": "Közös használat"
   },
+  "capacityUnlimited": "Korlátlan létszám",
   "capacity_one": "{{count}} fő",
   "capacity_other": "Legfeljebb {{count}} fő",
   "category": {

@@ -8,6 +8,7 @@ export type Database = {
       allowed_emails: {
         Row: {
           active: boolean;
+          apartment_code: string | null;
           created_at: string;
           email: string;
           label: string | null;
@@ -18,6 +19,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           active?: boolean;
+          apartment_code?: string | null;
           created_at?: string;
           email: string;
           label?: string | null;
@@ -27,6 +29,7 @@ export type Database = {
         };
         Update: {
           active?: boolean;
+          apartment_code?: string | null;
           created_at?: string;
           email?: string;
           label?: string | null;
@@ -183,13 +186,14 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string;
-          display_name: string | null;
           email: string;
+          full_name: string | null;
           id: string;
           locale: string;
           notify_email_confirmation: boolean;
-          notify_email_reminder: boolean;
           notify_push: boolean;
+          phone: string | null;
+          profile_public: boolean;
           reminder_minutes: number;
           theme: string;
           updated_at: string;
@@ -197,26 +201,28 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
-          display_name?: string | null;
           email: string;
+          full_name?: string | null;
           id: string;
           locale?: string;
           notify_email_confirmation?: boolean;
-          notify_email_reminder?: boolean;
           notify_push?: boolean;
+          phone?: string | null;
+          profile_public?: boolean;
           reminder_minutes?: number;
           theme?: string;
           updated_at?: string;
         };
         Update: {
           created_at?: string;
-          display_name?: string | null;
           email?: string;
+          full_name?: string | null;
           id?: string;
           locale?: string;
           notify_email_confirmation?: boolean;
-          notify_email_reminder?: boolean;
           notify_push?: boolean;
+          phone?: string | null;
+          profile_public?: boolean;
           reminder_minutes?: number;
           theme?: string;
           updated_at?: string;
@@ -271,14 +277,11 @@ export type Database = {
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];
@@ -290,14 +293,11 @@ export type Database = {
           cancelled_at?: string | null;
           cancelled_by?: string | null;
           checked_in_at?: string | null;
-          checkin_accuracy_m?: number | null;
-          checkin_distance_m?: number | null;
-          checkin_inside?: boolean | null;
-          checkin_method?: Database['public']['Enums']['checkin_method'] | null;
           created_at?: string;
           ended_at?: string | null;
           exclusive: boolean;
           id?: string;
+          party_size?: number;
           period: unknown;
           resource_id: string;
           status?: Database['public']['Enums']['reservation_status'];
@@ -308,14 +308,11 @@ export type Database = {
           cancelled_at?: string | null;
           cancelled_by?: string | null;
           checked_in_at?: string | null;
-          checkin_accuracy_m?: number | null;
-          checkin_distance_m?: number | null;
-          checkin_inside?: boolean | null;
-          checkin_method?: Database['public']['Enums']['checkin_method'] | null;
           created_at?: string;
           ended_at?: string | null;
           exclusive?: boolean;
           id?: string;
+          party_size?: number;
           period?: unknown;
           resource_id?: string;
           status?: Database['public']['Enums']['reservation_status'];
@@ -341,6 +338,42 @@ export type Database = {
             columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      resource_cleaning_windows: {
+        Row: {
+          created_at: string;
+          ends_at: string;
+          id: string;
+          iso_weekday: number;
+          resource_id: string;
+          starts_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ends_at: string;
+          id?: string;
+          iso_weekday: number;
+          resource_id: string;
+          starts_at: string;
+        };
+        Update: {
+          created_at?: string;
+          ends_at?: string;
+          id?: string;
+          iso_weekday?: number;
+          resource_id?: string;
+          starts_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'resource_cleaning_windows_resource_id_fkey';
+            columns: ['resource_id'];
+            isOneToOne: false;
+            referencedRelation: 'resources';
             referencedColumns: ['id'];
           },
         ];
@@ -381,17 +414,19 @@ export type Database = {
           advance_days: number;
           allow_parallel_booking: boolean;
           booking_mode: Database['public']['Enums']['booking_mode'];
-          capacity: number;
+          capacity: number | null;
           category: Database['public']['Enums']['resource_category'];
           created_at: string;
           description: NonNullable<Json>;
           id: string;
           key: string;
+          lead_minutes: number;
           max_minutes: number;
           min_minutes: number;
           name: NonNullable<Json>;
-          requires_checkin: boolean;
-          slot_minutes: number;
+          overlaps_any: boolean;
+          season_end: string | null;
+          season_start: string | null;
           sort_order: number;
           updated_at: string;
         };
@@ -401,17 +436,19 @@ export type Database = {
           advance_days?: number;
           allow_parallel_booking?: boolean;
           booking_mode?: Database['public']['Enums']['booking_mode'];
-          capacity?: number;
+          capacity?: number | null;
           category: Database['public']['Enums']['resource_category'];
           created_at?: string;
           description?: NonNullable<Json>;
           id?: string;
           key: string;
+          lead_minutes?: number;
           max_minutes: number;
-          min_minutes: number;
+          min_minutes?: number;
           name: NonNullable<Json>;
-          requires_checkin?: boolean;
-          slot_minutes?: number;
+          overlaps_any?: boolean;
+          season_end?: string | null;
+          season_start?: string | null;
           sort_order?: number;
           updated_at?: string;
         };
@@ -420,17 +457,19 @@ export type Database = {
           advance_days?: number;
           allow_parallel_booking?: boolean;
           booking_mode?: Database['public']['Enums']['booking_mode'];
-          capacity?: number;
+          capacity?: number | null;
           category?: Database['public']['Enums']['resource_category'];
           created_at?: string;
           description?: NonNullable<Json>;
           id?: string;
           key?: string;
+          lead_minutes?: number;
           max_minutes?: number;
           min_minutes?: number;
           name?: NonNullable<Json>;
-          requires_checkin?: boolean;
-          slot_minutes?: number;
+          overlaps_any?: boolean;
+          season_end?: string | null;
+          season_start?: string | null;
           sort_order?: number;
           updated_at?: string;
         };
@@ -439,55 +478,40 @@ export type Database = {
       settings: {
         Row: {
           booking_grace_minutes: number;
-          checkin_after_minutes: number;
-          checkin_before_minutes: number;
           email_daily_budget: number;
-          geofence_lat: number | null;
-          geofence_lng: number | null;
-          geofence_radius_m: number;
+          email_password_enabled: boolean;
           id: boolean;
           max_future_bookings: number;
           max_per_resource_per_day: number;
-          noshow_block_days: number;
-          noshow_limit: number;
-          noshow_window_days: number;
+          time_step_minutes: number;
           timezone: string;
           updated_at: string;
+          waitlist_offer_minutes: number;
         };
         ComputedFields: never;
         Insert: {
           booking_grace_minutes?: number;
-          checkin_after_minutes?: number;
-          checkin_before_minutes?: number;
           email_daily_budget?: number;
-          geofence_lat?: number | null;
-          geofence_lng?: number | null;
-          geofence_radius_m?: number;
+          email_password_enabled?: boolean;
           id?: boolean;
           max_future_bookings?: number;
           max_per_resource_per_day?: number;
-          noshow_block_days?: number;
-          noshow_limit?: number;
-          noshow_window_days?: number;
+          time_step_minutes?: number;
           timezone?: string;
           updated_at?: string;
+          waitlist_offer_minutes?: number;
         };
         Update: {
           booking_grace_minutes?: number;
-          checkin_after_minutes?: number;
-          checkin_before_minutes?: number;
           email_daily_budget?: number;
-          geofence_lat?: number | null;
-          geofence_lng?: number | null;
-          geofence_radius_m?: number;
+          email_password_enabled?: boolean;
           id?: boolean;
           max_future_bookings?: number;
           max_per_resource_per_day?: number;
-          noshow_block_days?: number;
-          noshow_limit?: number;
-          noshow_window_days?: number;
+          time_step_minutes?: number;
           timezone?: string;
           updated_at?: string;
+          waitlist_offer_minutes?: number;
         };
         Relationships: [];
       };
@@ -504,14 +528,11 @@ export type Database = {
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];
@@ -525,20 +546,17 @@ export type Database = {
         };
       };
       check_in: {
-        Args: { p_accuracy?: number; p_lat?: number; p_lng?: number; p_reservation_id: string };
+        Args: { p_reservation_id: string };
         Returns: {
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];
@@ -558,14 +576,11 @@ export type Database = {
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];
@@ -611,14 +626,11 @@ export type Database = {
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];
@@ -634,7 +646,6 @@ export type Database = {
       current_email: { Args: Record<PropertyKey, never>; Returns: string };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
       dispatch_due_notifications: { Args: Record<PropertyKey, never>; Returns: boolean };
-      distance_m: { Args: { lat1: number; lat2: number; lng1: number; lng2: number }; Returns: number };
       emails_sent_today: { Args: Record<PropertyKey, never>; Returns: number };
       enqueue_reservation_notifications: { Args: { p_reservation_id: string }; Returns: undefined };
       get_occupancy: {
@@ -655,11 +666,10 @@ export type Database = {
     };
     Enums: {
       app_role: 'tenant' | 'admin';
-      booking_mode: 'exclusive' | 'shared';
-      checkin_method: 'geofence' | 'manual';
+      booking_mode: 'exclusive' | 'shared' | 'exclusive_or_shared';
       notification_channel: 'email' | 'push';
       outbox_status: 'pending' | 'sending' | 'sent' | 'failed' | 'cancelled';
-      reservation_status: 'booked' | 'checked_in' | 'completed' | 'cancelled' | 'no_show';
+      reservation_status: 'booked' | 'checked_in' | 'completed' | 'cancelled';
       resource_category: 'fitness' | 'space' | 'outdoor';
     };
     CompositeTypes: {
@@ -769,11 +779,10 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ['tenant', 'admin'],
-      booking_mode: ['exclusive', 'shared'],
-      checkin_method: ['geofence', 'manual'],
+      booking_mode: ['exclusive', 'shared', 'exclusive_or_shared'],
       notification_channel: ['email', 'push'],
       outbox_status: ['pending', 'sending', 'sent', 'failed', 'cancelled'],
-      reservation_status: ['booked', 'checked_in', 'completed', 'cancelled', 'no_show'],
+      reservation_status: ['booked', 'checked_in', 'completed', 'cancelled'],
       resource_category: ['fitness', 'space', 'outdoor'],
     },
   },

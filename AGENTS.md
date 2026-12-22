@@ -87,6 +87,10 @@ scripts/              repo tooling (i18n check, trace, hooks)
 6. **No hard-coded UI strings.** Every user-visible text goes through `t()` and must exist in all
    5 locales (`npm run i18n:check`).
 7. **Migrations are append-only.** Never edit a merged migration; add a new one. Regenerate types after schema changes.
+   _Pre-go-live exception (owner decision, 2026-12-22):_ no environment holds real data yet, so the
+   MVP phases rewrite the existing migrations in place. The rule applies without exception from the
+   first production deployment; until then, a changed migration needs a one-off reset of the dev
+   project by the owner (agents never reset remote databases, rule 10).
 8. **Accessibility:** semantic HTML, labels, focus management, 44 px touch targets, no colour-only status.
 9. **Free tier:** do not add paid services or features that break the free-tier budget (see
    `docs/requirements/08-architecture-hosting.md`). Prefer push over e-mail.

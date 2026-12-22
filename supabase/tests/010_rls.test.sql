@@ -27,8 +27,8 @@ select ok(not public.is_admin(), '[FR-AUTH-003] tenant is not admin');
 
 select is(
   (select count(*)::integer from public.resources),
-  9,
-  '[FR-BOOK-001] tenant sees the 9 active resources'
+  10,
+  '[FR-BOOK-001] tenant sees the 10 active resources'
 );
 
 select is_empty(
@@ -79,7 +79,7 @@ select is(
   '[FR-WL-001] admin can read the whitelist'
 );
 select lives_ok(
-  $$ insert into public.allowed_emails (email, label) values ('new@example.com', 'New tenant') $$,
+  $$ insert into public.allowed_emails (email, apartment_code, label) values ('new@example.com', 'D11', 'New tenant') $$,
   '[FR-WL-001] admin can add a whitelist entry'
 );
 

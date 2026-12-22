@@ -17,9 +17,8 @@ alter default privileges for role postgres in schema public revoke execute on fu
 -- ---------------------------------------------------------------------------
 create type public.app_role as enum ('tenant', 'admin');
 create type public.resource_category as enum ('fitness', 'space', 'outdoor');
-create type public.booking_mode as enum ('exclusive', 'shared');
-create type public.reservation_status as enum ('booked', 'checked_in', 'completed', 'cancelled', 'no_show');
-create type public.checkin_method as enum ('geofence', 'manual');
+create type public.booking_mode as enum ('exclusive', 'shared', 'exclusive_or_shared');
+create type public.reservation_status as enum ('booked', 'checked_in', 'completed', 'cancelled');
 create type public.notification_channel as enum ('email', 'push');
 create type public.outbox_status as enum ('pending', 'sending', 'sent', 'failed', 'cancelled');
 
@@ -43,17 +42,12 @@ $$;
 create table public.settings (
   id                       boolean primary key default true check (id),
   timezone                 text not null default 'Europe/Budapest',
-  geofence_lat             double precision check (geofence_lat between -90 and 90),
-  geofence_lng             double precision check (geofence_lng between -180 and 180),
-  geofence_radius_m        integer not null default 150 check (geofence_radius_m between 50 and 500),
+  time_step_minutes        integer not null default 5 check (time_step_minutes in (1, 5, 10, 15)),
   max_future_bookings      integer not null default 3 check (max_future_bookings between 1 and 50),
   max_per_resource_per_day integer not null default 1 check (max_per_resource_per_day between 1 and 20),
   booking_grace_minutes    integer not null default 10 check (booking_grace_minutes between 0 and 60),
-  checkin_before_minutes   integer not null default 10 check (checkin_before_minutes between 0 and 60),
-  checkin_after_minutes    integer not null default 15 check (checkin_after_minutes between 5 and 60),
-  noshow_limit             integer not null default 3 check (noshow_limit between 1 and 20),
-  noshow_window_days       integer not null default 30 check (noshow_window_days between 1 and 365),
-  noshow_block_days        integer not null default 7 check (noshow_block_days between 0 and 90),
+  waitlist_offer_minutes   integer not null default 30 check (waitlist_offer_minutes between 5 and 240),
+  email_password_enabled   boolean not null default false,
   email_daily_budget       integer not null default 280 check (email_daily_budget between 0 and 10000),
   updated_at               timestamptz not null default now()
 );
@@ -68,14 +62,18 @@ create trigger settings_set_updated_at
 -- Whitelist                                                 FR-WL-*, FR-AUTH-003
 -- ---------------------------------------------------------------------------
 create table public.allowed_emails (
-  email      text primary key
-             check (email = lower(btrim(email)) and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
-  label      text check (char_length(label) <= 120),
-  role       public.app_role not null default 'tenant',
-  active     boolean not null default true,
-  note       text check (char_length(note) <= 500),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  email          text primary key
+                 check (email = lower(btrim(email)) and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  -- <building_letter><floor><apartment_no>, e.g. E23; set by admins before the first sign-in.
+  apartment_code text check (apartment_code ~ '^[A-Z][0-9]{2,4}$'),
+  label          text check (char_length(label) <= 120),
+  role           public.app_role not null default 'tenant',
+  active         boolean not null default true,
+  note           text check (char_length(note) <= 500),
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now(),
+  -- FR-WL-001 / OQ-015: mandatory for tenants, optional for admins.
+  constraint allowed_emails_apartment_code_chk check (role = 'admin' or apartment_code is not null)
 );
 
 create trigger allowed_emails_set_updated_at
@@ -125,17 +123,19 @@ grant execute on function public.is_allowed() to authenticated;
 grant execute on function public.is_admin() to authenticated;
 
 -- ---------------------------------------------------------------------------
--- Profiles                                                   FR-PROF-001, FR-NOTIF-006
+-- Profiles                                FR-PROF-001, FR-PROF-005, FR-NOTIF-006
+-- Full name is required before using the app (enforced by the first sign-in flow).
 -- ---------------------------------------------------------------------------
 create table public.profiles (
   id                        uuid primary key references auth.users (id) on delete cascade,
   email                     text not null unique check (email = lower(email)),
-  display_name              text check (char_length(display_name) <= 80),
+  full_name                 text check (char_length(btrim(full_name)) between 1 and 80),
+  phone                     text check (phone ~ '^\+?[0-9][0-9 ()/-]{5,24}$'),
+  profile_public            boolean not null default false,
   locale                    text not null default 'hu' check (locale in ('hu', 'en', 'de', 'fr', 'es')),
   theme                     text not null default 'system' check (theme in ('light', 'dark', 'system')),
   notify_push               boolean not null default true,
   notify_email_confirmation boolean not null default true,
-  notify_email_reminder     boolean not null default false,
   reminder_minutes          integer not null default 30 check (reminder_minutes in (15, 30, 60)),
   created_at                timestamptz not null default now(),
   updated_at                timestamptz not null default now()
@@ -155,11 +155,11 @@ as $$
 declare
   v_locale text := new.raw_user_meta_data ->> 'locale';
 begin
-  insert into public.profiles (id, email, display_name, locale)
+  insert into public.profiles (id, email, full_name, locale)
   values (
     new.id,
     lower(btrim(new.email)),
-    left(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'), 80),
+    nullif(btrim(left(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'), 80)), ''),
     case when v_locale in ('hu', 'en', 'de', 'fr', 'es') then v_locale else 'hu' end
   )
   on conflict (id) do nothing;
@@ -172,38 +172,64 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- ---------------------------------------------------------------------------
--- Resources                                                  FR-RES-*, BR-001..005
+-- Resources                                       FR-RES-*, BR-002..005, BR-015
+-- No time blocks: start/end are free on settings.time_step_minutes steps (BR-015).
 -- ---------------------------------------------------------------------------
 create table public.resources (
   id                     uuid primary key default gen_random_uuid(),
   key                    text not null unique check (key ~ '^[a-z0-9-]{2,40}$'),
   category               public.resource_category not null,
   booking_mode           public.booking_mode not null default 'exclusive',
-  capacity               integer not null default 1 check (capacity between 1 and 100),
+  capacity               integer default 1 check (capacity between 1 and 1000),
   name                   jsonb not null check (jsonb_typeof(name) = 'object' and name ? 'hu'),
   description            jsonb not null default '{}'::jsonb check (jsonb_typeof(description) = 'object'),
-  slot_minutes           integer not null default 30 check (slot_minutes in (15, 30, 60)),
-  min_minutes            integer not null,
+  min_minutes            integer not null default 10,
   max_minutes            integer not null,
-  advance_days           integer not null default 7 check (advance_days between 1 and 90),
-  requires_checkin       boolean not null default true,
+  advance_days           integer not null default 30 check (advance_days between 1 and 365),
+  lead_minutes           integer not null default 0 check (lead_minutes between 0 and 1440),
+  season_start           text,
+  season_end             text,
   allow_parallel_booking boolean not null default false,
+  overlaps_any           boolean not null default false,
   active                 boolean not null default true,
   sort_order             integer not null default 0,
   created_at             timestamptz not null default now(),
   updated_at             timestamptz not null default now(),
-  constraint resources_capacity_mode_chk check (booking_mode = 'shared' or capacity = 1),
+  -- BR-014: exclusive = 1 place; exclusive_or_shared needs >= 2 places; shared may be unlimited (null).
+  constraint resources_capacity_mode_chk check (
+    case booking_mode
+      when 'exclusive' then coalesce(capacity, 0) = 1
+      when 'exclusive_or_shared' then coalesce(capacity, 0) >= 2
+      else true
+    end
+  ),
+  -- BR-020: season as MM-DD day + month, both set or both empty (= all year).
+  constraint resources_season_chk check (
+    (season_start is null) = (season_end is null)
+    and (season_start is null or (
+      season_start ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+      and season_end ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+      and season_start not in ('02-30', '02-31', '04-31', '06-31', '09-31', '11-31')
+      and season_end not in ('02-30', '02-31', '04-31', '06-31', '09-31', '11-31')
+    ))
+  ),
   constraint resources_duration_chk check (
-    min_minutes >= slot_minutes
+    min_minutes >= 5
     and max_minutes >= min_minutes
     and max_minutes <= 720
-    and min_minutes % slot_minutes = 0
-    and max_minutes % slot_minutes = 0
+    and min_minutes % 5 = 0
+    and max_minutes % 5 = 0
   )
 );
 
+comment on column public.resources.capacity is
+  'BR-014: places; null = unlimited (shared only, no capacity check, no waitlist).';
+comment on column public.resources.lead_minutes is
+  'BR-019: minimum minutes between booking and start; > 0 replaces the BR-003 grace.';
 comment on column public.resources.allow_parallel_booking is
-  'BR-013: a person may hold overlapping reservations on two resources only if both have this flag.';
+  'BR-013: a person may hold overlapping reservations on two resources if both have this flag.';
+comment on column public.resources.overlaps_any is
+  'BR-013: own reservations of this resource may overlap reservations of any other resource.';
 
 create trigger resources_set_updated_at
   before update on public.resources
@@ -230,8 +256,23 @@ create table public.maintenance_windows (
 create index maintenance_windows_resource_period_idx
   on public.maintenance_windows using gist (resource_id, period);
 
+-- Recurring weekly cleaning windows (local time)           FR-RES-006, BR-016
+create table public.resource_cleaning_windows (
+  id          uuid primary key default gen_random_uuid(),
+  resource_id uuid not null references public.resources (id) on delete cascade,
+  iso_weekday smallint not null check (iso_weekday between 1 and 7),
+  starts_at   time not null,
+  ends_at     time not null,
+  created_at  timestamptz not null default now(),
+  constraint resource_cleaning_windows_time_chk check (ends_at > starts_at)
+);
+
+create index resource_cleaning_windows_resource_day_idx
+  on public.resource_cleaning_windows (resource_id, iso_weekday);
+
 -- ---------------------------------------------------------------------------
--- Reservations                                    FR-BOOK-*, FR-CHK-*, ADR-0006
+-- Reservations                          FR-BOOK-*, FR-CHK-*, ADR-0006, ADR-0011
+-- Check-in is optional and stores only whether/when; no location data (NFR-PRIV-002).
 -- ---------------------------------------------------------------------------
 create table public.reservations (
   id                 uuid primary key default gen_random_uuid(),
@@ -239,12 +280,10 @@ create table public.reservations (
   user_id            uuid references public.profiles (id) on delete set null,
   period             tstzrange not null,
   exclusive          boolean not null,
+  -- BR-017: places used = 1 + guests; exclusive bookings record no guests.
+  party_size         integer not null default 1 check (party_size between 1 and 100),
   status             public.reservation_status not null default 'booked',
   checked_in_at      timestamptz,
-  checkin_method     public.checkin_method,
-  checkin_inside     boolean,
-  checkin_distance_m integer,
-  checkin_accuracy_m integer,
   ended_at           timestamptz,
   cancelled_at       timestamptz,
   cancelled_by       uuid references public.profiles (id) on delete set null,
@@ -254,6 +293,7 @@ create table public.reservations (
     not isempty(period) and lower_inc(period) and not upper_inc(period)
     and not lower_inf(period) and not upper_inf(period)
   ),
+  constraint reservations_party_size_chk check (not exclusive or party_size = 1),
   -- BR-014: exclusive resources can never have overlapping active reservations.
   constraint reservations_no_overlap_excl exclude using gist (resource_id with =, period with &&)
     where (exclusive and status in ('booked', 'checked_in'))
@@ -353,6 +393,8 @@ create trigger settings_audit after update on public.settings
   for each row execute function public.audit_row_change();
 create trigger maintenance_windows_audit after insert or update or delete on public.maintenance_windows
   for each row execute function public.audit_row_change();
+create trigger resource_cleaning_windows_audit after insert or update or delete on public.resource_cleaning_windows
+  for each row execute function public.audit_row_change();
 
 -- ---------------------------------------------------------------------------
 -- Whitelist integrity                                    FR-WL-004, BR-012
@@ -443,6 +485,7 @@ alter table public.profiles enable row level security;
 alter table public.resources enable row level security;
 alter table public.resource_opening_hours enable row level security;
 alter table public.maintenance_windows enable row level security;
+alter table public.resource_cleaning_windows enable row level security;
 alter table public.reservations enable row level security;
 alter table public.push_subscriptions enable row level security;
 alter table public.notification_outbox enable row level security;
@@ -464,8 +507,8 @@ create policy allowed_emails_admin_all on public.allowed_emails for all to authe
 
 -- profiles: own row (limited columns) or admin read
 grant select on public.profiles to authenticated;
-grant update (display_name, locale, theme, notify_push, notify_email_confirmation,
-              notify_email_reminder, reminder_minutes) on public.profiles to authenticated;
+grant update (full_name, phone, profile_public, locale, theme, notify_push,
+              notify_email_confirmation, reminder_minutes) on public.profiles to authenticated;
 create policy profiles_select on public.profiles for select to authenticated
   using (public.is_allowed() and (id = (select auth.uid()) or public.is_admin()));
 create policy profiles_update_own on public.profiles for update to authenticated
@@ -493,6 +536,12 @@ grant select, insert, update, delete on public.maintenance_windows to authentica
 create policy maintenance_select on public.maintenance_windows for select to authenticated
   using (public.is_allowed());
 create policy maintenance_admin_write on public.maintenance_windows for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+grant select, insert, update, delete on public.resource_cleaning_windows to authenticated;
+create policy cleaning_windows_select on public.resource_cleaning_windows for select to authenticated
+  using (public.is_allowed());
+create policy cleaning_windows_admin_write on public.resource_cleaning_windows for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
 -- reservations: read own (admins all); writes only through RPC (ADR-0006)
