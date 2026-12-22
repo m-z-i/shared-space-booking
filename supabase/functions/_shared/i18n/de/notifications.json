@@ -20,9 +20,9 @@
     "title": "Jetzt einchecken"
   },
   "login_code": {
-    "body": "Dein Anmeldecode lautet {{code}}. Er ist 10 Minuten gültig. Du kannst auch den Link unten verwenden.",
-    "subject": "Dein Anmeldecode",
-    "title": "Anmelden"
+    "body": "Dein Bestätigungscode lautet {{code}}. Er ist 15 Minuten gültig.",
+    "subject": "Dein Bestätigungscode",
+    "title": "E-Mail-Adresse bestätigen"
   },
   "no_show_released": {
     "body": "Du hast nicht eingecheckt, daher wurde {{resource}} ({{time}}) für andere freigegeben.",

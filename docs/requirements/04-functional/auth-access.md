@@ -2,9 +2,9 @@
 
 ### FR-AUTH-001 – Social login
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Users sign in with **Google**, **Facebook** or **Microsoft** (personal and work accounts) via Supabase
 Auth OAuth. These are always available. E-mail + password is an optional addition (FR-AUTH-007).
@@ -26,9 +26,9 @@ registering or resetting a password (FR-AUTH-007).
 
 ### FR-AUTH-003 – Whitelist enforcement
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Only e-mails on the whitelist (FR-WL) with `active = true` can obtain a session or read/write any data.
 
@@ -43,9 +43,9 @@ Only e-mails on the whitelist (FR-WL) with `active = true` can obtain a session 
 
 ### FR-AUTH-004 – Session handling
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Sessions persist across app restarts (refresh token) so users rarely need to log in again.
 A "Sign out" action is available in the profile. Signing out removes the device's push subscription.
@@ -61,18 +61,18 @@ identity linking for verified e-mails).
 
 ### FR-AUTH-006 – Legal pages for providers
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Publicly reachable pages: privacy policy, data-deletion instructions, imprint – required by Meta
 (Facebook) and Microsoft app registration.
 
 ### FR-AUTH-007 – E-mail + password (optional)
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Residents without a suitable provider account can register with e-mail and password. The feature is
 **disabled by default**; an admin can enable or disable it in the settings (FR-ADM-003).

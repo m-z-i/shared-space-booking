@@ -20,9 +20,9 @@
     "title": "Check in now"
   },
   "login_code": {
-    "body": "Your sign-in code is {{code}}. It is valid for 10 minutes. You can also use the link below.",
-    "subject": "Your sign-in code",
-    "title": "Sign in"
+    "body": "Your confirmation code is {{code}}. It is valid for 15 minutes.",
+    "subject": "Your confirmation code",
+    "title": "Confirm your e-mail address"
   },
   "no_show_released": {
     "body": "You did not check in, so {{resource}} ({{time}}) was released for others.",

@@ -9,6 +9,12 @@
   "language": {
     "label": "Sprache"
   },
+  "legal": {
+    "dataDeletion": "Datenlöschung",
+    "imprint": "Impressum",
+    "nav": "Rechtliche Hinweise",
+    "privacy": "Datenschutzerklärung"
+  },
   "nav": {
     "admin": "Verwaltung",
     "home": "Start",
@@ -28,6 +34,7 @@
   },
   "skipToContent": "Zum Inhalt springen",
   "states": {
+    "comingSoon": "Diese Seite folgt in Kürze.",
     "empty": "Hier ist noch nichts.",
     "error": "Etwas ist schiefgelaufen.",
     "loading": "Wird geladen…"

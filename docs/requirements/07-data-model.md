@@ -168,6 +168,12 @@ erDiagram
 - **Independent of the sign-in method:** app tables reference only `auth.users.id` and the whitelisted
   e-mail, never the provider. Supabase Auth keeps password hashes in its own `auth` schema; app tables
   never store passwords. `settings.email_password_enabled` switches e-mail + password on (ADR-0014).
+- **Token hook:** `custom_access_token_hook` issues a token only to active whitelisted e-mails whose address
+  is confirmed, and rejects e-mail based methods (`password`, `otp`, `recovery`, …) while
+  `email_password_enabled` is off; `oauth` and `token_refresh` are unaffected (FR-AUTH-003, FR-AUTH-007).
+  The sign-in page reads only that switch through `email_password_enabled()` (callable by `anon`).
+- **Own account:** `get_my_account()` returns the caller's profile with the admin-managed `apartment_code` and
+  `role`, and no row when the whitelist entry is missing or inactive; the app then signs out (FR-AUTH-003).
 - **All writes to `reservations` go through SECURITY DEFINER functions** (`create_reservation`, `quick_start`,
   `extend_reservation`, `modify_reservation`, `cancel_reservation`, `check_in`, `check_out`, `accept_waitlist_offer`);
   tenants have no direct INSERT/UPDATE privilege. Every rule check is shared in the internal

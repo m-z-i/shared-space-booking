@@ -1,11 +1,13 @@
-// Supabase Auth "Send Email" hook (ADR-0005, FR-AUTH-002).
-// Sends login links/codes via Brevo in the user's language – only to whitelisted e-mails.
-// Non-whitelisted recipients are dropped silently (no user enumeration).
+// Supabase Auth "Send Email" hook (ADR-0005, ADR-0014, FR-AUTH-007).
+// Sends the 6-digit confirmation code (registration, forgotten password) via Brevo in the user's
+// language – only while e-mail + password is switched on and only to whitelisted e-mails.
+// Otherwise the request is dropped silently with the same answer (no user enumeration).
+// No sign-in link is sent: e-mailed links or codes are not a way to sign in (FR-AUTH-002).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
 import { sendEmail } from '../_shared/email.ts';
 import { json, requireEnv } from '../_shared/http.ts';
-import { asLocale, escapeHtml, render } from '../_shared/messages.ts';
+import { asLocale, render } from '../_shared/messages.ts';
 
 type HookPayload = {
   user: { id: string; email: string; user_metadata?: { locale?: string } };
@@ -35,23 +37,20 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  const { data: settings } = await db.from('settings').select('email_password_enabled').maybeSingle();
+  if (!settings?.email_password_enabled) return json({}); // switched off – same response as success
+
   const { data: allowed } = await db.from('allowed_emails').select('active').eq('email', email).maybeSingle();
   if (!allowed?.active) return json({}); // silently drop – same response as success
 
   const locale = asLocale(payload.user.user_metadata?.locale);
-  const { token, token_hash, redirect_to, email_action_type } = payload.email_data;
-  const link = new URL(`${requireEnv('SUPABASE_URL')}/auth/v1/verify`);
-  link.searchParams.set('token', token_hash);
-  link.searchParams.set('type', email_action_type);
-  link.searchParams.set('redirect_to', redirect_to);
-
-  const message = render('login_code', locale, { code: token }, true);
+  const message = render('login_code', locale, { code: payload.email_data.token }, true);
   try {
     await sendEmail({
       to: email,
       subject: message.subject,
       title: message.title,
-      body: `${message.body}<br><br><a href="${escapeHtml(link.toString())}">${escapeHtml(link.toString())}</a>`,
+      body: message.body,
     });
   } catch {
     return json({ error: { http_code: 502, message: 'email provider error' } }, 502);

@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
+import type { RouterHistory } from '@tanstack/react-router';
 import {
   createRootRouteWithContext,
   createRoute,
@@ -6,49 +7,176 @@ import {
   lazyRouteComponent,
   redirect,
 } from '@tanstack/react-router';
+import { accountQuery, completeOAuthSignIn, getSession, signOutRevoked } from '@/features/auth/api';
+import { needsWelcome, parseLoginReason, type Account } from '@/features/auth/model';
 import { supabase } from '@/lib/supabase';
 import { AppShell } from './layout/AppShell';
+import { PublicLayout } from './layout/PublicLayout';
+import { RootFrame } from './layout/RootFrame';
 import { HomePage } from './pages/HomePage';
+import { PendingPage } from './pages/PendingPage';
+import { PlaceholderPage } from './pages/PlaceholderPage';
 
 export type RouterContext = {
   queryClient: QueryClient;
 };
 
-async function hasSession() {
-  if (!supabase) return false;
-  const { data } = await supabase.auth.getSession();
-  return data.session !== null;
+/* eslint-disable @typescript-eslint/only-throw-error -- TanStack Router control flow throws redirects */
+
+/**
+ * Signed-in and whitelisted account, or a redirect: no session → login, access revoked → sign out
+ * (FR-AUTH-003). `null` when the app is not configured or the account cannot be loaded offline.
+ */
+async function loadAccount(queryClient: QueryClient): Promise<Account | null> {
+  if (!supabase) return null;
+  if (!(await getSession())) throw redirect({ to: '/login' });
+  let account: Account | null;
+  try {
+    account = await queryClient.query(accountQuery);
+  } catch {
+    return null; // offline: show cached pages; the server still enforces access
+  }
+  if (!account) {
+    await signOutRevoked();
+    queryClient.clear();
+    throw redirect({ to: '/login', search: { reason: 'revoked' } });
+  }
+  return account;
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
-  component: AppShell,
+  component: RootFrame,
 });
 
-const indexRoute = createRoute({
+// --- Pages without the app navigation: sign-in, first sign-in, legal ---------------------------
+const publicLayout = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/',
-  beforeLoad: async () => {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router control flow
-    if (supabase && !(await hasSession())) throw redirect({ to: '/login' });
-  },
-  component: HomePage,
+  id: 'public',
+  component: PublicLayout,
 });
 
 const loginRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => publicLayout,
   path: '/login',
+  validateSearch: (search: Record<string, unknown>) => {
+    const reason = parseLoginReason(search.reason);
+    return reason ? { reason } : {};
+  },
   beforeLoad: async () => {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router control flow
-    if (await hasSession()) throw redirect({ to: '/' });
+    if (await getSession()) throw redirect({ to: '/' });
   },
   component: lazyRouteComponent(() => import('@/features/auth/components/LoginPage'), 'LoginPage'),
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, loginRoute]);
+const registerRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/register',
+  validateSearch: (search: Record<string, unknown>): { mode?: 'reset' } =>
+    search.mode === 'reset' ? { mode: 'reset' } : {},
+  component: lazyRouteComponent(() => import('@/features/auth/components/EmailCodeFlow'), 'EmailCodeFlow'),
+});
 
-export function createAppRouter(queryClient: QueryClient) {
+const callbackRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/auth/callback',
+  beforeLoad: async () => {
+    const reason = await completeOAuthSignIn(window.location.href);
+    if (reason) throw redirect({ to: '/login', search: { reason }, replace: true });
+    throw redirect({ to: '/', replace: true });
+  },
+  pendingComponent: PendingPage,
+  component: PendingPage,
+});
+
+const welcomeRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/welcome',
+  beforeLoad: async ({ context }) => {
+    const account = await loadAccount(context.queryClient);
+    if (account && !needsWelcome(account)) throw redirect({ to: '/' });
+    return { account };
+  },
+  component: lazyRouteComponent(() => import('@/features/auth/components/WelcomePage'), 'WelcomePage'),
+});
+
+const privacyRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/privacy',
+  component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'PrivacyPage'),
+});
+
+const dataDeletionRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/data-deletion',
+  component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'DataDeletionPage'),
+});
+
+const imprintRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/imprint',
+  component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'ImprintPage'),
+});
+
+// --- The app: signed in, whitelisted, name entered ----------------------------------------------
+const appLayout = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'app',
+  beforeLoad: async ({ context }) => {
+    const account = await loadAccount(context.queryClient);
+    if (account && needsWelcome(account)) throw redirect({ to: '/welcome' });
+    return { account };
+  },
+  component: AppShell,
+});
+
+const indexRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/',
+  component: HomePage,
+});
+
+const reservationsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/reservations',
+  component: () => <PlaceholderPage titleKey="nav.myReservations" />,
+});
+
+const profileRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/profile',
+  component: lazyRouteComponent(() => import('@/features/profile/components/ProfilePage'), 'ProfilePage'),
+});
+
+const adminRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/admin',
+  beforeLoad: ({ context }) => {
+    // UI guard only; every admin action is authorised again in Postgres (NFR-SEC-002).
+    if (context.account?.role !== 'admin') throw redirect({ to: '/' });
+  },
+  component: () => <PlaceholderPage titleKey="nav.admin" />,
+});
+
+/* eslint-enable @typescript-eslint/only-throw-error */
+
+const routeTree = rootRoute.addChildren([
+  publicLayout.addChildren([
+    loginRoute,
+    registerRoute,
+    callbackRoute,
+    welcomeRoute,
+    privacyRoute,
+    dataDeletionRoute,
+    imprintRoute,
+  ]),
+  appLayout.addChildren([indexRoute, reservationsRoute, profileRoute, adminRoute]),
+]);
+
+/** `history` is replaced by a memory history in tests. */
+export function createAppRouter(queryClient: QueryClient, history?: RouterHistory) {
   return createRouter({
     routeTree,
+    ...(history ? { history } : {}),
     context: { queryClient },
     defaultPreload: 'intent',
     scrollRestoration: true,

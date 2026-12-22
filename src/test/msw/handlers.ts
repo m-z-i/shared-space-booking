@@ -1,5 +1,23 @@
 import { http, HttpResponse } from 'msw/http';
 import { resourcesFixture } from '../fixtures';
 
+/** Row returned by `get_my_account()` for the signed-in test user. */
+export const accountFixture = {
+  id: '00000000-0000-4000-8000-000000000002',
+  email: 'tenant1@example.com',
+  full_name: 'Anna' as string | null,
+  phone: null,
+  profile_public: false,
+  locale: 'en',
+  theme: 'system',
+  apartment_code: 'A12' as string | null,
+  role: 'tenant',
+};
+
 /** Default handlers for the Supabase REST/Auth APIs used in component tests. */
-export const handlers = [http.get('*/rest/v1/resources', () => HttpResponse.json(resourcesFixture))];
+export const handlers = [
+  http.get('*/rest/v1/resources', () => HttpResponse.json(resourcesFixture)),
+  http.post('*/rest/v1/rpc/email_password_enabled', () => HttpResponse.json(false)),
+  http.post('*/rest/v1/rpc/get_my_account', () => HttpResponse.json([accountFixture])),
+  http.post('*/auth/v1/logout', () => new HttpResponse(null, { status: 204 })),
+];

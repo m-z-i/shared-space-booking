@@ -11,7 +11,8 @@ export const supabase = env
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true,
+        // The /auth/callback route exchanges the code itself to show why a sign-in failed (FR-AUTH-003).
+        detectSessionInUrl: false,
         flowType: 'pkce',
       },
     })

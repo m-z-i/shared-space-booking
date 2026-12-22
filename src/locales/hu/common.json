@@ -9,8 +9,14 @@
   "language": {
     "label": "Nyelv"
   },
+  "legal": {
+    "dataDeletion": "Adatok törlése",
+    "imprint": "Impresszum",
+    "nav": "Jogi információk",
+    "privacy": "Adatvédelmi tájékoztató"
+  },
   "nav": {
-    "admin": "Admin",
+    "admin": "Kezelés",
     "home": "Kezdőlap",
     "main": "Fő navigáció",
     "myReservations": "Foglalásaim",
@@ -28,6 +34,7 @@
   },
   "skipToContent": "Ugrás a tartalomra",
   "states": {
+    "comingSoon": "Ez az oldal hamarosan elkészül.",
     "empty": "Még nincs itt semmi.",
     "error": "Hiba történt.",
     "loading": "Betöltés…"

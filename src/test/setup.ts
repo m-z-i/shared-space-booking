@@ -4,6 +4,9 @@ import { afterAll, afterEach, beforeAll } from 'vitest';
 import i18n from '@/i18n';
 import { server } from './msw/server';
 
+// jsdom has no scrolling; the router restores scroll positions on navigation.
+window.scrollTo = () => undefined;
+
 beforeAll(async () => {
   server.listen({ onUnhandledFrame: 'error' });
   await i18n.changeLanguage('en');
@@ -11,6 +14,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   cleanup();
+  localStorage.removeItem('sb-localhost-auth-token');
   server.resetHandlers();
 });
 

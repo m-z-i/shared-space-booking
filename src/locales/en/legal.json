@@ -1,0 +1,42 @@
+{
+  "controller": {
+    "email": "E-mail",
+    "missing": "The operator's details have not been set up yet.",
+    "title": "Data controller"
+  },
+  "dataDeletion": {
+    "byEmail": "If you can no longer sign in, write to the data controller from the address you used. Your data is deleted within one month.",
+    "inApp": "In the app: Profile → Delete my account. Your profile, push subscriptions and sign-in accounts are deleted, and past reservations are anonymised.",
+    "intro": "You can delete your account and your data at any time.",
+    "provider": "If you signed in with Facebook, Google or Microsoft, you can also remove the app in that account’s settings. This only stops the sign-in; delete your data as described above.",
+    "title": "Deleting your data"
+  },
+  "imprint": {
+    "hosting": "Hosting: Cloudflare Pages; database: Supabase (EU).",
+    "intro": "A non-commercial service for the residents of the complex.",
+    "operator": "Operator",
+    "title": "Imprint"
+  },
+  "privacy": {
+    "data": {
+      "account": "E-mail address, apartment code and role, set by the complex manager, to check that you live here.",
+      "identity": "The account you sign in with (Google, Facebook, Microsoft or a password), only to sign you in.",
+      "logs": "A log of administrative changes, and error reports without personal data.",
+      "profile": "Your name, optional phone number, language and settings.",
+      "push": "The push subscriptions of your devices, if you turn notifications on.",
+      "reservations": "Your reservations, waitlist entries and check-ins.",
+      "visibility": "Whether other residents may see your name, phone number and e-mail address. By default they see only your apartment code."
+    },
+    "dataTitle": "What data we process",
+    "deletionLink": "How to delete your data",
+    "intro": "This app lets residents of the complex book the shared spaces. It is run by the residents' association, which is responsible for your data.",
+    "location": "The app never asks for or stores your location.",
+    "processors": "Supabase (database and sign-in, EU – Frankfurt), Cloudflare (hosting and encrypted backups), Brevo (e-mail, EU), Sentry (error reports, EU) and the push service of your browser. Google, Facebook and Microsoft receive only what sign-in needs, and only if you sign in with them.",
+    "processorsTitle": "Service providers",
+    "retention": "Reservations are anonymised after 12 months, waitlist entries are deleted once their start time has passed, and the log of administrative changes is kept for 12 months. Everything else is kept until your account is deleted or the complex manager removes your address.",
+    "retentionTitle": "How long we keep data",
+    "rights": "You can see and correct your data in your profile, download it and delete your account. You can also contact the data controller or the data protection authority.",
+    "rightsTitle": "Your rights",
+    "title": "Privacy policy"
+  }
+}

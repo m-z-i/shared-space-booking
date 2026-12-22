@@ -159,7 +159,7 @@ npx web-push generate-vapid-keys
 ### Step 10. Supabase: configure sign-in
 
 1. **Authentication → URL Configuration:** set **Site URL** to `<app>`. Add the redirect URLs
-   `<app>/` and `http://localhost:5173/`.
+   `<app>/auth/callback` and `http://localhost:5173/auth/callback`: provider sign-in returns there (FR-AUTH-001).
 2. **Authentication → Sign In / Providers → User Signups:** **Allow new users to sign up** on,
    **anonymous sign-ins** off. Sign-up stays on because the whitelist hook blocks strangers.
 3. **Authentication → Sign In / Providers → Email:** enabled, **Confirm email** on, OTP length `6`, OTP
@@ -194,11 +194,14 @@ Leave automatic identity linking on: the same e-mail address across providers is
 1. In Cloudflare, open the Pages project → **Settings → Variables and Secrets** and set these for
    **Preview** only:
 
-   | Variable                 | Value                            |
-   | ------------------------ | -------------------------------- |
-   | `VITE_SUPABASE_URL`      | Project URL from step 4          |
-   | `VITE_SUPABASE_ANON_KEY` | Publishable / `anon` key, step 4 |
-   | `VITE_VAPID_PUBLIC_KEY`  | `VAPID_PUBLIC_KEY` from step 6   |
+   | Variable                  | Value                            |
+   | ------------------------- | -------------------------------- |
+   | `VITE_SUPABASE_URL`       | Project URL from step 4          |
+   | `VITE_SUPABASE_ANON_KEY`  | Publishable / `anon` key, step 4 |
+   | `VITE_VAPID_PUBLIC_KEY`   | `VAPID_PUBLIC_KEY` from step 6   |
+   | `VITE_CONTROLLER_NAME`    | Residents' association (OQ-007)  |
+   | `VITE_CONTROLLER_ADDRESS` | Its postal address               |
+   | `VITE_CONTROLLER_EMAIL`   | Its contact e-mail               |
 
 2. Redeploy the preview. Variables only take effect in a new build.
 
@@ -208,7 +211,9 @@ Leave automatic identity linking on: the same e-mail address across providers is
 - [ ] You can sign in with Google using your whitelisted address.
 - [ ] With e-mail + password switched on in the admin settings, a confirmation code arrives at your
       whitelisted address. Switched off, no code arrives.
-- [ ] An address that is not whitelisted cannot sign in and receives no e-mail.
+- [ ] An address that is not whitelisted cannot sign in, sees "not on the residents list" and receives no
+      e-mail.
+- [ ] `<app>/privacy`, `<app>/data-deletion` and `<app>/imprint` show the residents' association.
 
 The Microsoft and Facebook buttons do not work yet; they come in steps 15 and 16.
 
@@ -247,7 +252,7 @@ Then repeat these steps with **new** keys and passwords:
 | Step 7  | Only item 4: a new API key named `ssb-prod`.                                                                                                                    |
 | Step 8  | File `ssb-prod-functions.env`; change the file name in the command too.                                                                                         |
 | Step 9  | New `cron_secret`; run the **seed** workflow with target `prod` and approve it. **Never run `seed.sql` on production.**                                         |
-| Step 10 | Redirect URL `<app>/` only, no localhost.                                                                                                                       |
+| Step 10 | Redirect URL `<app>/auth/callback` only, no localhost.                                                                                                          |
 | Step 11 | Google project `ssb-prod`; also add the privacy policy URL under **Branding**.                                                                                  |
 | Step 12 | Set the variables for **Production**, then **Deployments → latest production → Retry deployment**. This opens login on the public site, so do this repeat last. |
 
@@ -264,7 +269,7 @@ When finished, delete both local `.env` files or keep them only in encrypted sto
 3. **Certificates & secrets → New client secret:** choose up to 24 months. Copy the **Value** 🔑
    immediately; it is shown once. Add a calendar reminder one month before it expires.
 4. **Token configuration → Add optional claim → ID:** add `email`, and `xms_edov` if it is listed.
-5. **Branding & properties:** enter the home page `<app>` and the privacy policy URL.
+5. **Branding & properties:** enter the home page `<app>` and the privacy policy URL `<app>/privacy`.
 6. In Supabase **Sign In / Providers → Azure**, enter the Application (client) ID and the secret
    value. Leave **Azure Tenant URL** empty, then enable it.
 
@@ -274,8 +279,8 @@ When finished, delete both local `.env` files or keep them only in encrypted sto
    choose **Create app** → use case **Authenticate and request data from users with Facebook Login**.
 2. **Use cases → Facebook Login → Customize:** add the **email** permission.
 3. **Settings → Valid OAuth Redirect URIs:** `https://<ref>.supabase.co/auth/v1/callback`.
-4. **App settings → Basic:** enter the app domain, privacy policy URL, data deletion instructions
-   URL, category, icon and contact e-mail.
+4. **App settings → Basic:** enter the app domain, privacy policy URL `<app>/privacy`, data deletion
+   instructions URL `<app>/data-deletion`, category, icon and contact e-mail.
 5. Copy the **App ID** and **App secret** 🔑 into Supabase **Sign In / Providers → Facebook** and
    enable it.
 6. Switch **App mode** to **Live**. Until then only app testers can sign in. Meta may ask for

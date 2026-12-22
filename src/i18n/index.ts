@@ -5,6 +5,8 @@ import type enAuth from '@/locales/en/auth.json';
 import type enBooking from '@/locales/en/booking.json';
 import type enCommon from '@/locales/en/common.json';
 import type enErrors from '@/locales/en/errors.json';
+import type enLegal from '@/locales/en/legal.json';
+import type enProfile from '@/locales/en/profile.json';
 
 export const SUPPORTED_LANGUAGES = ['hu', 'en', 'de', 'fr', 'es'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
@@ -19,7 +21,7 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   es: 'Español',
 };
 
-export const NAMESPACES = ['common', 'auth', 'booking', 'errors'] as const;
+export const NAMESPACES = ['common', 'auth', 'booking', 'errors', 'legal', 'profile'] as const;
 
 type LocaleModule = { default: Record<string, unknown> };
 
@@ -74,6 +76,8 @@ declare module 'i18next' {
       auth: typeof enAuth;
       booking: typeof enBooking;
       errors: typeof enErrors;
+      legal: typeof enLegal;
+      profile: typeof enProfile;
     };
   }
 }

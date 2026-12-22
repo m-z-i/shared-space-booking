@@ -9,6 +9,12 @@
   "language": {
     "label": "Idioma"
   },
+  "legal": {
+    "dataDeletion": "Eliminación de datos",
+    "imprint": "Aviso legal",
+    "nav": "Información legal",
+    "privacy": "Política de privacidad"
+  },
   "nav": {
     "admin": "Administración",
     "home": "Inicio",
@@ -28,6 +34,7 @@
   },
   "skipToContent": "Saltar al contenido",
   "states": {
+    "comingSoon": "Esta página estará disponible pronto.",
     "empty": "Todavía no hay nada aquí.",
     "error": "Algo salió mal.",
     "loading": "Cargando…"
