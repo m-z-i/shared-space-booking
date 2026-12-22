@@ -79,8 +79,9 @@ scripts/              repo tooling (i18n check, trace, hooks)
 1. **Security first (OWASP Top 10).** All authorisation and business rules live in Postgres
    (RLS + `SECURITY DEFINER` functions with `set search_path = ''`). The client is untrusted.
 2. **RLS on every table.** A new table without `enable row level security` and policies is a bug.
-3. **Reservations are written only via RPC** (`create_reservation`, `extend_reservation`, `cancel_reservation`,
-   `check_in`, `check_out`). Never grant INSERT/UPDATE on `reservations` to `authenticated`.
+3. **Reservations are written only via RPC** (`create_reservation`, `quick_start`, `extend_reservation`,
+   `modify_reservation`, `cancel_reservation`, `check_in`, `check_out`, `accept_waitlist_offer`). Never grant
+   INSERT/UPDATE on `reservations` or `waitlist_entries` to `authenticated`.
 4. **Public repo:** never commit secrets, `.env*` files (except `.env.example`), real e-mail
    addresses, real coordinates of the complex, or database dumps.
 5. **Never persist raw GPS coordinates** (NFR-PRIV-002).

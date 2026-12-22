@@ -515,12 +515,136 @@ export type Database = {
         };
         Relationships: [];
       };
+      waitlist_entries: {
+        Row: {
+          created_at: string;
+          decline_reason: string | null;
+          exclusive: boolean;
+          id: string;
+          offer_expires_at: string | null;
+          offered_at: string | null;
+          party_size: number;
+          period: unknown;
+          queue_no: number;
+          reservation_id: string | null;
+          resource_id: string;
+          responded_at: string | null;
+          status: Database['public']['Enums']['waitlist_status'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decline_reason?: string | null;
+          exclusive: boolean;
+          id?: string;
+          offer_expires_at?: string | null;
+          offered_at?: string | null;
+          party_size?: number;
+          period: unknown;
+          queue_no?: never;
+          reservation_id?: string | null;
+          resource_id: string;
+          responded_at?: string | null;
+          status?: Database['public']['Enums']['waitlist_status'];
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          decline_reason?: string | null;
+          exclusive?: boolean;
+          id?: string;
+          offer_expires_at?: string | null;
+          offered_at?: string | null;
+          party_size?: number;
+          period?: unknown;
+          queue_no?: never;
+          reservation_id?: string | null;
+          resource_id?: string;
+          responded_at?: string | null;
+          status?: Database['public']['Enums']['waitlist_status'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'waitlist_entries_reservation_id_fkey';
+            columns: ['reservation_id'];
+            isOneToOne: false;
+            referencedRelation: 'reservations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'waitlist_entries_resource_id_fkey';
+            columns: ['resource_id'];
+            isOneToOne: false;
+            referencedRelation: 'resources';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'waitlist_entries_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      accept_waitlist_offer: {
+        Args: { p_entry_id: string };
+        Returns: {
+          created_at: string;
+          decline_reason: string | null;
+          exclusive: boolean;
+          id: string;
+          offer_expires_at: string | null;
+          offered_at: string | null;
+          party_size: number;
+          period: unknown;
+          queue_no: number;
+          reservation_id: string | null;
+          resource_id: string;
+          responded_at: string | null;
+          status: Database['public']['Enums']['waitlist_status'];
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'waitlist_entries';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       apply_retention: { Args: Record<PropertyKey, never>; Returns: undefined };
+      assert_booking_rules: {
+        Args: {
+          p_check_availability?: boolean;
+          p_check_limits?: boolean;
+          p_exclusive: boolean;
+          p_ignore_id?: string;
+          p_new_start?: boolean;
+          p_party_size: number;
+          p_range: unknown;
+          p_resource_id: string;
+          p_uid: string;
+        };
+        Returns: undefined;
+      };
+      availability_error: {
+        Args: {
+          p_exclusive: boolean;
+          p_ignore_id?: string;
+          p_include_offers?: boolean;
+          p_party_size: number;
+          p_range: unknown;
+          p_resource_id: string;
+        };
+        Returns: string;
+      };
       cancel_reservation: {
         Args: { p_reason?: string; p_reservation_id: string };
         Returns: {
@@ -545,6 +669,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      cancel_waitlist_notification: { Args: { p_entry_id: string }; Returns: undefined };
       check_in: {
         Args: { p_reservation_id: string };
         Returns: {
@@ -620,7 +745,13 @@ export type Database = {
       };
       cleanup_orphan_users: { Args: Record<PropertyKey, never>; Returns: number };
       create_reservation: {
-        Args: { p_ends_at: string; p_resource_id: string; p_starts_at: string };
+        Args: {
+          p_ends_at: string;
+          p_exclusive?: boolean;
+          p_party_size?: number;
+          p_resource_id: string;
+          p_starts_at: string;
+        };
         Returns: {
           cancel_reason: string | null;
           cancelled_at: string | null;
@@ -645,20 +776,234 @@ export type Database = {
       };
       current_email: { Args: Record<PropertyKey, never>; Returns: string };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
+      decline_waitlist_offer: {
+        Args: { p_entry_id: string };
+        Returns: {
+          created_at: string;
+          decline_reason: string | null;
+          exclusive: boolean;
+          id: string;
+          offer_expires_at: string | null;
+          offered_at: string | null;
+          party_size: number;
+          period: unknown;
+          queue_no: number;
+          reservation_id: string | null;
+          resource_id: string;
+          responded_at: string | null;
+          status: Database['public']['Enums']['waitlist_status'];
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'waitlist_entries';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       dispatch_due_notifications: { Args: Record<PropertyKey, never>; Returns: boolean };
       emails_sent_today: { Args: Record<PropertyKey, never>; Returns: number };
       enqueue_reservation_notifications: { Args: { p_reservation_id: string }; Returns: undefined };
+      extend_reservation: {
+        Args: { p_minutes: number; p_reservation_id: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          ended_at: string | null;
+          exclusive: boolean;
+          id: string;
+          party_size: number;
+          period: unknown;
+          resource_id: string;
+          status: Database['public']['Enums']['reservation_status'];
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'reservations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       get_occupancy: {
         Args: { p_from: string; p_resource_id?: string; p_to: string };
         Returns: {
+          checked_in: boolean;
+          exclusive: boolean;
           is_own: boolean;
+          kind: string;
+          owner_apartment_code: string;
+          owner_email: string;
+          owner_full_name: string;
+          owner_phone: string;
+          party_size: number;
           period: unknown;
+          reason: string;
+          reservation_id: string;
           resource_id: string;
         }[];
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_allowed: { Args: Record<PropertyKey, never>; Returns: boolean };
+      join_waitlist: {
+        Args: {
+          p_ends_at: string;
+          p_exclusive?: boolean;
+          p_party_size?: number;
+          p_resource_id: string;
+          p_starts_at: string;
+        };
+        Returns: {
+          created_at: string;
+          decline_reason: string | null;
+          exclusive: boolean;
+          id: string;
+          offer_expires_at: string | null;
+          offered_at: string | null;
+          party_size: number;
+          period: unknown;
+          queue_no: number;
+          reservation_id: string | null;
+          resource_id: string;
+          responded_at: string | null;
+          status: Database['public']['Enums']['waitlist_status'];
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'waitlist_entries';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      leave_waitlist: {
+        Args: { p_entry_id: string };
+        Returns: {
+          created_at: string;
+          decline_reason: string | null;
+          exclusive: boolean;
+          id: string;
+          offer_expires_at: string | null;
+          offered_at: string | null;
+          party_size: number;
+          period: unknown;
+          queue_no: number;
+          reservation_id: string | null;
+          resource_id: string;
+          responded_at: string | null;
+          status: Database['public']['Enums']['waitlist_status'];
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'waitlist_entries';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      lock_own_waitlist_entry: {
+        Args: { p_entry_id: string };
+        Returns: {
+          created_at: string;
+          decline_reason: string | null;
+          exclusive: boolean;
+          id: string;
+          offer_expires_at: string | null;
+          offered_at: string | null;
+          party_size: number;
+          period: unknown;
+          queue_no: number;
+          reservation_id: string | null;
+          resource_id: string;
+          responded_at: string | null;
+          status: Database['public']['Enums']['waitlist_status'];
+          user_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'waitlist_entries';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      lock_reservation: {
+        Args: { p_admin_ok?: boolean; p_reservation_id: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          ended_at: string | null;
+          exclusive: boolean;
+          id: string;
+          party_size: number;
+          period: unknown;
+          resource_id: string;
+          status: Database['public']['Enums']['reservation_status'];
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'reservations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      modify_reservation: {
+        Args: { p_ends_at: string; p_reservation_id: string; p_starts_at: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          ended_at: string | null;
+          exclusive: boolean;
+          id: string;
+          party_size: number;
+          period: unknown;
+          resource_id: string;
+          status: Database['public']['Enums']['reservation_status'];
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'reservations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      offer_waitlist: { Args: { p_resource_id: string }; Returns: number };
       process_reservation_lifecycle: { Args: Record<PropertyKey, never>; Returns: number };
+      process_waitlist: { Args: Record<PropertyKey, never>; Returns: number };
+      quick_start: {
+        Args: { p_exclusive?: boolean; p_minutes: number; p_party_size?: number; p_resource_id: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          ended_at: string | null;
+          exclusive: boolean;
+          id: string;
+          party_size: number;
+          period: unknown;
+          resource_id: string;
+          status: Database['public']['Enums']['reservation_status'];
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'reservations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_user_agent?: string };
         Returns: undefined;
@@ -671,6 +1016,7 @@ export type Database = {
       outbox_status: 'pending' | 'sending' | 'sent' | 'failed' | 'cancelled';
       reservation_status: 'booked' | 'checked_in' | 'completed' | 'cancelled';
       resource_category: 'fitness' | 'space' | 'outdoor';
+      waitlist_status: 'waiting' | 'offered' | 'accepted' | 'declined' | 'expired' | 'cancelled';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -784,6 +1130,7 @@ export const Constants = {
       outbox_status: ['pending', 'sending', 'sent', 'failed', 'cancelled'],
       reservation_status: ['booked', 'checked_in', 'completed', 'cancelled'],
       resource_category: ['fitness', 'space', 'outdoor'],
+      waitlist_status: ['waiting', 'offered', 'accepted', 'declined', 'expired', 'cancelled'],
     },
   },
 } as const;
