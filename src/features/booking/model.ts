@@ -1,5 +1,5 @@
 import type { Resource } from '@/features/resources/model';
-import { addDays, isoWeekday, zonedDate } from '@/lib/datetime';
+import { addDays, isoWeekday, localDay, minutesIntoDay, zonedDate } from '@/lib/datetime';
 
 /**
  * Availability maths for the home screen and the booking form (FR-BOOK-001, FR-BOOK-002).
@@ -279,4 +279,112 @@ export function dayAxis(windows: readonly (Window | null)[], day: string): { fro
   const from = Math.min(...open.map((w) => (w.start.getTime() - midnight) / MINUTE));
   const to = Math.max(...open.map((w) => (w.end.getTime() - midnight) / MINUTE));
   return { from: Math.floor(from / 60) * 60, to: Math.ceil(to / 60) * 60 };
+}
+
+// --- Quick start (FR-BOOK-009) and extend (FR-BOOK-010) -----------------------------------------
+
+/**
+ * First moment in `[start, end)` that cannot hold `needed` places: busy, cleaning, maintenance or
+ * outside the opening window. `null` when the whole period is free.
+ */
+export function firstBlocked(segments: readonly Segment[], start: Date, end: Date, needed: number): Date | null {
+  const first = segments[0];
+  const last = segments.at(-1);
+  if (!first || !last || start < first.start) return start;
+  for (const segment of segments) {
+    if (!overlaps(segment, start, end)) continue;
+    if ((segment.state !== 'free' && segment.state !== 'partial') || segment.free < needed)
+      return segment.start > start ? segment.start : start;
+  }
+  return end > last.end ? last.end : null;
+}
+
+/** BR-022: a quick start begins now, rounded down to the time step in local time. */
+export function quickStartTime(now: Date, stepMinutes: number): Date {
+  const day = localDay(now);
+  // Whole minutes first: minutesIntoDay rounds, and 15:14:59 is still 15:14.
+  const minutes = minutesIntoDay(new Date(Math.floor(now.getTime() / MINUTE) * MINUTE), day);
+  return zonedDate(day, minutes - (minutes % stepMinutes));
+}
+
+/** Durations from the minimum to the maximum in time steps (BR-002, BR-015). */
+export function durationOptions(
+  resource: Pick<BookingResource, 'min_minutes' | 'max_minutes'>,
+  settings: BookingSettings,
+): number[] {
+  const options: number[] = [];
+  for (let m = resource.min_minutes; m <= resource.max_minutes; m += settings.stepMinutes) options.push(m);
+  return options;
+}
+
+/**
+ * "Start now" is offered only today, without a lead time (BR-024), when at least the minimum
+ * duration is free from now (BR-021). The UI preselects it then (10-ui-ux-guidelines).
+ */
+export function quickStartOffered(input: {
+  resource: BookingResource;
+  segments: readonly Segment[];
+  settings: BookingSettings;
+  now: Date;
+  day: string;
+}): boolean {
+  const { resource, segments, settings, now, day } = input;
+  if (resource.lead_minutes > 0 || day !== localDay(now)) return false;
+  const start = quickStartTime(now, settings.stepMinutes);
+  const needed = placesNeeded(resource, resource.booking_mode === 'exclusive', 1);
+  return fits(segments, start, addMinutes(start, resource.min_minutes), needed);
+}
+
+export type QuickStartCheck =
+  | { ok: true }
+  /** Not free from `busyFrom`; `longest` is the longest duration still free, if ≥ the minimum. */
+  | { ok: false; busyFrom: Date; longest: number | null };
+
+/** BR-021: whether the chosen duration is free from now; never shortens it on its own. */
+export function checkQuickStart(input: {
+  resource: BookingResource;
+  segments: readonly Segment[];
+  settings: BookingSettings;
+  start: Date;
+  minutes: number;
+  needed: number;
+}): QuickStartCheck {
+  const { resource, segments, settings, start, minutes, needed } = input;
+  const busyFrom = firstBlocked(segments, start, addMinutes(start, minutes), needed);
+  if (!busyFrom) return { ok: true };
+  const longest = durationOptions(resource, settings)
+    .filter((m) => m < minutes && fits(segments, start, addMinutes(start, m), needed))
+    .at(-1);
+  return { ok: false, busyFrom, longest: longest ?? null };
+}
+
+export type ExtendProblem =
+  { kind: 'maxDuration'; max: number } | { kind: 'closes'; at: Date } | { kind: 'busy'; from: Date };
+
+export type ExtendOption = { minutes: number; end: Date; problem: ExtendProblem | null };
+
+/**
+ * "+15 / +30 / …" choices for a reservation (BR-023): the added period must be free for the party
+ * and the total must stay within the maximum duration (BR-002). The server checks again.
+ */
+export function extendOptions(input: {
+  resource: BookingResource;
+  segments: readonly Segment[];
+  reservation: { start: Date; end: Date; partySize: number; exclusive: boolean };
+  steps?: readonly number[];
+}): ExtendOption[] {
+  const { resource, segments, reservation, steps = [15, 30, 45, 60] } = input;
+  const needed = placesNeeded(resource, reservation.exclusive, reservation.partySize);
+  const closing = segments.at(-1)?.end ?? reservation.end;
+  return steps.map((minutes) => {
+    const end = addMinutes(reservation.end, minutes);
+    const total = (end.getTime() - reservation.start.getTime()) / MINUTE;
+    let problem: ExtendProblem | null = null;
+    if (total > resource.max_minutes) problem = { kind: 'maxDuration', max: resource.max_minutes };
+    else {
+      const blocked = firstBlocked(segments, reservation.end, end, needed);
+      if (blocked) problem = blocked >= closing ? { kind: 'closes', at: closing } : { kind: 'busy', from: blocked };
+    }
+    return { minutes, end, problem };
+  });
 }
