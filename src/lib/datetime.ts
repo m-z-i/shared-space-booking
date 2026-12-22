@@ -162,3 +162,21 @@ export function formatDayParts(day: string, locale: string): { weekday: string; 
     month: formatter(locale, { month: 'long' }).format(date),
   };
 }
+
+/** Weekday name for an ISO weekday (1 = Monday … 7 = Sunday), e.g. "Monday". */
+export function formatWeekday(isoDay: number, locale: string): string {
+  // 2024-01-01 was a Monday.
+  return formatter(locale, { weekday: 'long' }).format(dayAsDate(addDays('2024-01-01', isoDay - 1)));
+}
+
+/** Month name (1 = January), e.g. "May". */
+export function formatMonth(month: number, locale: string): string {
+  return formatter(locale, { month: 'long' }).format(dayAsDate(`2024-${String(month).padStart(2, '0')}-15`));
+}
+
+/** A period like "Tue, 22 Dec 14:00–15:30", or with both dates when it spans days. */
+export function formatPeriod(start: Date, end: Date, locale: string): string {
+  return localDay(start) === localDay(new Date(end.getTime() - 1))
+    ? `${formatDate(start, locale)} ${formatTimeRange(start, end, locale)}`
+    : `${formatDateTime(start, locale)} – ${formatDateTime(end, locale)}`;
+}

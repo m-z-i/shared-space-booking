@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
+import type enAdmin from '@/locales/en/admin.json';
 import type enAuth from '@/locales/en/auth.json';
 import type enBooking from '@/locales/en/booking.json';
 import type enCommon from '@/locales/en/common.json';
@@ -22,7 +23,7 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   es: 'Español',
 };
 
-export const NAMESPACES = ['common', 'auth', 'booking', 'errors', 'legal', 'profile', 'reservations'] as const;
+export const NAMESPACES = ['common', 'admin', 'auth', 'booking', 'errors', 'legal', 'profile', 'reservations'] as const;
 
 type LocaleModule = { default: Record<string, unknown> };
 
@@ -74,6 +75,7 @@ declare module 'i18next' {
     defaultNS: 'common';
     resources: {
       common: typeof enCommon;
+      admin: typeof enAdmin;
       auth: typeof enAuth;
       booking: typeof enBooking;
       errors: typeof enErrors;
