@@ -32,10 +32,14 @@ export function useOpeningHoursQuery() {
 export async function fetchBookingSettings(): Promise<BookingSettings> {
   const { data, error } = await requireSupabase()
     .from('settings')
-    .select('time_step_minutes, booking_grace_minutes')
+    .select('time_step_minutes, booking_grace_minutes, max_future_bookings')
     .single();
   if (error) throw error;
-  return { stepMinutes: data.time_step_minutes, graceMinutes: data.booking_grace_minutes };
+  return {
+    stepMinutes: data.time_step_minutes,
+    graceMinutes: data.booking_grace_minutes,
+    maxFutureBookings: data.max_future_bookings,
+  };
 }
 
 export function useBookingSettingsQuery() {

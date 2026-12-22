@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Label } from '@/components/ui/label';
 import { durationText } from '@/features/reservations/components/when-text';
+import { JoinWaitlistForm } from '@/features/waitlist/components/JoinWaitlistForm';
+import { hasWaitlist } from '@/features/waitlist/model';
 import { formatDate, formatTime, formatTimeRange, localDay, zonedDate } from '@/lib/datetime';
 import { rpcErrorKey } from '@/lib/rpc-errors';
 import { useCreateReservationMutation, useQuickStartMutation } from '../api';
@@ -73,6 +75,10 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
 
   const [when, setWhen] = useState<'now' | 'later'>(prefill ? 'later' : 'now');
   const [durationChoice, setDurationChoice] = useState<number | null>(null);
+  /** Joining the waitlist instead (FR-BOOK-008), optionally for the period that was just taken. */
+  const [waitlist, setWaitlist] = useState<{ initial: { start: Date; end: Date } | null } | null>(null);
+  /** The period of the last booking attempt: once it is taken the selects move on, this does not. */
+  const [attempt, setAttempt] = useState<{ start: Date; end: Date } | null>(null);
   const quickOffered = !unavailable && quickStartOffered({ resource, segments, settings, now, day });
   const quick = quickOffered && when === 'now';
 
@@ -139,6 +145,34 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
   ) : null;
 
   const errorAlert = error ? <FormAlert>{t(rpcErrorKey(error))}</FormAlert> : null;
+
+  if (waitlist)
+    return (
+      <JoinWaitlistForm
+        resource={resource}
+        segments={segments}
+        settings={settings}
+        day={day}
+        now={now}
+        exclusive={exclusive}
+        partySize={partySize}
+        needed={needed}
+        placesText={placesText}
+        controls={
+          <>
+            {modeSwitch}
+            {guestsField}
+          </>
+        }
+        initial={waitlist.initial}
+        onBack={() => setWaitlist(null)}
+      />
+    );
+  const waitlistLink = hasWaitlist(resource) ? (
+    <Button type="button" variant="link" className="self-start px-0" onClick={() => setWaitlist({ initial: null })}>
+      {t('reservations:waitlist.taken')}
+    </Button>
+  ) : null;
 
   // --- Start now (FR-BOOK-009, BR-021, BR-022) ---------------------------------------------------
   if (quick) {
@@ -244,6 +278,7 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
       <>
         {prefillNote}
         <p className="text-muted-foreground">{t('booking:book.noTime')}</p>
+        {waitlistLink}
       </>
     );
   const ends = endOptions({ resource, segments, settings, start, needed });
@@ -253,6 +288,7 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
       <>
         {prefillNote}
         <p className="text-muted-foreground">{t('booking:book.noTime')}</p>
+        {waitlistLink}
       </>
     );
   // Whether the pre-filled period is free for the chosen party on this day (FR-BOOK-007).
@@ -269,6 +305,7 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
+        setAttempt({ start, end });
         create.mutate({ resourceId: resource.id, start, end, partySize, exclusive }, { onSuccess: onBooked });
       }}
     >
@@ -321,10 +358,19 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
       </p>
 
       {errorAlert}
+      {/* Just taken or not enough places: wait for exactly this period instead (FR-BOOK-008). */}
+      {attempt &&
+      hasWaitlist(resource) &&
+      (rpcErrorKey(error) === 'errors:SSB10' || rpcErrorKey(error) === 'errors:SSB11') ? (
+        <Button type="button" variant="outline" size="lg" onClick={() => setWaitlist({ initial: attempt })}>
+          {t('reservations:waitlist.joinThis')}
+        </Button>
+      ) : null}
 
       <Button type="submit" size="lg" disabled={pending}>
         {t('booking:book.submit')}
       </Button>
+      {waitlistLink}
     </form>
   );
 }
