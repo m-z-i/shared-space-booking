@@ -1,6 +1,6 @@
 # Applies Supabase migrations to remote projects. Agents never run `supabase db push` themselves.
-# - push to main (migrations changed) → dev project
-# - manual dispatch → dev or prod (configure required reviewers on the `prod` environment)
+# - push to main (migrations changed) → staging environment
+# - manual dispatch → staging or prod (configure required reviewers on the `prod` environment)
 # Required secret per environment: SUPABASE_DB_URL
 name: migrate
 
@@ -13,20 +13,20 @@ on:
       target:
         description: Target environment
         type: choice
-        options: [dev, prod]
-        default: dev
+        options: [staging, prod]
+        default: staging
 
 permissions:
   contents: read
 
 concurrency:
-  group: migrate-${{ github.event_name == 'push' && 'dev' || inputs.target }}
+  group: migrate-${{ github.event_name == 'push' && 'staging' || inputs.target }}
   cancel-in-progress: false
 
 jobs:
   migrate:
     runs-on: ubuntu-latest
-    environment: ${{ github.event_name == 'push' && 'dev' || inputs.target }}
+    environment: ${{ github.event_name == 'push' && 'staging' || inputs.target }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

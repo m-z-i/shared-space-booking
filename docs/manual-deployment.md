@@ -53,10 +53,10 @@ Stop here if you only need a URL people can open to see the skeleton.
 
 1. Sign in at [Supabase](https://supabase.com/dashboard) and create a **dev** project in an EU
    region. Use test data only. Do not create or connect a production database just for this preview.
-2. In GitHub, open **Settings → Environments → dev** (create it if needed). Add an environment
+2. In GitHub, open **Settings → Environments → staging** (create it if needed). Add an environment
    secret named `SUPABASE_DB_URL` containing the dev database connection string with its password.
    For the hosted runner, use the **Session pooler** connection string shown under **Connect** in
-   Supabase. In GitHub **Actions → migrate → Run workflow**, select branch `main` and target `dev`.
+   Supabase. In GitHub **Actions → migrate → Run workflow**, select branch `main` and target `staging`.
    Confirm both migration steps succeeded before configuring sign-in.
 3. Do not put dev values into this project: some Pages dashboards have no separate **Preview**
    variables, so they would also reach the public site. Instead create a second, staging Pages

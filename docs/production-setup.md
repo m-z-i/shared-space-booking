@@ -23,7 +23,7 @@ from time to time; if a label differs, look for the nearest match or use the das
 | ----------------------- | ----------------------- | ------------------------ | -------------------------------------------------------- | ------------------- | ------------------ |
 | **Local**               | You, while coding       | –                        | `http://localhost:5173`                                  | `ssb-dev`           | any feature branch |
 | **PR preview**          | You, to test one change | `<staging>`              | `https://<branch>.<staging>.pages.dev`                   | `ssb-dev`           | the feature branch |
-| **Staging** (`dev`)     | You and test admins     | `<staging>`              | `https://<staging>.pages.dev`                            | `ssb-dev`           | `main`             |
+| **Staging** (`staging`) | You and test admins     | `<staging>`              | `https://<staging>.pages.dev`                            | `ssb-dev`           | `main`             |
 | **Production** (`prod`) | Residents and admins    | `<prod>`                 | `https://<prod>.pages.dev` or `https://booking.<domain>` | `ssb-prod`          | `prod`             |
 
 ```mermaid
@@ -168,7 +168,7 @@ login code, and `https://<prod>.pages.dev` opens the app directly.
 
 ### Step 4. GitHub: environments and branch protection
 
-1. In the GitHub repository, open **Settings → Environments → New environment**, name it `dev` and
+1. In the GitHub repository, open **Settings → Environments → New environment**, name it `staging` and
    click **Configure environment**. Under **Deployment branches and tags** choose **Selected branches
    and tags** and add `main`. Click **Save protection rules**.
 2. Create a second environment `prod`:
@@ -207,7 +207,7 @@ The remaining GitHub security settings follow in step 22.
 
 ## Part B: Staging environment
 
-Staging (`dev`) is a full copy of the system with test data. Use it to try every change before
+Staging is a full copy of the system with test data. Use it to try every change before
 residents see it.
 
 ### Step 5. Supabase: create the staging database
@@ -239,7 +239,7 @@ residents see it.
 
 ### Step 6. GitHub: create the tables
 
-1. Open **Settings → Environments → dev** (from step 4) → **Environment secrets → Add environment
+1. Open **Settings → Environments → staging** (from step 4) → **Environment secrets → Add environment
    secret**:
 
    | Name               | Value                                                              |
@@ -250,10 +250,10 @@ residents see it.
    `SUPERADMIN_EMAIL` is a secret so the address never appears in this public repository or its logs.
 
 2. Open **Actions → migrate → Run workflow** (button on the right). Choose branch `main` and target
-   `dev`, then click **Run workflow**.
+   `staging`, then click **Run workflow**.
 
 **Check:** the run is green, including the _Dry run_ and _Apply migrations_ steps. From now on, new
-migrations reach `dev` automatically when they are merged to `main`.
+migrations reach staging automatically when they are merged to `main`.
 
 ### Step 7. Generate keys on your computer
 
@@ -327,7 +327,7 @@ npx web-push generate-vapid-keys
    select vault.create_secret('<CRON_SECRET>', 'cron_secret');
    ```
 
-2. In GitHub, open **Actions → seed → Run workflow**. Choose branch `main` and target `dev`. It runs
+2. In GitHub, open **Actions → seed → Run workflow**. Choose branch `main` and target `staging`. It runs
    [seed.prod.sql](../supabase/seed.prod.sql): it whitelists `SUPERADMIN_EMAIL` as admin and adds
    the bookable resources with their opening hours. Running it again is safe: it keeps resources an
    admin has edited. It never adds the fake users of `seed.sql`.
@@ -533,7 +533,7 @@ as staging.
 6. Left menu **Publish** → **Go live** (bottom right). Until then only people listed under **App
    roles** can sign in. Meta may ask for business verification.
 
-To test Facebook or Microsoft on staging as well, add the `dev` callback URL
+To test Facebook or Microsoft on staging as well, add the staging callback URL
 (`https://<dev ref>.supabase.co/auth/v1/callback`) to the same app and enter the same ID and secret
 in the `ssb-dev` project.
 
@@ -673,7 +673,7 @@ Rules of thumb:
 | Database migrations    | Automatic on merge to `main` (workflow **migrate**)               | Manual: **migrate**, target `prod`, approval     |
 | Edge Functions         | Manual: `npx supabase functions deploy … --project-ref <dev ref>` | Manual: same command with `<prod ref>`           |
 | Secrets, Auth settings | Manual in the Supabase dashboard                                  | Manual in the Supabase dashboard                 |
-| Seed data              | Manual: **seed**, target `dev`                                    | Manual: **seed**, target `prod` (once, at setup) |
+| Seed data              | Manual: **seed**, target `staging`                                | Manual: **seed**, target `prod` (once, at setup) |
 
 ### Workflow 1: new feature
 
@@ -856,8 +856,8 @@ never leaves Supabase.
 
 | Secret                                     | Stored in                                                         |
 | ------------------------------------------ | ----------------------------------------------------------------- |
-| `SUPABASE_DB_URL` (contains DB password)   | GitHub environments `dev`, `prod`, `prod-backup`                  |
-| `SUPERADMIN_EMAIL` (personal data)         | GitHub environments `dev`, `prod`                                 |
+| `SUPABASE_DB_URL` (contains DB password)   | GitHub environments `staging`, `prod`, `prod-backup`              |
+| `SUPERADMIN_EMAIL` (personal data)         | GitHub environments `staging`, `prod`                             |
 | Secret / `service_role` API key            | Supabase only (provided to functions automatically)               |
 | `CRON_SECRET`                              | Supabase Vault `cron_secret` **and** Edge Function secret (equal) |
 | `SEND_EMAIL_HOOK_SECRET`                   | Edge Function secret                                              |
