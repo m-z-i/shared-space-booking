@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { resourcesFixture } from '../fixtures';
+import { openingHoursFixture, resourcesFixture } from '../fixtures';
 
 /** Row returned by `get_my_account()` for the signed-in test user. */
 export const accountFixture = {
@@ -17,6 +17,9 @@ export const accountFixture = {
 /** Default handlers for the Supabase REST/Auth APIs used in component tests. */
 export const handlers = [
   http.get('*/rest/v1/resources', () => HttpResponse.json(resourcesFixture)),
+  http.get('*/rest/v1/resource_opening_hours', () => HttpResponse.json(openingHoursFixture)),
+  http.get('*/rest/v1/settings', () => HttpResponse.json({ time_step_minutes: 5, booking_grace_minutes: 10 })),
+  http.post('*/rest/v1/rpc/get_occupancy', () => HttpResponse.json([])),
   http.post('*/rest/v1/rpc/email_password_enabled', () => HttpResponse.json(false)),
   http.post('*/rest/v1/rpc/get_my_account', () => HttpResponse.json([accountFixture])),
   http.post('*/auth/v1/logout', () => new HttpResponse(null, { status: 204 })),
