@@ -105,7 +105,8 @@ for (const file of listSql(testsDir)) {
     .flatMap((v) => v.split('\n'));
   let fileFailed = 0;
   for (const line of lines) {
-    if (line.startsWith('not ok')) {
+    // A wrong plan fails under pg_prove (supabase test db) too: "# Looks like you planned 25 tests but ran 26".
+    if (line.startsWith('not ok') || line.startsWith('# Looks like you planned')) {
       fileFailed++;
       console.error(`  ${line}`);
     } else if (line.startsWith('ok')) {

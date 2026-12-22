@@ -1,7 +1,7 @@
 -- Admin: deactivate or transfer residents, bulk cancel, opening hours, resource order
 -- Requirements: FR-WL-001, FR-WL-006, FR-RES-001, FR-RES-002, FR-RES-003, FR-RES-004, BR-012
 begin;
-select plan(25);
+select plan(26);
 
 select tests.create_tenant('adm9@example.com', 'admin');
 select tests.create_tenant(u || '@example.com') from unnest(array['gone9', 'move9', 'heir9', 'off9', 'own9']) as u;
