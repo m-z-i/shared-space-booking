@@ -638,8 +638,8 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_cancel_reservations: { Args: { p_ids: string[]; p_reason?: string }; Returns: number };
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       apply_retention: { Args: Record<PropertyKey, never>; Returns: undefined };
       assert_booking_rules: {
         Args: {
