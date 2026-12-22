@@ -6,6 +6,7 @@ import { server } from './msw/server';
 
 // jsdom has no scrolling; the router restores scroll positions on navigation.
 window.scrollTo = () => undefined;
+Element.prototype.scrollIntoView = () => undefined;
 
 beforeAll(async () => {
   server.listen({ onUnhandledFrame: 'error' });
