@@ -28,9 +28,9 @@ window as a timeline – there are no predefined time blocks (BR-015). Free, par
 
 ### FR-BOOK-002 – Create reservation
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 A tenant selects resource, start and end time (5-minute steps, BR-015), for shared bookings the
 number of guests (BR-017) and, for the sauna, exclusive or shared use, then confirms. The
@@ -148,9 +148,9 @@ for the mockup; they are not booking rules.
 
 ### FR-BOOK-008 – Waitlist
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 If the requested period of a limited-capacity resource (every resource except the pool) is taken,
 the tenant can join the waitlist for that resource, period and party size/mode. The waitlist is a
