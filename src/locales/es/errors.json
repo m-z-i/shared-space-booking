@@ -23,6 +23,10 @@
   "SSB22": "Solo puedes registrar tu llegada durante la reserva.",
   "SSB24": "La reserva ya ha comenzado y no se puede cancelar.",
   "SSB25": "Este espacio no se puede iniciar de inmediato porque necesita tiempo de preparación. Reserva con antelación.",
+  "SSB26": "Este espacio no tiene lista de espera porque no tiene límite de plazas.",
+  "SSB27": "Has alcanzado el número máximo de inscripciones en listas de espera.",
+  "SSB28": "Esta oferta ya no está disponible.",
+  "SSB29": "Inscripción en la lista de espera no encontrada.",
   "SSB30": "Se necesita al menos un administrador activo.",
   "generic": "Algo salió mal. Inténtalo de nuevo."
 }

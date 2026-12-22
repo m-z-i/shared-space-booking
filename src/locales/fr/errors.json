@@ -23,6 +23,10 @@
   "SSB22": "L'enregistrement n'est possible que pendant la réservation.",
   "SSB24": "La réservation a déjà commencé et ne peut plus être annulée.",
   "SSB25": "Cet équipement ne peut pas être lancé immédiatement car il nécessite un temps de préparation. Réservez à l'avance.",
+  "SSB26": "Cet équipement n'a pas de liste d'attente car il n'a pas de limite de places.",
+  "SSB27": "Vous avez atteint le nombre maximal d'inscriptions sur liste d'attente.",
+  "SSB28": "Cette offre n'est plus disponible.",
+  "SSB29": "Inscription sur liste d'attente introuvable.",
   "SSB30": "Au moins un administrateur actif est nécessaire.",
   "generic": "Une erreur s'est produite. Veuillez réessayer."
 }

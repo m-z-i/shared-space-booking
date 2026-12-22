@@ -23,6 +23,10 @@
   "SSB22": "Bejelentkezni csak a foglalás ideje alatt lehet.",
   "SSB24": "A foglalás már elkezdődött, ezért nem mondható le.",
   "SSB25": "Ez a hely azonnal nem indítható, mert előkészítési időre van szüksége. Foglalj előre.",
+  "SSB26": "Ehhez a helyhez nincs várólista, mert nincs létszámkorlát.",
+  "SSB27": "Elérted a várólistás helyek maximális számát.",
+  "SSB28": "Ez az ajánlat már nem érvényes.",
+  "SSB29": "A várólistás bejegyzés nem található.",
   "SSB30": "Legalább egy aktív adminisztrátorra szükség van.",
   "generic": "Hiba történt. Kérjük, próbáld újra."
 }

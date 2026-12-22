@@ -23,6 +23,10 @@
   "SSB22": "Einchecken ist nur während der Reservierung möglich.",
   "SSB24": "Die Buchung hat bereits begonnen und kann nicht mehr storniert werden.",
   "SSB25": "Diese Einrichtung kann nicht sofort gestartet werden, da sie Vorlaufzeit braucht. Bitte buche im Voraus.",
+  "SSB26": "Für diese Einrichtung gibt es keine Warteliste, da sie keine Platzbegrenzung hat.",
+  "SSB27": "Du hast die maximale Anzahl an Wartelisteneinträgen erreicht.",
+  "SSB28": "Dieses Angebot ist nicht mehr verfügbar.",
+  "SSB29": "Wartelisteneintrag nicht gefunden.",
   "SSB30": "Mindestens ein aktiver Administrator ist erforderlich.",
   "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 }
