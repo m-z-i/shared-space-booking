@@ -24,6 +24,14 @@
     "places_one": "{{count}} place",
     "places_other": "{{count}} places",
     "private": "usage privé",
+    "quick": {
+      "busy": "Pas libre à partir de {{time}}, impossible de commencer maintenant pour {{duration}}.",
+      "duration": "Durée",
+      "fit": "Commencer pour {{duration}} (jusqu’à {{time}})",
+      "hint": "Commence au pas de {{step}} minutes en cours, pour {{max}} au maximum.",
+      "now": "Maintenant, {{time}}",
+      "submit": "Commencer maintenant"
+    },
     "row": {
       "booked": "Réservé",
       "cleaning": "Nettoyage",
@@ -38,7 +46,12 @@
     "start": "Début",
     "submit": "Réserver",
     "title": "Réserver : {{resource}}",
-    "titleFallback": "Réservation"
+    "titleFallback": "Réservation",
+    "when": {
+      "later": "Choisir un horaire",
+      "legend": "Quand commencez-vous ?",
+      "now": "Commencer maintenant"
+    }
   },
   "bookingMode": {
     "exclusive": "Usage privé",

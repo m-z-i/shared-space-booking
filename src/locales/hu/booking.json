@@ -24,6 +24,14 @@
     "places_one": "{{count}} hely",
     "places_other": "{{count}} hely",
     "private": "csak neked",
+    "quick": {
+      "busy": "{{time}}-tól nem szabad, így most nem indítható {{duration}} időtartamra.",
+      "duration": "Időtartam",
+      "fit": "Indítás {{duration}} időtartamra ({{time}}-ig)",
+      "hint": "{{step}} perces lépésben indul, legfeljebb {{max}} időtartamra.",
+      "now": "Most, {{time}}",
+      "submit": "Indítás most"
+    },
     "row": {
       "booked": "Foglalt",
       "cleaning": "Takarítás",
@@ -38,7 +46,12 @@
     "start": "Kezdés",
     "submit": "Foglalás",
     "title": "{{resource}} foglalása",
-    "titleFallback": "Foglalás"
+    "titleFallback": "Foglalás",
+    "when": {
+      "later": "Időpontot választok",
+      "legend": "Mikor kezded?",
+      "now": "Most indítom"
+    }
   },
   "bookingMode": {
     "exclusive": "Egyéni használat",

@@ -24,6 +24,14 @@
     "places_one": "{{count}} place",
     "places_other": "{{count}} places",
     "private": "private use",
+    "quick": {
+      "busy": "Not free from {{time}}, so it can’t start now for {{duration}}.",
+      "duration": "Duration",
+      "fit": "Start for {{duration}} (until {{time}})",
+      "hint": "Starts at the current {{step}}-minute step, for at most {{max}}.",
+      "now": "Now, {{time}}",
+      "submit": "Start now"
+    },
     "row": {
       "booked": "Booked",
       "cleaning": "Cleaning",
@@ -38,7 +46,12 @@
     "start": "Start",
     "submit": "Book",
     "title": "Book: {{resource}}",
-    "titleFallback": "Booking"
+    "titleFallback": "Booking",
+    "when": {
+      "later": "Pick a time",
+      "legend": "When do you start?",
+      "now": "Start now"
+    }
   },
   "bookingMode": {
     "exclusive": "Private use",

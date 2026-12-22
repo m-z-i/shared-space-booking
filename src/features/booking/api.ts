@@ -140,8 +140,41 @@ export function useCreateReservationMutation(day: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createReservation,
-    // Success or "just taken": the day's occupancy has changed either way.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: bookingKeys.occupancy(day) }),
+    // Success or "just taken": the day's occupancy and own reservations may have changed.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: bookingKeys.occupancy(day) }),
+        queryClient.invalidateQueries({ queryKey: ['reservations'] }),
+      ]),
+  });
+}
+
+export type QuickStart = { resourceId: string; minutes: number; partySize: number; exclusive: boolean };
+
+/**
+ * Start now for a duration (FR-BOOK-009). The database picks the start from its own clock, rounded
+ * down to the time step (BR-022), and checks the whole period (BR-021).
+ */
+export async function quickStart(input: QuickStart): Promise<string> {
+  const { data, error } = await requireSupabase().rpc('quick_start', {
+    p_resource_id: input.resourceId,
+    p_minutes: input.minutes,
+    p_party_size: input.partySize,
+    p_exclusive: input.exclusive,
+  });
+  if (error) throw error;
+  return data.id;
+}
+
+export function useQuickStartMutation(day: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: quickStart,
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: bookingKeys.occupancy(day) }),
+        queryClient.invalidateQueries({ queryKey: ['reservations'] }),
+      ]),
   });
 }
 

@@ -24,6 +24,14 @@
     "places_one": "{{count}} Platz",
     "places_other": "{{count}} Plätze",
     "private": "private Nutzung",
+    "quick": {
+      "busy": "Ab {{time}} nicht frei, daher kein Start für {{duration}} möglich.",
+      "duration": "Dauer",
+      "fit": "Für {{duration}} starten (bis {{time}})",
+      "hint": "Beginnt im aktuellen {{step}}-Minuten-Schritt, höchstens {{max}}.",
+      "now": "Jetzt, {{time}}",
+      "submit": "Jetzt starten"
+    },
     "row": {
       "booked": "Gebucht",
       "cleaning": "Reinigung",
@@ -38,7 +46,12 @@
     "start": "Beginn",
     "submit": "Buchen",
     "title": "Buchen: {{resource}}",
-    "titleFallback": "Buchung"
+    "titleFallback": "Buchung",
+    "when": {
+      "later": "Zeit wählen",
+      "legend": "Wann fängst du an?",
+      "now": "Jetzt starten"
+    }
   },
   "bookingMode": {
     "exclusive": "Alleinige Nutzung",
