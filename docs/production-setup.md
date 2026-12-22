@@ -736,7 +736,8 @@ Steps:
 4. Production receives it during the release (workflow 5), **before** the web app.
 
 Until go-live the pre-go-live exception in AGENTS.md rule 7 applies: when an existing migration was
-rewritten, reset the `ssb-dev` database yourself before the migrate run, then run **seed** again.
+rewritten, reset the `ssb-dev` database yourself ([Reset the staging database](#reset-the-staging-database-before-go-live-only)),
+then run **migrate** and **seed** again.
 
 ### Workflow 4: hotfix (urgent production bug)
 
@@ -869,14 +870,50 @@ never leaves Supabase.
 
 Safe to be public: Supabase URL, publishable / `anon` key, VAPID public key, Sentry DSN.
 
+### Reset the staging database (before go-live only)
+
+Use this when **migrate** fails on staging because a migration that was already applied has been
+rewritten (pre-go-live exception, AGENTS.md rule 7). Typical error: `column … does not exist` while
+applying a newer migration. It deletes all staging data and test users. **Never do this on
+`ssb-prod`**; after go-live it is never needed, because migrations are append-only.
+
+1. In Supabase, check the project name at the top of the page: it must be **`ssb-dev`**.
+2. **SQL Editor → + → Create a new snippet**, paste the script below and click **Run**. Supabase
+   warns about destructive operations; confirm.
+
+   ```sql
+   -- STAGING (ssb-dev) ONLY: drops the app schema, its scheduled jobs and the test users.
+   select cron.unschedule(jobid) from cron.job;
+   delete from auth.users;
+   drop schema public cascade;
+   create schema public;
+   grant usage on schema public to postgres, anon, authenticated, service_role;
+   alter default privileges for role postgres in schema public grant all on tables to anon, authenticated, service_role;
+   alter default privileges for role postgres in schema public grant all on sequences to anon, authenticated, service_role;
+   alter default privileges for role postgres in schema public grant all on functions to anon, authenticated, service_role;
+   truncate supabase_migrations.schema_migrations;
+   ```
+
+   The grants restore Supabase's defaults; the first migration then narrows them. Vault secrets
+   (step 10), Edge Functions, Auth settings and hooks are kept.
+   If `delete from auth.users` is refused, delete the users under **Authentication → Users** instead.
+
+3. GitHub **Actions → migrate → Run workflow**: branch `main`, target `staging`. Wait for green.
+4. GitHub **Actions → seed → Run workflow**: branch `main`, target `staging`.
+
+**Check:** the seed _Summary_ shows `admins: 1`, `resources: 10`, `opening hours: 70`;
+`select jobname from cron.job;` returns 5 jobs; you can sign in again with the `SUPERADMIN_EMAIL`
+address. Re-allow notifications in the browser, because push subscriptions were deleted.
+
 ### Troubleshooting
 
-| Symptom                                                 | Likely cause and fix                                                                             |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| **migrate** fails with "password authentication failed" | Wrong password in `SUPABASE_DB_URL`, or it contains special characters (step 5).                 |
-| A required status check cannot be selected              | It has not run yet. Open any pull request, let CI finish, then add it (step 4).                  |
-| Staging shows the setup notice instead of login         | The `<staging>` variables are missing or the deployment was not retried (step 13).               |
-| Google says `redirect_uri_mismatch`                     | The Supabase callback URL in the Google client is wrong (step 12).                               |
-| Sign-in from a preview ends on the staging site         | The preview address is missing from the Supabase redirect URLs (step 11).                        |
-| No e-mail arrives                                       | Send Email hook not enabled, wrong `SEND_EMAIL_HOOK_SECRET`, or Brevo IP blocking (steps 8, 11). |
-| Staging suddenly does not respond                       | The free project is paused after 7 days without traffic: **Restore project** in Supabase.        |
+| Symptom                                                     | Likely cause and fix                                                                                                                         |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **migrate** fails with "password authentication failed"     | Wrong password in `SUPABASE_DB_URL`, or it contains special characters (step 5).                                                             |
+| A required status check cannot be selected                  | It has not run yet. Open any pull request, let CI finish, then add it (step 4).                                                              |
+| Staging shows the setup notice instead of login             | The `<staging>` variables are missing or the deployment was not retried (step 13).                                                           |
+| Google says `redirect_uri_mismatch`                         | The Supabase callback URL in the Google client is wrong (step 12).                                                                           |
+| Sign-in from a preview ends on the staging site             | The preview address is missing from the Supabase redirect URLs (step 11).                                                                    |
+| No e-mail arrives                                           | Send Email hook not enabled, wrong `SEND_EMAIL_HOOK_SECRET`, or Brevo IP blocking (steps 8, 11).                                             |
+| Staging suddenly does not respond                           | The free project is paused after 7 days without traffic: **Restore project** in Supabase.                                                    |
+| **migrate** on staging fails with `column … does not exist` | A migration was rewritten after it was applied (pre-go-live). [Reset the staging database](#reset-the-staging-database-before-go-live-only). |
