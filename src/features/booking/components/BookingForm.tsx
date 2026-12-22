@@ -1,18 +1,24 @@
 import { useNavigate } from '@tanstack/react-router';
 import { History, Info } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Label } from '@/components/ui/label';
+import { durationText } from '@/features/reservations/components/when-text';
 import { formatDate, formatTime, formatTimeRange, localDay, zonedDate } from '@/lib/datetime';
 import { rpcErrorKey } from '@/lib/rpc-errors';
-import { useCreateReservationMutation } from '../api';
+import { useCreateReservationMutation, useQuickStartMutation } from '../api';
 import {
   capacityOf,
+  checkQuickStart,
   defaultEnd,
+  durationOptions,
   endOptions,
+  fits,
   placesNeeded,
+  quickStartOffered,
+  quickStartTime,
   startOptions,
   type BookingResource,
   type BookingSettings,
@@ -22,6 +28,8 @@ import type { BookingPrefill } from '../prefill';
 
 /** Guests offered for resources without a capacity limit (pool). */
 const MAX_GUESTS_UNLIMITED = 9;
+/** Suggested quick-start length: the longest free duration up to one hour. */
+const PREFERRED_MINUTES = 60;
 
 type Props = {
   resource: BookingResource;
@@ -35,12 +43,18 @@ type Props = {
   prefill?: BookingPrefill | null;
 };
 
-/** "Pick a time" booking: start, end, guests and private/shared use (FR-BOOK-002, BR-015, BR-017). */
+/**
+ * "Start now" (FR-BOOK-009) or "Pick a time" (FR-BOOK-002): guests and private/shared use apply to
+ * both (BR-014, BR-017). "Start now" is preselected while it is possible (10-ui-ux-guidelines).
+ */
 export function BookingForm({ resource, segments, settings, day, now, unavailable, prefill = null }: Props) {
-  const { t, i18n } = useTranslation(['booking', 'errors']);
+  const { t, i18n } = useTranslation(['booking', 'errors', 'reservations']);
+  const { t: tr } = useTranslation('reservations');
   const navigate = useNavigate();
   const create = useCreateReservationMutation(day);
-  const ids = { mode: useId(), start: useId(), end: useId(), guests: useId() };
+  const quickStart = useQuickStartMutation(day);
+  const submitButton = useRef<HTMLButtonElement>(null);
+  const ids = { when: useId(), mode: useId(), start: useId(), end: useId(), guests: useId(), duration: useId() };
 
   const canChoose = resource.booking_mode === 'exclusive_or_shared';
   const [exclusiveChoice, setExclusiveChoice] = useState(prefill?.private ?? false);
@@ -49,11 +63,18 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
   const maxGuests = Number.isFinite(capacity) ? capacity - 1 : MAX_GUESTS_UNLIMITED;
   const [guests, setGuests] = useState(Math.min(prefill?.guests ?? 0, maxGuests));
   const partySize = exclusive ? 1 : 1 + guests;
+  const needed = placesNeeded(resource, exclusive, partySize);
+
   const prefillStart = prefill ? zonedDate(day, prefill.start).getTime() : null;
   const [startChoice, setStartChoice] = useState<number | null>(prefillStart);
   const prefillEnd = prefill && prefillStart !== null ? prefillStart + prefill.minutes * 60_000 : null;
   const [endChoice, setEndChoice] = useState<number | null>(prefillEnd);
   const prefillNote = prefill ? <PrefillNote /> : null;
+
+  const [when, setWhen] = useState<'now' | 'later'>(prefill ? 'later' : 'now');
+  const [durationChoice, setDurationChoice] = useState<number | null>(null);
+  const quickOffered = !unavailable && quickStartOffered({ resource, segments, settings, now, day });
+  const quick = quickOffered && when === 'now';
 
   if (unavailable)
     return (
@@ -63,7 +84,159 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
       </>
     );
 
-  const needed = placesNeeded(resource, exclusive, partySize);
+  const placesText =
+    exclusive && capacity > 1 ? t('booking:book.private') : t('booking:book.places', { count: partySize });
+  const pending = create.isPending || quickStart.isPending;
+  const error = create.isError ? create.error : quickStart.isError ? quickStart.error : null;
+  const onBooked = (reservationId: string) =>
+    void navigate({ to: '/booked/$reservationId', params: { reservationId } });
+
+  const whenSwitch = quickOffered ? (
+    <Segmented
+      name={ids.when}
+      legend={t('booking:book.when.legend')}
+      value={when}
+      options={[
+        { value: 'now', label: t('booking:book.when.now') },
+        { value: 'later', label: t('booking:book.when.later') },
+      ]}
+      onChange={(value) => {
+        setWhen(value);
+        create.reset();
+        quickStart.reset();
+      }}
+    />
+  ) : null;
+
+  const modeSwitch = canChoose ? (
+    <Segmented
+      name={ids.mode}
+      legend={t('booking:book.mode.legend')}
+      value={exclusiveChoice ? 'exclusive' : 'shared'}
+      options={[
+        { value: 'shared', label: t('booking:book.mode.shared') },
+        { value: 'exclusive', label: t('booking:book.mode.exclusive') },
+      ]}
+      onChange={(value) => setExclusiveChoice(value === 'exclusive')}
+    />
+  ) : null;
+
+  const guestsField = !exclusive ? (
+    <Field id={ids.guests} label={t('booking:book.guests')}>
+      <select
+        id={ids.guests}
+        className={SELECT_CLASS}
+        value={guests}
+        onChange={(event) => setGuests(Number(event.target.value))}
+      >
+        {Array.from({ length: maxGuests + 1 }, (_, count) => (
+          <option key={count} value={count}>
+            {count === 0 ? t('booking:book.noGuests') : t('booking:book.guestCount', { count })}
+          </option>
+        ))}
+      </select>
+    </Field>
+  ) : null;
+
+  const errorAlert = error ? <FormAlert>{t(rpcErrorKey(error))}</FormAlert> : null;
+
+  // --- Start now (FR-BOOK-009, BR-021, BR-022) ---------------------------------------------------
+  if (quick) {
+    const start = quickStartTime(now, settings.stepMinutes);
+    const durations = durationOptions(resource, settings);
+    const suggested = [...durations]
+      .reverse()
+      .find((m) => m <= PREFERRED_MINUTES && fits(segments, start, new Date(start.getTime() + m * 60_000), needed));
+    const minutes = durationChoice ?? suggested ?? resource.min_minutes;
+    const end = new Date(start.getTime() + minutes * 60_000);
+    const check = checkQuickStart({ resource, segments, settings, start, minutes, needed });
+    const hintId = `${ids.duration}-hint`;
+
+    return (
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (check.ok)
+            quickStart.mutate({ resourceId: resource.id, minutes, partySize, exclusive }, { onSuccess: onBooked });
+        }}
+      >
+        {whenSwitch}
+        {modeSwitch}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">{t('booking:book.start')}</span>
+            <p className="flex h-11 items-center rounded-md border border-dashed px-2 text-base">
+              {t('booking:book.quick.now', { time: formatTime(start, i18n.language) })}
+            </p>
+          </div>
+          <Field id={ids.duration} label={t('booking:book.quick.duration')}>
+            <select
+              id={ids.duration}
+              className={SELECT_CLASS}
+              value={minutes}
+              aria-describedby={hintId}
+              onChange={(event) => {
+                setDurationChoice(Number(event.target.value));
+                quickStart.reset();
+              }}
+            >
+              {durationOptions(resource, settings).map((m) => (
+                <option key={m} value={m}>
+                  {durationText(tr, m)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <p id={hintId} className="text-sm text-muted-foreground">
+          {t('booking:book.quick.hint', { step: settings.stepMinutes, max: durationText(tr, resource.max_minutes) })}
+        </p>
+        {guestsField}
+
+        <p role="status" className="text-sm">
+          {check.ok ? (
+            <>
+              <b>
+                {t('booking:days.today')} {formatTimeRange(start, end, i18n.language)}
+              </b>
+              {', '}
+              {placesText}
+            </>
+          ) : (
+            t('booking:book.quick.busy', {
+              time: formatTime(check.busyFrom, i18n.language),
+              duration: durationText(tr, minutes),
+            })
+          )}
+        </p>
+        {errorAlert}
+
+        <Button ref={submitButton} type="submit" size="lg" disabled={!check.ok || pending}>
+          {t('booking:book.quick.submit')}
+        </Button>
+        {/* Never shorten silently: offer the longest free duration instead (FR-BOOK-009). */}
+        {!check.ok && check.longest !== null ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={() => {
+              setDurationChoice(check.longest);
+              submitButton.current?.focus();
+            }}
+          >
+            {t('booking:book.quick.fit', {
+              duration: durationText(tr, check.longest),
+              time: formatTime(new Date(start.getTime() + check.longest * 60_000), i18n.language),
+            })}
+          </Button>
+        ) : null}
+      </form>
+    );
+  }
+
+  // --- Pick a time (FR-BOOK-002) -----------------------------------------------------------------
   const starts = startOptions({ resource, segments, settings, now, needed });
   const start = starts.find((s) => s.getTime() === startChoice) ?? starts[0];
   if (!start)
@@ -90,45 +263,18 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
       (e) => e.getTime() === prefillEnd,
     );
   const dayLabel = localDay(now) === day ? t('booking:days.today') : formatDate(start, i18n.language);
-  const range = formatTimeRange(start, end, i18n.language);
-
-  const submit = () =>
-    create.mutate(
-      { resourceId: resource.id, start, end, partySize, exclusive },
-      {
-        onSuccess: (reservationId) => void navigate({ to: '/booked/$reservationId', params: { reservationId } }),
-      },
-    );
 
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        submit();
+        create.mutate({ resourceId: resource.id, start, end, partySize, exclusive }, { onSuccess: onBooked });
       }}
     >
+      {whenSwitch}
       {prefill ? <PrefillNote free={prefillFree} /> : null}
-      {canChoose ? (
-        <fieldset className="grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
-          <legend className="sr-only">{t('booking:book.mode.legend')}</legend>
-          {(['shared', 'exclusive'] as const).map((mode) => (
-            <label
-              key={mode}
-              className="flex min-h-11 cursor-pointer items-center justify-center rounded-md px-2 text-sm font-medium has-checked:bg-card has-checked:shadow-sm has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
-            >
-              <input
-                type="radio"
-                name={ids.mode}
-                className="sr-only"
-                checked={(mode === 'exclusive') === exclusiveChoice}
-                onChange={() => setExclusiveChoice(mode === 'exclusive')}
-              />
-              {t(`booking:book.mode.${mode}`)}
-            </label>
-          ))}
-        </fieldset>
-      ) : null}
+      {modeSwitch}
 
       <div className="grid grid-cols-2 gap-3">
         <Field id={ids.start} label={t('booking:book.start')}>
@@ -164,37 +310,54 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
         </Field>
       </div>
 
-      {!exclusive ? (
-        <Field id={ids.guests} label={t('booking:book.guests')}>
-          <select
-            id={ids.guests}
-            className={SELECT_CLASS}
-            value={guests}
-            onChange={(event) => setGuests(Number(event.target.value))}
-          >
-            {Array.from({ length: maxGuests + 1 }, (_, count) => (
-              <option key={count} value={count}>
-                {count === 0 ? t('booking:book.noGuests') : t('booking:book.guestCount', { count })}
-              </option>
-            ))}
-          </select>
-        </Field>
-      ) : null}
+      {guestsField}
 
       <p role="status" className="text-sm">
         <b>
-          {dayLabel} {range}
+          {dayLabel} {formatTimeRange(start, end, i18n.language)}
         </b>
         {', '}
-        {exclusive && capacity > 1 ? t('booking:book.private') : t('booking:book.places', { count: partySize })}
+        {placesText}
       </p>
 
-      {create.isError ? <FormAlert>{t(rpcErrorKey(create.error))}</FormAlert> : null}
+      {errorAlert}
 
-      <Button type="submit" size="lg" disabled={create.isPending}>
+      <Button type="submit" size="lg" disabled={pending}>
         {t('booking:book.submit')}
       </Button>
     </form>
+  );
+}
+
+type SegmentedProps<T extends string> = {
+  name: string;
+  legend: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+};
+
+/** Two-way switch built from native radios (keyboard and screen-reader friendly). */
+function Segmented<T extends string>({ name, legend, value, options, onChange }: SegmentedProps<T>) {
+  return (
+    <fieldset className="grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
+      <legend className="sr-only">{legend}</legend>
+      {options.map((option) => (
+        <label
+          key={option.value}
+          className="flex min-h-11 cursor-pointer items-center justify-center rounded-md px-2 text-sm font-medium has-checked:bg-card has-checked:shadow-sm has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+        >
+          <input
+            type="radio"
+            name={name}
+            className="sr-only"
+            checked={option.value === value}
+            onChange={() => onChange(option.value)}
+          />
+          {option.label}
+        </label>
+      ))}
+    </fieldset>
   );
 }
 

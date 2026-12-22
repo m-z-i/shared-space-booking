@@ -3,7 +3,9 @@
   "actions": {
     "calendar": "Zum Kalender",
     "cancel": "Stornieren",
+    "checkIn": "Einchecken",
     "end": "Jetzt beenden",
+    "extend": "Verlängern",
     "modify": "Ändern"
   },
   "bookSomething": "Etwas buchen",
@@ -18,6 +20,10 @@
     "done": "Buchung storniert. Die Zeit ist wieder für andere frei.",
     "keep": "Behalten",
     "title": "Diese Buchung stornieren?"
+  },
+  "checkIn": {
+    "at": "Eingecheckt um {{time}}",
+    "done": "Bei {{resource}} eingecheckt."
   },
   "current": "Aktuell und demnächst",
   "dialog": {
@@ -39,6 +45,16 @@
     "keep": "Bleiben",
     "title": "Jetzt beenden?"
   },
+  "extend": {
+    "busy": "Ab {{time}} gebucht.",
+    "closes": "Schließt um {{time}}.",
+    "confirm": "Verlängern",
+    "done": "{{resource}} bis {{time}} verlängert.",
+    "legend": "Um wie viel?",
+    "maxDuration": "Höchstens {{duration}} buchbar.",
+    "option": "+{{minutes}} Min., bis {{time}}",
+    "title": "Verlängern?"
+  },
   "modify": {
     "day": "Tag",
     "done": "Buchung geändert.",
@@ -47,6 +63,12 @@
     "noTime": "An diesem Tag ist keine Zeit für diese Buchung frei.",
     "save": "Speichern",
     "title": "Diese Buchung ändern?"
+  },
+  "now": {
+    "all": "Meine Buchungen",
+    "next": "Nächste Buchung",
+    "running": "Läuft gerade",
+    "until": "{{resource}}, bis {{time}}"
   },
   "past": "Letzte 30 Tage",
   "pastEmpty": "Keine Buchungen in den letzten 30 Tagen.",

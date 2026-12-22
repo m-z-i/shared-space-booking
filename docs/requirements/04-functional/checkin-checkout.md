@@ -14,9 +14,9 @@ No location permission is requested. This requirement is superseded by ADR-0011.
 
 ### FR-CHK-002 – Optional check-in
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 The tenant can check in to their own reservation during its reserved period. At reservation start,
 the app prompts the tenant to check in. Check-in is optional; the reservation remains valid if the
@@ -43,9 +43,9 @@ their reservation under BR-008.
 
 ### FR-CHK-004 – End reservation early
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 The tenant can end their own reservation early, whether or not they checked in. The unused time is
 released immediately and the reservation is completed with its actual end time.

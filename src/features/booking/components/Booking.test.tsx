@@ -52,6 +52,9 @@ function captureBooking(id = 'r-1') {
   return requests;
 }
 
+/** The booking form's summary line (home also has a live region for its banner). */
+const bookingStatus = () => within(screen.getByRole('region', { name: /^Book: / })).getByRole('status');
+
 const user = () => userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
 
 describe('home and booking', () => {
@@ -111,11 +114,12 @@ describe('home and booking', () => {
     const requests = captureBooking();
     const { router } = renderApp(`/book/${treadmill.id}`);
 
-    const start = await screen.findByLabelText('Start');
+    await user().click(await screen.findByRole('radio', { name: 'Pick a time' }));
+    const start = screen.getByLabelText('Start');
     expect(start).toHaveDisplayValue('03:05 PM');
     await user().selectOptions(start, '05:00 PM');
     await user().selectOptions(screen.getByLabelText('End'), '05:30 PM');
-    expect(screen.getByRole('status')).toHaveTextContent('Today 05:00 PM–05:30 PM, 1 place');
+    expect(bookingStatus()).toHaveTextContent('Today 05:00 PM–05:30 PM, 1 place');
     await user().click(screen.getByRole('button', { name: 'Book' }));
 
     expect(await screen.findByRole('heading', { name: 'Booked for you' })).toBeInTheDocument();
@@ -151,7 +155,8 @@ describe('home and booking', () => {
     );
     renderApp(`/book/${treadmill.id}`);
 
-    await user().click(await screen.findByRole('button', { name: 'Book' }));
+    await user().click(await screen.findByRole('radio', { name: 'Pick a time' }));
+    await user().click(screen.getByRole('button', { name: 'Book' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Sorry, someone just booked this time.');
   });
@@ -160,12 +165,66 @@ describe('home and booking', () => {
     const requests = captureBooking();
     renderApp(`/book/${gym.id}`);
 
-    await user().selectOptions(await screen.findByLabelText('Guests'), '2 guests');
-    expect(screen.getByRole('status')).toHaveTextContent('3 places');
+    await user().click(await screen.findByRole('radio', { name: 'Pick a time' }));
+    await user().selectOptions(screen.getByLabelText('Guests'), '2 guests');
+    expect(bookingStatus()).toHaveTextContent('3 places');
     await user().click(screen.getByRole('button', { name: 'Book' }));
 
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0]).toMatchObject({ p_party_size: 3, p_exclusive: false });
+  });
+
+  it('[FR-BOOK-009] "Start now" is preselected and starts for the chosen duration', async () => {
+    const requests: unknown[] = [];
+    server.use(
+      http.post('*/rest/v1/rpc/quick_start', async ({ request }) => {
+        requests.push(await request.json());
+        return HttpResponse.json({ id: 'q-1', resource_id: treadmill.id });
+      }),
+    );
+    const { router } = renderApp(`/book/${treadmill.id}`);
+
+    expect(await screen.findByRole('radio', { name: 'Start now' })).toBeChecked();
+    expect(screen.getByText('Now, 03:10 PM')).toBeInTheDocument();
+    const duration = screen.getByLabelText('Duration');
+    expect(duration).toHaveDisplayValue('1 hour');
+    await user().selectOptions(duration, '30 min');
+    expect(bookingStatus()).toHaveTextContent('Today 03:10 PM–03:40 PM, 1 place');
+    await user().click(screen.getByRole('button', { name: 'Start now' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/booked/q-1'));
+    expect(requests).toEqual([{ p_resource_id: treadmill.id, p_minutes: 30, p_party_size: 1, p_exclusive: true }]);
+  });
+
+  it('[BR-021] names the busy time and offers the longest free duration, never shortening silently', async () => {
+    server.use(
+      http.post('*/rest/v1/rpc/get_occupancy', () =>
+        HttpResponse.json([
+          occupancyRow({
+            resource_id: treadmill.id,
+            period: '["2026-12-22 14:40:00+00","2026-12-22 15:00:00+00")',
+          }),
+        ]),
+      ),
+    );
+    renderApp(`/book/${treadmill.id}`);
+
+    const duration = await screen.findByLabelText('Duration');
+    expect(duration).toHaveDisplayValue('30 min');
+    await user().selectOptions(duration, '45 min');
+
+    expect(bookingStatus()).toHaveTextContent('Not free from 03:40 PM, so it can’t start now for 45 min.');
+    expect(screen.getByRole('button', { name: 'Start now' })).toBeDisabled();
+    await user().click(screen.getByRole('button', { name: 'Start for 30 min (until 03:40 PM)' }));
+    expect(duration).toHaveDisplayValue('30 min');
+    expect(screen.getByRole('button', { name: 'Start now' })).toBeEnabled();
+  });
+
+  it('[BR-024] the sauna has no "Start now" because of its lead time', async () => {
+    renderApp(`/book/${sauna.id}`);
+
+    expect(await screen.findByLabelText('Start')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Start now' })).not.toBeInTheDocument();
   });
 
   it('[BR-014] the sauna can be booked privately, without guests', async () => {

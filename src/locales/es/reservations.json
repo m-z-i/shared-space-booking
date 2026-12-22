@@ -3,7 +3,9 @@
   "actions": {
     "calendar": "Añadir al calendario",
     "cancel": "Cancelar",
+    "checkIn": "Registrar llegada",
     "end": "Terminar ahora",
+    "extend": "Ampliar",
     "modify": "Cambiar"
   },
   "bookSomething": "Reservar algo",
@@ -18,6 +20,10 @@
     "done": "Reserva cancelada. El horario vuelve a estar libre para otros.",
     "keep": "Mantenerla",
     "title": "¿Cancelar esta reserva?"
+  },
+  "checkIn": {
+    "at": "Llegada registrada a las {{time}}",
+    "done": "Llegada registrada: {{resource}}."
   },
   "current": "Actuales y próximas",
   "dialog": {
@@ -39,6 +45,16 @@
     "keep": "Quedarme",
     "title": "¿Terminar ahora?"
   },
+  "extend": {
+    "busy": "Reservado desde las {{time}}.",
+    "closes": "Cierra a las {{time}}.",
+    "confirm": "Ampliar",
+    "done": "{{resource}} ampliado hasta las {{time}}.",
+    "legend": "¿Cuánto?",
+    "maxDuration": "Se puede reservar como máximo {{duration}}.",
+    "option": "+{{minutes}} min, hasta las {{time}}",
+    "title": "¿Ampliarla?"
+  },
   "modify": {
     "day": "Día",
     "done": "Reserva cambiada.",
@@ -47,6 +63,12 @@
     "noTime": "No hay horario libre para esta reserva ese día.",
     "save": "Guardar",
     "title": "¿Cambiar esta reserva?"
+  },
+  "now": {
+    "all": "Mis reservas",
+    "next": "Próxima reserva",
+    "running": "En curso",
+    "until": "{{resource}}, hasta las {{time}}"
   },
   "past": "Últimos 30 días",
   "pastEmpty": "No hay reservas en los últimos 30 días.",

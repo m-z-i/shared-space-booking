@@ -3,7 +3,9 @@
   "actions": {
     "calendar": "Ajouter au calendrier",
     "cancel": "Annuler",
+    "checkIn": "Signaler ma présence",
     "end": "Terminer",
+    "extend": "Prolonger",
     "modify": "Modifier"
   },
   "bookSomething": "Réserver quelque chose",
@@ -18,6 +20,10 @@
     "done": "Réservation annulée. Le créneau est de nouveau libre pour les autres.",
     "keep": "La garder",
     "title": "Annuler cette réservation ?"
+  },
+  "checkIn": {
+    "at": "Présence confirmée à {{time}}",
+    "done": "Présence confirmée : {{resource}}."
   },
   "current": "En cours et à venir",
   "dialog": {
@@ -39,6 +45,16 @@
     "keep": "Rester",
     "title": "Terminer maintenant ?"
   },
+  "extend": {
+    "busy": "Réservé à partir de {{time}}.",
+    "closes": "Ferme à {{time}}.",
+    "confirm": "Prolonger",
+    "done": "{{resource}} prolongé jusqu’à {{time}}.",
+    "legend": "De combien ?",
+    "maxDuration": "Réservable au maximum pour {{duration}}.",
+    "option": "+{{minutes}} min, jusqu’à {{time}}",
+    "title": "Prolonger ?"
+  },
   "modify": {
     "day": "Jour",
     "done": "Réservation modifiée.",
@@ -47,6 +63,12 @@
     "noTime": "Aucun créneau libre pour cette réservation ce jour-là.",
     "save": "Enregistrer",
     "title": "Modifier cette réservation ?"
+  },
+  "now": {
+    "all": "Mes réservations",
+    "next": "Prochaine réservation",
+    "running": "En cours",
+    "until": "{{resource}}, jusqu’à {{time}}"
   },
   "past": "30 derniers jours",
   "pastEmpty": "Aucune réservation ces 30 derniers jours.",

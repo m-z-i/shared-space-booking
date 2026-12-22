@@ -11,6 +11,8 @@ export type MyReservation = {
   partySize: number;
   exclusive: boolean;
   status: ReservationStatus;
+  /** Set once the tenant checked in (FR-CHK-002). */
+  checkedInAt?: Date | null;
 };
 
 export const PAST_DAYS = 30;

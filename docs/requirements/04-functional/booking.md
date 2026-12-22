@@ -191,9 +191,9 @@ stateDiagram-v2
 
 ### FR-BOOK-009 – Quick start
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 A tenant standing at a free resource wants to use it right away without picking times on the
 timeline. They tap "Start now", choose a duration (and, for shared bookings, guests per BR-017),
@@ -224,9 +224,9 @@ and confirm. The reservation starts now (BR-022) and ends after the chosen durat
 
 ### FR-BOOK-010 – Extend reservation
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 A tenant can move the end of their own upcoming or running reservation later by a chosen duration,
 e.g. when a workout takes longer than planned. Resource, start, party size and mode stay the same.

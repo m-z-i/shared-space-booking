@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { zonedDate } from '@/lib/datetime';
 import {
+  checkQuickStart,
   daySegments,
+  durationOptions,
+  extendOptions,
+  firstBlocked,
+  quickStartOffered,
+  quickStartTime,
   dayAxis,
   defaultEnd,
   endOptions,
@@ -229,5 +235,123 @@ describe('resource status for a day', () => {
   it('[FR-BOOK-001] the day bars share one hour axis', () => {
     expect(dayAxis([window, null], DAY)).toEqual({ from: 360, to: 1320 });
     expect(dayAxis([], DAY)).toEqual({ from: 360, to: 1320 });
+  });
+});
+
+describe('quick start', () => {
+  const bikeWindow = openingWindow('bike', hours, DAY);
+  if (!bikeWindow) throw new Error('fixture: bike must be open');
+  // Someone else has the bike 15:30–16:00.
+  const bikeSegments = daySegments(bike, bikeWindow, [
+    entry({ resourceId: 'bike', start: at('15:30'), end: at('16:00') }),
+  ]);
+
+  it('[BR-022] starts now rounded down to the time step', () => {
+    expect(quickStartTime(at('15:14'), 5)).toEqual(at('15:10'));
+    expect(quickStartTime(at('15:10'), 5)).toEqual(at('15:10'));
+    expect(quickStartTime(new Date(at('15:14').getTime() + 59_000), 15)).toEqual(at('15:00'));
+  });
+
+  it('[BR-002] offers durations from min to max in time steps', () => {
+    expect(durationOptions({ min_minutes: 10, max_minutes: 30 }, settings)).toEqual([10, 15, 20, 25, 30]);
+  });
+
+  it('[FR-BOOK-009] is offered today when the minimum duration is free from now', () => {
+    expect(quickStartOffered({ resource: bike, segments: bikeSegments, settings, now: at('15:12'), day: DAY })).toBe(
+      true,
+    );
+    expect(quickStartOffered({ resource: bike, segments: bikeSegments, settings, now: at('15:27'), day: DAY })).toBe(
+      false,
+    );
+    expect(quickStartOffered({ resource: bike, segments: bikeSegments, settings, now: at('21:55'), day: DAY })).toBe(
+      false,
+    );
+    expect(
+      quickStartOffered({ resource: bike, segments: bikeSegments, settings, now: at('15:12', '2026-12-21'), day: DAY }),
+    ).toBe(false);
+  });
+
+  it('[BR-024] is not offered for resources with a lead time', () => {
+    const saunaWindow = openingWindow('sauna', hours, DAY);
+    if (!saunaWindow) throw new Error('fixture');
+    const segments = daySegments(sauna, saunaWindow, []);
+    expect(quickStartOffered({ resource: sauna, segments, settings, now: at('15:12'), day: DAY })).toBe(false);
+  });
+
+  it('[BR-021] rejects a duration that runs into another booking and offers the longest free one', () => {
+    const start = at('15:10');
+    expect(
+      checkQuickStart({ resource: bike, segments: bikeSegments, settings, start, minutes: 20, needed: 1 }),
+    ).toEqual({ ok: true });
+    expect(
+      checkQuickStart({ resource: bike, segments: bikeSegments, settings, start, minutes: 30, needed: 1 }),
+    ).toEqual({
+      ok: false,
+      busyFrom: at('15:30'),
+      longest: 20,
+    });
+    expect(
+      checkQuickStart({ resource: bike, segments: bikeSegments, settings, start: at('15:25'), minutes: 30, needed: 1 }),
+    ).toEqual({
+      ok: false,
+      busyFrom: at('15:30'),
+      longest: null,
+    });
+  });
+
+  it('[BR-014] a shared quick start needs places for the whole party', () => {
+    const segments = daySegments(gym, window, [
+      entry({ resourceId: 'gym', start: at('15:40'), end: at('16:00'), partySize: 4 }),
+    ]);
+    expect(checkQuickStart({ resource: gym, segments, settings, start: at('15:10'), minutes: 60, needed: 2 })).toEqual({
+      ok: false,
+      busyFrom: at('15:40'),
+      longest: 30,
+    });
+    expect(checkQuickStart({ resource: gym, segments, settings, start: at('15:10'), minutes: 60, needed: 1 })).toEqual({
+      ok: true,
+    });
+  });
+
+  it('[BR-004] names closing time as the first blocked moment', () => {
+    expect(firstBlocked(bikeSegments, at('21:30'), at('22:30'), 1)).toEqual(at('22:00'));
+    expect(firstBlocked(bikeSegments, at('05:30'), at('06:30'), 1)).toEqual(at('05:30'));
+    expect(firstBlocked(bikeSegments, at('16:00'), at('17:00'), 1)).toBeNull();
+  });
+});
+
+describe('extend', () => {
+  it('[BR-023] offers +15/+30/… while free and within the max duration', () => {
+    const bikeWindow = openingWindow('bike', hours, DAY);
+    if (!bikeWindow) throw new Error('fixture');
+    const own = { start: at('15:00'), end: at('15:30'), partySize: 1, exclusive: true };
+    const segments = daySegments(bike, bikeWindow, [
+      entry({ resourceId: 'bike', ...own, isOwn: true }),
+      entry({ resourceId: 'bike', start: at('16:00'), end: at('16:30') }),
+    ]);
+
+    expect(extendOptions({ resource: bike, segments, reservation: own })).toEqual([
+      { minutes: 15, end: at('15:45'), problem: null },
+      { minutes: 30, end: at('16:00'), problem: null },
+      { minutes: 45, end: at('16:15'), problem: { kind: 'maxDuration', max: 60 } },
+      { minutes: 60, end: at('16:30'), problem: { kind: 'maxDuration', max: 60 } },
+    ]);
+  });
+
+  it('[BR-023] names the busy time and closing time', () => {
+    const own = { start: at('21:00'), end: at('21:30'), partySize: 2, exclusive: false };
+    const segments = daySegments(gym, window, [
+      entry({ resourceId: 'gym', ...own, isOwn: true }),
+      entry({ resourceId: 'gym', start: at('21:40'), end: at('22:00'), partySize: 4 }),
+    ]);
+    expect(extendOptions({ resource: gym, segments, reservation: own, steps: [5, 15, 45] })).toEqual([
+      { minutes: 5, end: at('21:35'), problem: null },
+      { minutes: 15, end: at('21:45'), problem: { kind: 'busy', from: at('21:40') } },
+      { minutes: 45, end: at('22:15'), problem: { kind: 'busy', from: at('21:40') } },
+    ]);
+    const late = { start: at('21:30'), end: at('21:45'), partySize: 1, exclusive: false };
+    expect(
+      extendOptions({ resource: gym, segments: daySegments(gym, window, []), reservation: late, steps: [30] }),
+    ).toEqual([{ minutes: 30, end: at('22:15'), problem: { kind: 'closes', at: at('22:00') } }]);
   });
 });

@@ -4,28 +4,17 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SetupNotice } from '@/app/layout/SetupNotice';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { FormAlert } from '@/components/ui/form-alert';
 import { useBookingSettingsQuery, useOpeningHoursQuery } from '@/features/booking/api';
 import type { BookingSettings, OpeningHours } from '@/features/booking/model';
 import { useResourcesQuery } from '@/features/resources/api';
 import { ResourceIcon } from '@/features/resources/components/ResourceIcon';
 import { localizedText, type Resource } from '@/features/resources/model';
-import { formatTime } from '@/lib/datetime';
-import { rpcErrorKey } from '@/lib/rpc-errors';
 import { supabase } from '@/lib/supabase';
 import { useNow } from '@/lib/use-now';
-import { useCancelReservationMutation, useEndReservationMutation, useMyReservationsQuery } from '../api';
+import { useMyReservationsQuery } from '../api';
 import { pastState, splitReservations, type MyReservation } from '../model';
-import { CalendarButtons } from './CalendarButtons';
-import { ModifyDialog } from './ModifyDialog';
+import { CheckedIn } from './CheckedIn';
+import { ReservationActions } from './ReservationActions';
 import { whenText } from './when-text';
 
 /** Own running, upcoming and past-30-day reservations (FR-BOOK-003; mockup my-reservations). */
@@ -129,8 +118,7 @@ type CardContext = {
   announce: (message: string) => void;
 };
 
-type DialogKind = 'cancel' | 'end' | 'modify' | 'calendar';
-
+/** One current or upcoming reservation (mockup my-reservations). */
 function ReservationCard({
   reservation,
   resources,
@@ -140,26 +128,8 @@ function ReservationCard({
   announce,
 }: CardContext & { reservation: MyReservation }) {
   const { t, i18n } = useTranslation(['reservations', 'booking']);
-  const [dialog, setDialog] = useState<DialogKind | null>(null);
   const resource = resources.find((r) => r.id === reservation.resourceId);
   const name = resource ? localizedText(resource.name, i18n.language) : t('reservations:unknownResource');
-  const when = whenText(t, reservation.start, reservation.end, now, i18n.language);
-  const isRunning = reservation.start <= now;
-
-  const finish = (message: string) => {
-    setDialog(null);
-    announce(message);
-  };
-  const action = (kind: DialogKind, label: string, variant: 'outline' | 'destructive' = 'outline') => (
-    <Button
-      type="button"
-      variant={variant}
-      aria-label={t('reservations:actionFor', { action: label, resource: name })}
-      onClick={() => setDialog(kind)}
-    >
-      {label}
-    </Button>
-  );
 
   return (
     <article className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
@@ -169,153 +139,25 @@ function ReservationCard({
         ) : null}
         <div className="flex flex-col gap-0.5">
           <h3 className="font-semibold">{name}</h3>
-          <p className="text-lg font-bold">{when}</p>
+          <p className="text-lg font-bold">{whenText(t, reservation.start, reservation.end, now, i18n.language)}</p>
           <small className="text-muted-foreground">
             {reservation.exclusive && resource?.booking_mode !== 'exclusive'
               ? t('reservations:private')
               : t('booking:confirmation.party', { count: reservation.partySize })}
           </small>
-          {reservation.status === 'checked_in' ? (
-            <small className="flex items-center gap-1">
-              <CircleCheck aria-hidden className="size-4 text-primary" />
-              {t('reservations:state.checked_in')}
-            </small>
-          ) : null}
+          <CheckedIn reservation={reservation} />
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        {isRunning ? (
-          action('end', t('reservations:actions.end'))
-        ) : (
-          <>
-            {resource ? action('modify', t('reservations:actions.modify')) : null}
-            {action('calendar', t('reservations:actions.calendar'))}
-            {action('cancel', t('reservations:actions.cancel'), 'destructive')}
-          </>
-        )}
-      </div>
-
-      <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
-        <DialogContent>
-          {dialog === 'cancel' ? (
-            <CancelDialog
-              reservation={reservation}
-              what={`${name}, ${when}`}
-              onDone={() => finish(t('reservations:cancel.done'))}
-            />
-          ) : null}
-          {dialog === 'end' ? (
-            <EndDialog
-              reservation={reservation}
-              what={t('reservations:end.info', { resource: name, time: formatTime(reservation.end, i18n.language) })}
-              onDone={() => finish(t('reservations:end.done'))}
-            />
-          ) : null}
-          {dialog === 'modify' && resource ? (
-            <ModifyDialog
-              reservation={reservation}
-              resource={resource}
-              resourceName={name}
-              hours={hours}
-              settings={settings}
-              now={now}
-              onDone={() => finish(t('reservations:modify.done'))}
-            />
-          ) : null}
-          {dialog === 'calendar' ? (
-            <>
-              <DialogTitle>{t('reservations:calendar.title')}</DialogTitle>
-              <DialogDescription>{`${name}, ${when}`}</DialogDescription>
-              <CalendarButtons
-                reservationId={reservation.id}
-                title={name}
-                start={reservation.start}
-                end={reservation.end}
-              />
-              <DialogClose asChild>
-                <Button type="button" variant="ghost" size="lg">
-                  {t('reservations:dialog.close')}
-                </Button>
-              </DialogClose>
-            </>
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      <ReservationActions
+        reservation={reservation}
+        resource={resource}
+        name={name}
+        hours={hours}
+        settings={settings}
+        now={now}
+        announce={announce}
+      />
     </article>
-  );
-}
-
-type ConfirmProps = { reservation: MyReservation; what: string; onDone: () => void };
-
-/** Cancelling asks first (10-ui-ux-guidelines); the freed time is bookable at once (BR-008). */
-function CancelDialog({ reservation, what, onDone }: ConfirmProps) {
-  const { t } = useTranslation(['reservations', 'errors']);
-  const cancel = useCancelReservationMutation();
-  return (
-    <Confirm
-      title={t('reservations:cancel.title')}
-      what={what}
-      keep={t('reservations:cancel.keep')}
-      confirm={t('reservations:cancel.confirm')}
-      destructive
-      pending={cancel.isPending}
-      error={cancel.isError ? t(rpcErrorKey(cancel.error)) : null}
-      onConfirm={() => cancel.mutate(reservation.id, { onSuccess: onDone })}
-    />
-  );
-}
-
-/** End a running reservation early, checked in or not (FR-CHK-004, BR-008). */
-function EndDialog({ reservation, what, onDone }: ConfirmProps) {
-  const { t } = useTranslation(['reservations', 'errors']);
-  const end = useEndReservationMutation();
-  return (
-    <Confirm
-      title={t('reservations:end.title')}
-      what={what}
-      keep={t('reservations:end.keep')}
-      confirm={t('reservations:end.confirm')}
-      pending={end.isPending}
-      error={end.isError ? t(rpcErrorKey(end.error)) : null}
-      onConfirm={() => end.mutate(reservation.id, { onSuccess: onDone })}
-    />
-  );
-}
-
-type ConfirmLayoutProps = {
-  title: string;
-  what: string;
-  keep: string;
-  confirm: string;
-  destructive?: boolean;
-  pending: boolean;
-  error: string | null;
-  onConfirm: () => void;
-};
-
-function Confirm({ title, what, keep, confirm, destructive = false, pending, error, onConfirm }: ConfirmLayoutProps) {
-  return (
-    <>
-      <DialogTitle>{title}</DialogTitle>
-      <DialogDescription>{what}</DialogDescription>
-      {error ? <FormAlert>{error}</FormAlert> : null}
-      <DialogFooter>
-        <DialogClose asChild>
-          <Button type="button" variant="outline" size="lg">
-            {keep}
-          </Button>
-        </DialogClose>
-        <Button
-          type="button"
-          size="lg"
-          variant={destructive ? 'destructive' : 'default'}
-          disabled={pending}
-          onClick={onConfirm}
-        >
-          {confirm}
-        </Button>
-      </DialogFooter>
-    </>
   );
 }
 
