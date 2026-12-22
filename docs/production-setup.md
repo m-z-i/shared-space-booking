@@ -19,12 +19,12 @@ from time to time; if a label differs, look for the nearest match or use the das
 
 ## The environments at a glance
 
-| Environment             | Who uses it             | Web address (Cloudflare Pages)                              | Database (Supabase) | Git branch         |
-| ----------------------- | ----------------------- | ----------------------------------------------------------- | ------------------- | ------------------ |
-| **Local**               | You, while coding       | `http://localhost:5173`                                     | `ssb-dev`           | any feature branch |
-| **PR preview**          | You, to test one change | `https://<branch>.<project>.pages.dev`                      | `ssb-dev`           | the feature branch |
-| **Staging** (`dev`)     | You and test admins     | `https://main.<project>.pages.dev`                          | `ssb-dev`           | `main`             |
-| **Production** (`prod`) | Residents and admins    | `https://<project>.pages.dev` or `https://booking.<domain>` | `ssb-prod`          | `production`       |
+| Environment             | Who uses it             | Cloudflare Pages project | Web address                                              | Database (Supabase) | Git branch         |
+| ----------------------- | ----------------------- | ------------------------ | -------------------------------------------------------- | ------------------- | ------------------ |
+| **Local**               | You, while coding       | –                        | `http://localhost:5173`                                  | `ssb-dev`           | any feature branch |
+| **PR preview**          | You, to test one change | `<staging>`              | `https://<branch>.<staging>.pages.dev`                   | `ssb-dev`           | the feature branch |
+| **Staging** (`dev`)     | You and test admins     | `<staging>`              | `https://<staging>.pages.dev`                            | `ssb-dev`           | `main`             |
+| **Production** (`prod`) | Residents and admins    | `<prod>`                 | `https://<prod>.pages.dev` or `https://booking.<domain>` | `ssb-prod`          | `production`       |
 
 ```mermaid
 flowchart LR
@@ -34,6 +34,11 @@ flowchart LR
 
 How it works:
 
+- There are **two Cloudflare Pages projects** built from the same repository: `<staging>` builds
+  `main` and every pull request, `<prod>` builds only the `production` branch. Each project has its
+  own variables, so staging can never use the production database and the other way round. (A
+  single project cannot hold separate preview values in every dashboard, and the `VITE_*` values are
+  baked into the app at build time.)
 - Every pull request gets its own preview site and runs all automatic checks (CI).
 - Merging into `main` updates **staging** automatically: the site is rebuilt and new database
   migrations are applied to `ssb-dev`.
@@ -42,7 +47,8 @@ How it works:
 
 **Cost:** everything is free except the optional domain (about €10 per year). Cloudflare R2
 (step 21), Cloudflare Zero Trust (step 3) and Microsoft Azure (step 19) may ask for a payment card
-even on their free plans. Supabase allows two free projects per organisation: exactly `ssb-dev` and
+even on their free plans. The Cloudflare free plan includes 500 builds per month for all projects
+together, which is plenty for both Pages projects. Supabase allows two free projects per organisation: exactly `ssb-dev` and
 `ssb-prod`.
 
 **Three rules**
@@ -55,12 +61,13 @@ even on their free plans. Supabase allows two free projects per organisation: ex
 
 **Placeholders**
 
-| Placeholder | Meaning                                                                           | Known after |
-| ----------- | --------------------------------------------------------------------------------- | ----------- |
-| `<domain>`  | Your own domain, if you buy one                                                   | Step 2      |
-| `<project>` | Cloudflare Pages project name, e.g. `shared-space-booking`                        | Step 3      |
-| `<app>`     | App address without a trailing slash. Staging: `https://main.<project>.pages.dev` | Step 3 / 16 |
-| `<ref>`     | Supabase project reference: the first part of `https://<ref>.supabase.co`         | Step 5      |
+| Placeholder | Meaning                                                                      | Known after |
+| ----------- | ---------------------------------------------------------------------------- | ----------- |
+| `<domain>`  | Your own domain, if you buy one                                              | Step 2      |
+| `<staging>` | Staging Cloudflare Pages project name, e.g. `ssb-staging`                    | Step 3      |
+| `<prod>`    | Production Cloudflare Pages project name, e.g. `shared-space-booking`        | Step 3      |
+| `<app>`     | App address without a trailing slash. Staging: `https://<staging>.pages.dev` | Step 3 / 16 |
+| `<ref>`     | Supabase project reference: the first part of `https://<ref>.supabase.co`    | Step 5      |
 
 ---
 
@@ -97,42 +104,65 @@ Facebook and Microsoft login and push notifications work without one. Decided (O
    If you already own a domain elsewhere, choose **Add a domain** (or **Onboard a domain**) on the
    **Account home** page and change the name servers at your current registrar as shown.
 
-### Step 3. Cloudflare Pages: host the app and set up branches
+### Step 3. Cloudflare Pages: two projects and two branches
 
-The Pages project builds the app from GitHub. We use two long-lived branches: `main` is staging and
-`production` is what residents see.
+We use two long-lived branches, `main` (staging) and `production` (what residents see), and one
+Cloudflare Pages project for each. In Cloudflare's words, each project has a "production branch":
+for `<staging>` that is `main`, for `<prod>` it is `production`. Each project has exactly one set of
+variables, which is all we need.
 
-1. If the app is not online yet, follow [manual-deployment.md](manual-deployment.md) §§ 1–3 first.
-   Save the project name as `<project>`.
-2. Create the `production` branch from the current `main`. In the repository folder run:
+1. Create the `production` branch from the current `main`. In the repository folder run:
 
    ```powershell
    git fetch origin
    git push origin origin/main:refs/heads/production
    ```
 
-3. In Cloudflare, open **Workers & Pages** (left menu, under **Compute**) → your project →
-   **Settings → Build → Branch control**. Click **Edit** (pencil icon) and set:
+2. **Production project.** If the app is not online yet, follow
+   [manual-deployment.md](manual-deployment.md) §§ 1–3 first. That project becomes `<prod>`; save
+   its name. In Cloudflare open **Workers & Pages** (left menu, under **Compute**) → `<prod>` →
+   **Settings → Build → Branch control**, click **Edit** (pencil icon) and set:
 
-   | Field                                          | Value                           |
-   | ---------------------------------------------- | ------------------------------- |
-   | Production branch                              | `production`                    |
-   | Enable automatic production branch deployments | on                              |
-   | Preview branch                                 | **All non-Production branches** |
+   | Field                                          | Value        |
+   | ---------------------------------------------- | ------------ |
+   | Production branch                              | `production` |
+   | Enable automatic production branch deployments | on           |
+   | Preview branch                                 | **None**     |
 
-   Click **Save**.
+   Click **Save**. Pull requests no longer build in this project, so production values can never
+   reach a preview.
 
-4. Open the **Deployments** tab and wait for a build of `main` (push any small change to `main`, or
-   use **Retry deployment** in the `…` menu of the latest `main` deployment). From now on
-   `https://main.<project>.pages.dev` always shows the newest `main`: this is the **staging** `<app>`.
-   Every other branch gets `https://<branch>.<project>.pages.dev` (lower case; `/` becomes `-`).
-5. Protect staging and previews: **Settings → General → Access policy → Enable**. Cloudflare creates a
-   Zero Trust (Access) policy; on first use it asks you to choose a team name and the free plan.
-   Open **Manage** next to the policy and allow only the admin mailbox and your testers' e-mail
-   addresses. Production is not affected.
+3. **Staging project.** Create a second project the same way as in
+   [manual-deployment.md](manual-deployment.md) § 2 (**Workers & Pages → Create application →
+   Pages → Import an existing Git repository**, same repository and build settings), with:
 
-**Check:** in a private browser window, `https://main.<project>.pages.dev` asks for a Cloudflare
-Access login code, and `https://<project>.pages.dev` still opens the app directly.
+   | Field             | Value                                |
+   | ----------------- | ------------------------------------ |
+   | Project name      | `ssb-staging` (or another free name) |
+   | Production branch | `main`                               |
+
+   Click **Save and Deploy**. Save the name as `<staging>`. Then **Settings → Build → Branch control**:
+   automatic deployments on, **Preview branch: All non-Production branches**.
+
+4. From now on:
+   - `https://<staging>.pages.dev` always shows the newest `main`: this is the **staging** `<app>`.
+   - Every other branch gets `https://<branch>.<staging>.pages.dev` (lower case; `/` becomes `-`).
+   - `https://<prod>.pages.dev` shows the `production` branch.
+
+5. Protect the staging project so only your team can open it. Previews are protected with one
+   switch, the staging address needs an Access application:
+   1. `<staging>` → **Settings → General → Access policy → Enable**. On first use Cloudflare asks you
+      to choose a Zero Trust team name and the **Free** plan.
+   2. Open **Zero Trust** (left menu) → **Access → Applications**. Open the application Cloudflare
+      just created for `<staging>` (or **Add an application → Self-hosted**) and make sure its
+      public hostnames include both `<staging>.pages.dev` and `*.<staging>.pages.dev`.
+   3. In its policy, choose action **Allow**, include **Emails**, and list only the admin mailbox and
+      your testers' addresses. Save.
+
+   The `<prod>` project stays public.
+
+**Check:** in a private browser window, `https://<staging>.pages.dev` asks for a Cloudflare Access
+login code, and `https://<prod>.pages.dev` opens the app directly.
 
 ### Step 4. GitHub: environments and branch protection
 
@@ -261,15 +291,15 @@ npx web-push generate-vapid-keys
    never be committed.
 2. Open the copy in a text editor and fill it in:
 
-   | Variable                                | Value                                               |
-   | --------------------------------------- | --------------------------------------------------- |
-   | `APP_URL`                               | Staging `<app>`: `https://main.<project>.pages.dev` |
-   | `CRON_SECRET`                           | Step 7                                              |
-   | `BREVO_API_KEY`, `MAIL_FROM_ADDRESS`    | Step 8                                              |
-   | `MAIL_FROM_NAME`                        | `Shared Space Booking (staging)`                    |
-   | `VAPID_SUBJECT`                         | `mailto:` followed by the admin mailbox             |
-   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Step 7                                              |
-   | `SEND_EMAIL_HOOK_SECRET`                | Leave empty for now; you fill it in at step 11      |
+   | Variable                                | Value                                          |
+   | --------------------------------------- | ---------------------------------------------- |
+   | `APP_URL`                               | Staging `<app>`: `https://<staging>.pages.dev` |
+   | `CRON_SECRET`                           | Step 7                                         |
+   | `BREVO_API_KEY`, `MAIL_FROM_ADDRESS`    | Step 8                                         |
+   | `MAIL_FROM_NAME`                        | `Shared Space Booking (staging)`               |
+   | `VAPID_SUBJECT`                         | `mailto:` followed by the admin mailbox        |
+   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Step 7                                         |
+   | `SEND_EMAIL_HOOK_SECRET`                | Leave empty for now; you fill it in at step 11 |
 
 3. In the repository folder, run (replace `<ref>`). The first command opens a browser to log in.
 
@@ -308,10 +338,10 @@ and `select jobname, schedule from cron.job;` in the SQL Editor returns 5 jobs.
 All items are under **Authentication** in the left menu.
 
 1. **Configuration → URL Configuration:**
-   - **Site URL:** `https://main.<project>.pages.dev`
+   - **Site URL:** `https://<staging>.pages.dev`
    - **Redirect URLs → Add URL**, one at a time:
-     - `https://main.<project>.pages.dev/auth/callback`
-     - `https://*.<project>.pages.dev/auth/callback` (every pull request preview)
+     - `https://<staging>.pages.dev/auth/callback`
+     - `https://*.<staging>.pages.dev/auth/callback` (every pull request preview)
      - `http://localhost:5173/auth/callback` (your computer)
 
    Provider sign-in returns to these addresses (FR-AUTH-001). Never use a broader pattern such as
@@ -347,7 +377,7 @@ Leave automatic identity linking on: the same e-mail address across providers is
 4. **Audience:** user type **External**. Under **Publishing status** click **Publish app** and
    confirm. No verification is needed for the basic profile data the app uses (e-mail, name).
 5. **Clients → Create client:** application type **Web application**, name `ssb-dev web`.
-   - **Authorized JavaScript origins:** `https://main.<project>.pages.dev`
+   - **Authorized JavaScript origins:** `https://<staging>.pages.dev`
    - **Authorized redirect URIs:** `https://<ref>.supabase.co/auth/v1/callback`
 
    Click **Create**, then save the **Client ID** and **Client secret** 🔑 (the secret is shown in
@@ -358,8 +388,9 @@ Leave automatic identity linking on: the same e-mail address across providers is
 
 ### Step 13. Cloudflare: connect the app to the staging database
 
-1. In Cloudflare, open the Pages project → **Settings → Variables and Secrets**. Choose the
-   **Preview** environment in the selector, click **Add**, and add these as type **Text**:
+1. In Cloudflare, open the **`<staging>`** project → **Settings → Variables and Secrets**, click
+   **Add**, and add these as type **Text**. If the page shows an environment selector (Production /
+   Preview), add them to **both**, so `main` and every pull request preview use staging.
 
    | Variable                  | Value                           |
    | ------------------------- | ------------------------------- |
@@ -370,16 +401,16 @@ Leave automatic identity linking on: the same e-mail address across providers is
    | `VITE_CONTROLLER_ADDRESS` | Its postal address              |
    | `VITE_CONTROLLER_EMAIL`   | Its contact e-mail              |
 
-   Click **Save**. **Preview** variables are used by `main` and by every pull request preview.
+   Click **Save**. Never add these staging values to the `<prod>` project.
 
-2. Variables only take effect in a new build: **Deployments** → latest `main` deployment → `…` →
-   **Retry deployment**.
+2. Variables only take effect in a new build: `<staging>` → **Deployments** → latest `main`
+   deployment → `…` → **Retry deployment**.
 3. For local development, create `.env.local` in the repository folder (it is ignored by git) with
    the same six `VITE_*` lines, then run `npm run dev`.
 
 ### Step 14. Test staging
 
-In a private browser window, open `https://main.<project>.pages.dev` and pass the Cloudflare Access
+In a private browser window, open `https://<staging>.pages.dev` and pass the Cloudflare Access
 login first.
 
 - [ ] The app sends you to the login page.
@@ -420,27 +451,27 @@ Do not continue until every item is ticked:
 
 ### Step 16. Choose the production address
 
-- **With a domain:** Pages project → **Custom domains → Set up a custom domain**, enter for example
+- **With a domain:** `<prod>` project → **Custom domains → Set up a custom domain**, enter for example
   `booking.<domain>`, click **Continue** and **Activate domain**. Cloudflare adds the DNS record
   itself. Production `<app>` = `https://booking.<domain>`.
-- **Without a domain:** production `<app>` = `https://<project>.pages.dev`.
+- **Without a domain:** production `<app>` = `https://<prod>.pages.dev`.
 
 ### Step 17. Repeat Part B for production
 
 Repeat steps 5–13 with **new** keys and passwords, saved in the `– prod` password entry. Do the
 **differences** below; everything else is the same.
 
-| Repeat  | What is different for production                                                                                                                                                                                                                                 |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Step 5  | Project name `ssb-prod`.                                                                                                                                                                                                                                         |
-| Step 6  | Add the secrets to the environment **`prod`**. Run **migrate** with branch `main`, target `prod`, then open the run and click **Review deployments → Approve and deploy**.                                                                                       |
-| Step 7  | New `CRON_SECRET` and new VAPID keys. **Never regenerate the production VAPID keys later**: every existing push subscription would stop working.                                                                                                                 |
-| Step 8  | Only item 4: a new API key named `ssb-prod`. Sender and domain are shared.                                                                                                                                                                                       |
-| Step 9  | File `ssb-prod-functions.env`; change the file name in the command too. `APP_URL` = production `<app>`, `MAIL_FROM_NAME` = `Shared Space Booking`.                                                                                                               |
-| Step 10 | Production `<ref>` and the new `CRON_SECRET`. Run **seed** with target `prod` and approve it. **Never run `seed.sql` on production.**                                                                                                                            |
-| Step 11 | Site URL = production `<app>`. Redirect URL `<app>/auth/callback` **only**: no wildcard, no localhost.                                                                                                                                                           |
-| Step 12 | Google project `ssb-prod`, app name without "(staging)". Under **Branding** also add the home page `<app>`, the privacy policy `<app>/privacy`, the terms page if any, and the app's domain under **Authorized domains** (`<domain>`, or `<project>.pages.dev`). |
-| Step 13 | Select the **Production** environment for the variables. Then **Deployments** → latest `production` deployment → `…` → **Retry deployment**. This turns on login on the public site, so do this repeat **last**. Skip item 3.                                    |
+| Repeat  | What is different for production                                                                                                                                                                                                                                                                     |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Step 5  | Project name `ssb-prod`.                                                                                                                                                                                                                                                                             |
+| Step 6  | Add the secrets to the environment **`prod`**. Run **migrate** with branch `main`, target `prod`, then open the run and click **Review deployments → Approve and deploy**.                                                                                                                           |
+| Step 7  | New `CRON_SECRET` and new VAPID keys. **Never regenerate the production VAPID keys later**: every existing push subscription would stop working.                                                                                                                                                     |
+| Step 8  | Only item 4: a new API key named `ssb-prod`. Sender and domain are shared.                                                                                                                                                                                                                           |
+| Step 9  | File `ssb-prod-functions.env`; change the file name in the command too. `APP_URL` = production `<app>`, `MAIL_FROM_NAME` = `Shared Space Booking`.                                                                                                                                                   |
+| Step 10 | Production `<ref>` and the new `CRON_SECRET`. Run **seed** with target `prod` and approve it. **Never run `seed.sql` on production.**                                                                                                                                                                |
+| Step 11 | Site URL = production `<app>`. Redirect URL `<app>/auth/callback` **only**: no wildcard, no localhost.                                                                                                                                                                                               |
+| Step 12 | Google project `ssb-prod`, app name without "(staging)". Under **Branding** also add the home page `<app>`, the privacy policy `<app>/privacy`, the terms page if any, and the app's domain under **Authorized domains** (`<domain>`, or `<prod>.pages.dev`).                                        |
+| Step 13 | Add the variables with the production values to the **`<prod>`** project (both environments if a selector is shown). Then `<prod>` → **Deployments** → latest `production` deployment → `…` → **Retry deployment**. This turns on login on the public site, so do this repeat **last**. Skip item 3. |
 
 When finished, delete `ssb-dev-functions.env` and `ssb-prod-functions.env` from your computer, or
 keep them only in encrypted storage. The password manager holds every value.
@@ -491,7 +522,7 @@ as staging.
    - **Permissions:** next to **email** click **Add** (`public_profile` is already there).
    - **Settings:** **Valid OAuth Redirect URIs** =
      `https://<prod ref>.supabase.co/auth/v1/callback`. Click **Save changes**.
-4. **App settings → Basic:** app domain (`<domain>` or `<project>.pages.dev`), privacy policy URL
+4. **App settings → Basic:** app domain (`<domain>` or `<prod>.pages.dev`), privacy policy URL
    `<app>/privacy`, user data deletion → **Data deletion instructions URL** `<app>/data-deletion`,
    category (e.g. **Lifestyle**), a 1024 × 1024 px icon, and the contact e-mail. Click **Save
    changes**. Save the **App ID** and **App secret** 🔑 (click **Show**).
@@ -616,12 +647,12 @@ new migration.
 
 | Branch                | Purpose                                 | Deploys to                          | Lifetime     |
 | --------------------- | --------------------------------------- | ----------------------------------- | ------------ |
-| `production`          | What residents use                      | Production site                     | Permanent    |
+| `production`          | What residents use                      | `<prod>` project                    | Permanent    |
 | `main`                | Next release, always in a working state | Staging site + `ssb-dev` migrations | Permanent    |
-| `feat/<short-name>`   | New feature                             | Its own preview site                | Until merged |
-| `fix/<short-name>`    | Bug fix for the next release            | Its own preview site                | Until merged |
-| `hotfix/<short-name>` | Urgent fix for production               | Its own preview site                | Until merged |
-| `chore/…`, `docs/…`   | Tooling, dependencies, documentation    | Its own preview site                | Until merged |
+| `feat/<short-name>`   | New feature                             | Its own preview site in `<staging>` | Until merged |
+| `fix/<short-name>`    | Bug fix for the next release            | Its own preview site in `<staging>` | Until merged |
+| `hotfix/<short-name>` | Urgent fix for production               | Its own preview site in `<staging>` | Until merged |
+| `chore/…`, `docs/…`   | Tooling, dependencies, documentation    | Its own preview site in `<staging>` | Until merged |
 
 Rules of thumb:
 
@@ -634,13 +665,13 @@ Rules of thumb:
 
 ### What deploys where, and how
 
-| Part of the system     | Staging (`ssb-dev`)                                               | Production (`ssb-prod`)                          |
-| ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------ |
-| Web app (Pages)        | Automatic on merge to `main`                                      | Automatic on merge to `production`               |
-| Database migrations    | Automatic on merge to `main` (workflow **migrate**)               | Manual: **migrate**, target `prod`, approval     |
-| Edge Functions         | Manual: `npx supabase functions deploy … --project-ref <dev ref>` | Manual: same command with `<prod ref>`           |
-| Secrets, Auth settings | Manual in the Supabase dashboard                                  | Manual in the Supabase dashboard                 |
-| Seed data              | Manual: **seed**, target `dev`                                    | Manual: **seed**, target `prod` (once, at setup) |
+| Part of the system     | Staging (`ssb-dev`)                                               | Production (`ssb-prod`)                              |
+| ---------------------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
+| Web app (Pages)        | `<staging>` project, automatic on merge to `main`                 | `<prod>` project, automatic on merge to `production` |
+| Database migrations    | Automatic on merge to `main` (workflow **migrate**)               | Manual: **migrate**, target `prod`, approval         |
+| Edge Functions         | Manual: `npx supabase functions deploy … --project-ref <dev ref>` | Manual: same command with `<prod ref>`               |
+| Secrets, Auth settings | Manual in the Supabase dashboard                                  | Manual in the Supabase dashboard                     |
+| Seed data              | Manual: **seed**, target `dev`                                    | Manual: **seed**, target `prod` (once, at setup)     |
 
 ### Workflow 1: new feature
 
@@ -664,12 +695,12 @@ Rules of thumb:
    test.
 
 4. Wait for the CI checks. Cloudflare comments with the preview address
-   `https://feat-booking-notes.<project>.pages.dev`. Test there: it uses the staging database.
+   `https://feat-booking-notes.<staging>.pages.dev`. Test there: it uses the staging database.
    If the branch contains a **new migration**, the preview runs against the old schema until the
    migration is merged (see workflow 3).
 5. Fix review findings with more commits on the same branch. When everything is green, click
    **Squash and merge** and delete the branch.
-6. Within a few minutes staging (`https://main.<project>.pages.dev`) shows the feature and
+6. Within a few minutes staging (`https://<staging>.pages.dev`) shows the feature and
    `ssb-dev` has the new migrations. Test the feature once more on staging.
 7. The feature waits on `main` until the next [release](#workflow-5-release-to-production).
 
@@ -744,7 +775,7 @@ quiet time (not on a Friday evening).
 6. **Release pull request:** on GitHub, **Pull requests → New pull request**, base `production`,
    compare `main`. Title `release: 1.1.0`. Review the list of commits, wait for green checks, and
    merge with **Create a merge commit**.
-7. **Watch:** Cloudflare builds the `production` branch (**Deployments** tab, 2–5 minutes). Open
+7. **Watch:** Cloudflare builds the `production` branch (`<prod>` → **Deployments** tab, 2–5 minutes). Open
    `<app>` in a private window and do a short smoke test: login, book, cancel. Open apps show "A new
    version is available."
 8. **Tag** the release so you can find it later:
@@ -773,13 +804,13 @@ quiet time (not on a Friday evening).
 
 ### Workflow 7: something went wrong in production
 
-| Problem                           | What to do                                                                                                                                           |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The new web app version is broken | Cloudflare **Deployments** → previous production deployment → `…` → **Rollback to this deployment**. Takes seconds. Then fix with workflow 4.        |
-| A migration broke something       | Do **not** edit the migration. Write a new migration that repairs it and release it with workflow 4. Migrations cannot be rolled back automatically. |
-| Data was lost or damaged          | Stop and follow the restore runbook in [11-backup-dr.md](requirements/11-backup-dr.md). Practise it on `ssb-dev` first.                              |
-| E-mails stopped                   | Supabase **Edge Functions → auth-send-email → Logs**, and Brevo **Transactional → Logs**. Often an expired key or IP blocking (step 8).              |
-| Login fails with a redirect error | Supabase **URL Configuration** (step 11) and the provider's redirect URI.                                                                            |
+| Problem                           | What to do                                                                                                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The new web app version is broken | Cloudflare `<prod>` → **Deployments** → previous production deployment → `…` → **Rollback to this deployment**. Takes seconds. Then fix with workflow 4. |
+| A migration broke something       | Do **not** edit the migration. Write a new migration that repairs it and release it with workflow 4. Migrations cannot be rolled back automatically.     |
+| Data was lost or damaged          | Stop and follow the restore runbook in [11-backup-dr.md](requirements/11-backup-dr.md). Practise it on `ssb-dev` first.                                  |
+| E-mails stopped                   | Supabase **Edge Functions → auth-send-email → Logs**, and Brevo **Transactional → Logs**. Often an expired key or IP blocking (step 8).                  |
+| Login fails with a redirect error | Supabase **URL Configuration** (step 11) and the provider's redirect URI.                                                                                |
 
 After a rollback, the `production` branch still contains the broken code. The next merge into
 `production` deploys again, so make sure it contains the fix.
@@ -842,7 +873,7 @@ Safe to be public: Supabase URL, publishable / `anon` key, VAPID public key, Sen
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | **migrate** fails with "password authentication failed" | Wrong password in `SUPABASE_DB_URL`, or it contains special characters (step 5).                 |
 | A required status check cannot be selected              | It has not run yet. Open any pull request, let CI finish, then add it (step 4).                  |
-| Staging shows the setup notice instead of login         | The **Preview** variables are missing or the deployment was not retried (step 13).               |
+| Staging shows the setup notice instead of login         | The `<staging>` variables are missing or the deployment was not retried (step 13).               |
 | Google says `redirect_uri_mismatch`                     | The Supabase callback URL in the Google client is wrong (step 12).                               |
 | Sign-in from a preview ends on the staging site         | The preview address is missing from the Supabase redirect URLs (step 11).                        |
 | No e-mail arrives                                       | Send Email hook not enabled, wrong `SEND_EMAIL_HOOK_SECRET`, or Brevo IP blocking (steps 8, 11). |

@@ -58,21 +58,18 @@ Stop here if you only need a URL people can open to see the skeleton.
    For the hosted runner, use the **Session pooler** connection string shown under **Connect** in
    Supabase. In GitHub **Actions → migrate → Run workflow**, select branch `main` and target `dev`.
    Confirm both migration steps succeeded before configuring sign-in.
-3. Open a pull request from a branch in the connected repository to get a Pages preview. In
-   Supabase **Authentication → URL Configuration**, set the dev **Site URL** and add the exact
-   preview branch alias URL ending in `/` to **Redirect URLs**. Use the same alias for testing
-   so updated deployments keep the same sign-in return URL.
-4. In Cloudflare **Pages project → Settings → Variables and Secrets**, set **Preview** variables
-   `VITE_SUPABASE_URL` (the dev Project URL) and `VITE_SUPABASE_ANON_KEY` (the dev publishable or
-   legacy `anon` key, despite the variable name). Leave **Production** unchanged. Redeploy the
-   preview branch: these settings are embedded at build time. Never put a database connection
-   string, secret key, or `service_role` key in a `VITE_*` variable.
-5. In a private window, the rebuilt preview should redirect `/` to `/login`; reloading `/login`
+3. Do not put dev values into this project: some Pages dashboards have no separate **Preview**
+   variables, so they would also reach the public site. Instead create a second, staging Pages
+   project as described in [production-setup.md](production-setup.md) step 3.
+4. In the staging project **Settings → Variables and Secrets**, set `VITE_SUPABASE_URL` (the dev
+   Project URL) and `VITE_SUPABASE_ANON_KEY` (the dev publishable or legacy `anon` key, despite the
+   variable name), then retry its latest deployment: these settings are embedded at build time.
+   Never put a database connection string, secret key, or `service_role` key in a `VITE_*` variable.
+5. In a private window, the staging site should redirect `/` to `/login`; reloading `/login`
    should still show the app. This confirms the frontend is configured, not that sign-in works.
    Before signing in, configure the auth hooks, an enabled provider and a whitelisted test account
-   per [production-setup.md](production-setup.md) steps 5–14. Pages preview URLs
-   are public by default; use [preview access controls](https://developers.cloudflare.com/pages/configuration/preview-deployments/#customize-preview-deployments-access)
-   if only your team should see them.
+   per [production-setup.md](production-setup.md) steps 5–14, including step 3's access
+   protection so only your team can open staging.
 
 When ready for resident use, follow [production-setup.md](production-setup.md) for the separate
 production project, provider registrations, notifications and backups.
