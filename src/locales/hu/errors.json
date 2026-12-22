@@ -22,6 +22,7 @@
   "SSB21": "Ez a művelet a foglalás jelenlegi állapotában nem lehetséges.",
   "SSB22": "Bejelentkezni csak a foglalás ideje alatt lehet.",
   "SSB24": "A foglalás már elkezdődött, ezért nem mondható le.",
+  "SSB25": "Ez a hely azonnal nem indítható, mert előkészítési időre van szüksége. Foglalj előre.",
   "SSB30": "Legalább egy aktív adminisztrátorra szükség van.",
   "generic": "Hiba történt. Kérjük, próbáld újra."
 }

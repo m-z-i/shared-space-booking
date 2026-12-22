@@ -22,6 +22,7 @@
   "SSB21": "Cette action n'est pas possible dans l'état actuel de la réservation.",
   "SSB22": "L'enregistrement n'est possible que pendant la réservation.",
   "SSB24": "La réservation a déjà commencé et ne peut plus être annulée.",
+  "SSB25": "Cet équipement ne peut pas être lancé immédiatement car il nécessite un temps de préparation. Réservez à l'avance.",
   "SSB30": "Au moins un administrateur actif est nécessaire.",
   "generic": "Une erreur s'est produite. Veuillez réessayer."
 }

@@ -26,6 +26,7 @@ const KNOWN_CODES = new Set([
   'SSB21',
   'SSB22',
   'SSB24',
+  'SSB25',
   'SSB30',
 ]);
 

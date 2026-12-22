@@ -22,6 +22,7 @@
   "SSB21": "Diese Aktion ist im aktuellen Status der Buchung nicht möglich.",
   "SSB22": "Einchecken ist nur während der Reservierung möglich.",
   "SSB24": "Die Buchung hat bereits begonnen und kann nicht mehr storniert werden.",
+  "SSB25": "Diese Einrichtung kann nicht sofort gestartet werden, da sie Vorlaufzeit braucht. Bitte buche im Voraus.",
   "SSB30": "Mindestens ein aktiver Administrator ist erforderlich.",
   "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 }

@@ -22,6 +22,7 @@
   "SSB21": "Esta acción no es posible en el estado actual de la reserva.",
   "SSB22": "Solo puedes registrar tu llegada durante la reserva.",
   "SSB24": "La reserva ya ha comenzado y no se puede cancelar.",
+  "SSB25": "Este espacio no se puede iniciar de inmediato porque necesita tiempo de preparación. Reserva con antelación.",
   "SSB30": "Se necesita al menos un administrador activo.",
   "generic": "Algo salió mal. Inténtalo de nuevo."
 }

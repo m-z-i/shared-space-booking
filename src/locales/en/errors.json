@@ -22,6 +22,7 @@
   "SSB21": "This action is not possible in the reservation's current state.",
   "SSB22": "Check-in is only possible during the reservation.",
   "SSB24": "The reservation has already started and can no longer be cancelled.",
+  "SSB25": "This amenity can't be started right away because it needs time to prepare. Please book ahead.",
   "SSB30": "At least one active administrator is required.",
   "generic": "Something went wrong. Please try again."
 }

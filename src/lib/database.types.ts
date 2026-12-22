@@ -678,6 +678,30 @@ export type Database = {
       dispatch_due_notifications: { Args: Record<PropertyKey, never>; Returns: boolean };
       emails_sent_today: { Args: Record<PropertyKey, never>; Returns: number };
       enqueue_reservation_notifications: { Args: { p_reservation_id: string }; Returns: undefined };
+      extend_reservation: {
+        Args: { p_minutes: number; p_reservation_id: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          ended_at: string | null;
+          exclusive: boolean;
+          id: string;
+          party_size: number;
+          period: unknown;
+          resource_id: string;
+          status: Database['public']['Enums']['reservation_status'];
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'reservations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       get_occupancy: {
         Args: { p_from: string; p_resource_id?: string; p_to: string };
         Returns: {
@@ -689,6 +713,35 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_allowed: { Args: Record<PropertyKey, never>; Returns: boolean };
       process_reservation_lifecycle: { Args: Record<PropertyKey, never>; Returns: number };
+      quick_start: {
+        Args: {
+          p_exclusive?: boolean;
+          p_minutes: number;
+          p_party_size?: number;
+          p_resource_id: string;
+        };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          ended_at: string | null;
+          exclusive: boolean;
+          id: string;
+          party_size: number;
+          period: unknown;
+          resource_id: string;
+          status: Database['public']['Enums']['reservation_status'];
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'reservations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_user_agent?: string };
         Returns: undefined;
