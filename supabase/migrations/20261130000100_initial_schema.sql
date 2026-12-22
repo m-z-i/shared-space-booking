@@ -46,6 +46,8 @@ create table public.settings (
   max_future_bookings      integer not null default 3 check (max_future_bookings between 1 and 50),
   max_per_resource_per_day integer not null default 1 check (max_per_resource_per_day between 1 and 20),
   booking_grace_minutes    integer not null default 10 check (booking_grace_minutes between 0 and 60),
+  waitlist_offer_minutes   integer not null default 30 check (waitlist_offer_minutes between 5 and 240),
+  email_password_enabled   boolean not null default false,
   email_daily_budget       integer not null default 280 check (email_daily_budget between 0 and 10000),
   updated_at               timestamptz not null default now()
 );

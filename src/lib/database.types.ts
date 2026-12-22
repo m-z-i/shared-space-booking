@@ -479,33 +479,39 @@ export type Database = {
         Row: {
           booking_grace_minutes: number;
           email_daily_budget: number;
+          email_password_enabled: boolean;
           id: boolean;
           max_future_bookings: number;
           max_per_resource_per_day: number;
           time_step_minutes: number;
           timezone: string;
           updated_at: string;
+          waitlist_offer_minutes: number;
         };
         ComputedFields: never;
         Insert: {
           booking_grace_minutes?: number;
           email_daily_budget?: number;
+          email_password_enabled?: boolean;
           id?: boolean;
           max_future_bookings?: number;
           max_per_resource_per_day?: number;
           time_step_minutes?: number;
           timezone?: string;
           updated_at?: string;
+          waitlist_offer_minutes?: number;
         };
         Update: {
           booking_grace_minutes?: number;
           email_daily_budget?: number;
+          email_password_enabled?: boolean;
           id?: boolean;
           max_future_bookings?: number;
           max_per_resource_per_day?: number;
           time_step_minutes?: number;
           timezone?: string;
           updated_at?: string;
+          waitlist_offer_minutes?: number;
         };
         Relationships: [];
       };
