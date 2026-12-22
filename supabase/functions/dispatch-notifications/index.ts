@@ -4,7 +4,16 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { sendEmail } from '../_shared/email.ts';
 import { json, requireEnv, timingSafeEqual } from '../_shared/http.ts';
-import { asLocale, formatPeriod, icsEvent, isTemplate, localized, render, type Locale } from '../_shared/messages.ts';
+import {
+  asLocale,
+  DEFAULT_TIMEZONE,
+  formatPeriod,
+  icsEvent,
+  isTemplate,
+  localized,
+  render,
+  type Locale,
+} from '../_shared/messages.ts';
 
 type OutboxRow = {
   id: number;
@@ -33,10 +42,11 @@ Deno.serve(async (req) => {
   const { data: rows, error } = await db.rpc('claim_due_notifications', { p_limit: 50 });
   if (error) return json({ error: 'claim_failed' }, 500);
 
-  const { data: settings } = await db.from('settings').select('email_daily_budget').single();
+  const { data: settings } = await db.from('settings').select('email_daily_budget, timezone').single();
   const { data: sentToday } = await db.rpc('emails_sent_today');
   let emailBudgetLeft = (settings?.email_daily_budget ?? 280) - (sentToday ?? 0);
   const appUrl = requireEnv('APP_URL');
+  const timeZone = settings?.timezone ?? DEFAULT_TIMEZONE;
 
   let sent = 0;
   for (const row of (rows ?? []) as OutboxRow[]) {
@@ -70,7 +80,7 @@ Deno.serve(async (req) => {
           const start = pgDate(match[1]!);
           const end = pgDate(match[2]!);
           const resource = localized((r.resources as { name?: unknown } | null)?.name, locale);
-          vars = { ...vars, resource, time: formatPeriod(start, end, locale) };
+          vars = { ...vars, resource, time: formatPeriod(start, end, locale, timeZone) };
           if (row.template === 'booking_confirmation') ics = icsEvent({ uid: r.id, start, end, summary: resource });
         }
       }

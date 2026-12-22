@@ -53,6 +53,27 @@ revoke all on function public.admin_overview() from public, anon;
 grant execute on function public.admin_overview() to authenticated;
 
 -- ---------------------------------------------------------------------------
+-- The timezone is admin-editable (FR-ADM-003, OQ-023): only names Postgres knows are accepted.
+-- Opening hours, cleaning windows and seasons stay local wall-clock times in the new zone.
+-- ---------------------------------------------------------------------------
+create or replace function public.settings_check_timezone()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if not exists (select 1 from pg_catalog.pg_timezone_names z where z.name = new.timezone) then
+    raise exception using errcode = 'SSB33', message = 'invalid_timezone';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger settings_check_timezone
+  before insert or update of timezone on public.settings
+  for each row execute function public.settings_check_timezone();
+
+-- ---------------------------------------------------------------------------
 -- Retention: backup results are kept 90 days     NFR-RET-001 (replaces the initial version)
 -- ---------------------------------------------------------------------------
 create or replace function public.apply_retention()

@@ -1,7 +1,7 @@
 -- Admin overview figures, backup results and their retention
 -- Requirements: FR-ADM-001, FR-ADM-004, NFR-BAK-001, NFR-RET-001
 begin;
-select plan(9);
+select plan(12);
 
 select has_table('public', 'backup_runs', '[NFR-BAK-001] backup results are recorded');
 
@@ -23,6 +23,11 @@ select is((public.admin_overview() ->> 'emailDailyBudget')::int,
   (select email_daily_budget from public.settings),
   '[FR-NOTIF-007] the overview shows the daily e-mail budget');
 select is((public.admin_overview() ->> 'emailsSentToday')::int, 0, '[FR-NOTIF-007] and the e-mails sent today');
+select throws_ok($$ update public.settings set timezone = 'Mars/Olympus' where id $$, 'SSB33', null,
+  '[FR-ADM-003] an unknown timezone is rejected');
+select lives_ok($$ update public.settings set timezone = 'Europe/Vienna' where id $$,
+  '[FR-ADM-003] admins can change the timezone');
+select is((select timezone from public.settings), 'Europe/Vienna', '[FR-ADM-003] the new timezone is stored');
 select tests.clear_authentication();
 
 select public.apply_retention();

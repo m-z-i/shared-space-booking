@@ -9,7 +9,8 @@ export type Template = keyof typeof en;
 type Message = { subject: string; title: string; body: string };
 
 const CATALOG: Record<Locale, Record<Template, Message>> = { hu, en, de, fr, es };
-export const TIMEZONE = 'Europe/Budapest';
+/** Fallback only; the complex timezone is `settings.timezone` (FR-ADM-003). */
+export const DEFAULT_TIMEZONE = 'Europe/Budapest';
 
 export function asLocale(value: unknown): Locale {
   return value === 'en' || value === 'de' || value === 'fr' || value === 'es' ? value : 'hu';
@@ -27,14 +28,14 @@ export function localized(value: unknown, locale: Locale): string {
   return '';
 }
 
-export function formatPeriod(start: Date, end: Date, locale: Locale): string {
+export function formatPeriod(start: Date, end: Date, locale: Locale, timeZone = DEFAULT_TIMEZONE): string {
   const date = new Intl.DateTimeFormat(locale, {
-    timeZone: TIMEZONE,
+    timeZone,
     weekday: 'short',
     day: 'numeric',
     month: 'short',
   });
-  const time = new Intl.DateTimeFormat(locale, { timeZone: TIMEZONE, hour: '2-digit', minute: '2-digit' });
+  const time = new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit' });
   return `${date.format(start)} ${time.format(start)}–${time.format(end)}`;
 }
 
