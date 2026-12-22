@@ -1,7 +1,6 @@
 import { Outlet, useMatches, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { signOutRevoked, useAccount } from '@/features/auth/api';
-import { useComplexTimezoneQuery } from '@/features/booking/api';
+import { signOutRevoked, useAccount, useComplexTimezoneQuery } from '@/features/auth/api';
 import { updateProfile } from '@/features/profile/api';
 import { useProfilePreferences } from '@/features/profile/use-profile-preferences';
 import { complexTimezone, setComplexTimezone } from '@/lib/datetime';

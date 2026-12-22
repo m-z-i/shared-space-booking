@@ -152,6 +152,7 @@ export function useUpdateSettingsMutation() {
         queryClient.invalidateQueries({ queryKey: adminKeys.all }),
         queryClient.invalidateQueries({ queryKey: bookingKeys.settings() }),
         queryClient.invalidateQueries({ queryKey: authKeys.emailPasswordEnabled() }),
+        queryClient.invalidateQueries({ queryKey: authKeys.timezone() }),
       ]);
     },
   });

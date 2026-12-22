@@ -18,6 +18,7 @@ export const authKeys = {
   all: ['auth'] as const,
   account: () => [...authKeys.all, 'account'] as const,
   emailPasswordEnabled: () => [...authKeys.all, 'email-password-enabled'] as const,
+  timezone: () => [...authKeys.all, 'timezone'] as const,
 };
 
 /** OAuth always returns to this route, which finishes the sign-in (FR-AUTH-001). */
@@ -182,4 +183,15 @@ export function onSignedOut(onSignedOutCallback: () => void) {
     if (event === 'SIGNED_OUT') onSignedOutCallback();
   });
   return () => data.subscription.unsubscribe();
+}
+
+/** The complex timezone from settings (FR-ADM-003). Lives here, not in booking, to keep zod out of the shell. */
+export async function fetchComplexTimezone(): Promise<string> {
+  const { data, error } = await requireSupabase().from('settings').select('timezone').single();
+  if (error) throw error;
+  return data.timezone;
+}
+
+export function useComplexTimezoneQuery() {
+  return useQuery({ queryKey: authKeys.timezone(), queryFn: fetchComplexTimezone, staleTime: 5 * 60 * 1000 });
 }
