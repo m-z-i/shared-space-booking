@@ -11,7 +11,6 @@
 --
 -- Resource values follow docs/requirements/06-business-rules.md as far as the current schema allows.
 -- Known gaps until the resource model migration lands (see 03-resource-catalog.md):
---   * minimum duration 15 min (schema minimum slot), approved value is 10 min (BR-002, BR-015)
 --   * sauna is exclusive / 1 place, approved is exclusive_or_shared / 4 places (BR-014, BR-017)
 --   * sauna lead time 60 min (BR-019) is not stored
 --   * pool (unlimited, shared, season 1 May – 30 Sep, BR-020) is not seeded
@@ -42,26 +41,26 @@ $$;
 -- Resources (03-resource-catalog.md, 06-business-rules.md)
 -- ---------------------------------------------------------------------------
 insert into public.resources
-  (key, category, booking_mode, capacity, slot_minutes, min_minutes, max_minutes, advance_days,
+  (key, category, booking_mode, capacity, min_minutes, max_minutes, advance_days,
    allow_parallel_booking, sort_order, name)
 values
-  ('bike-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 10,
+  ('bike-1', 'fitness', 'exclusive', 1, 10, 60, 30, false, 10,
    '{"hu":"Szobakerékpár (bal)","en":"Fitness bicycle (left)","de":"Heimtrainer (links)","fr":"Vélo d''appartement (gauche)","es":"Bicicleta estática (izquierda)"}'),
-  ('bike-2', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 11,
+  ('bike-2', 'fitness', 'exclusive', 1, 10, 60, 30, false, 11,
    '{"hu":"Szobakerékpár (jobb)","en":"Fitness bicycle (right)","de":"Heimtrainer (rechts)","fr":"Vélo d''appartement (droite)","es":"Bicicleta estática (derecha)"}'),
-  ('treadmill-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 20,
+  ('treadmill-1', 'fitness', 'exclusive', 1, 10, 60, 30, false, 20,
    '{"hu":"Futópad (bal)","en":"Treadmill (left)","de":"Laufband (links)","fr":"Tapis de course (gauche)","es":"Cinta de correr (izquierda)"}'),
-  ('treadmill-2', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 21,
+  ('treadmill-2', 'fitness', 'exclusive', 1, 10, 60, 30, false, 21,
    '{"hu":"Futópad (jobb)","en":"Treadmill (right)","de":"Laufband (rechts)","fr":"Tapis de course (droite)","es":"Cinta de correr (derecha)"}'),
-  ('elliptical-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 30,
+  ('elliptical-1', 'fitness', 'exclusive', 1, 10, 60, 30, false, 30,
    '{"hu":"Elliptikus tréner","en":"Elliptical trainer","de":"Crosstrainer","fr":"Vélo elliptique","es":"Elíptica"}'),
-  ('gym', 'space', 'shared', 5, 15, 15, 90, 30, false, 40,
+  ('gym', 'space', 'shared', 5, 10, 90, 30, false, 40,
    '{"hu":"Edzőterem","en":"Gym space","de":"Fitnessraum","fr":"Salle de sport","es":"Gimnasio"}'),
-  ('relax-room', 'space', 'exclusive', 1, 15, 15, 180, 30, true, 50,
+  ('relax-room', 'space', 'exclusive', 1, 10, 180, 30, true, 50,
    '{"hu":"Közös pihenőszoba","en":"Common relax room","de":"Gemeinschaftsruheraum","fr":"Salle de détente","es":"Sala de relajación"}'),
-  ('sauna', 'space', 'exclusive', 1, 15, 15, 120, 30, false, 60,
+  ('sauna', 'space', 'exclusive', 1, 10, 120, 30, false, 60,
    '{"hu":"Szauna","en":"Sauna","de":"Sauna","fr":"Sauna","es":"Sauna"}'),
-  ('bbq', 'outdoor', 'exclusive', 1, 15, 15, 240, 30, true, 70,
+  ('bbq', 'outdoor', 'exclusive', 1, 10, 240, 30, true, 70,
    '{"hu":"Grillező (kert)","en":"BBQ space (garden)","de":"Grillplatz (Garten)","fr":"Espace barbecue (jardin)","es":"Zona de barbacoa (jardín)"}')
 on conflict (key) do nothing;
 

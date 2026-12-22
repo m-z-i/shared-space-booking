@@ -395,9 +395,8 @@ export type Database = {
           id?: string;
           key: string;
           max_minutes: number;
-          min_minutes: number;
+          min_minutes?: number;
           name: NonNullable<Json>;
-          slot_minutes?: number;
           sort_order?: number;
           updated_at?: string;
         };
@@ -415,7 +414,6 @@ export type Database = {
           max_minutes?: number;
           min_minutes?: number;
           name?: NonNullable<Json>;
-          slot_minutes?: number;
           sort_order?: number;
           updated_at?: string;
         };
@@ -428,6 +426,7 @@ export type Database = {
           id: boolean;
           max_future_bookings: number;
           max_per_resource_per_day: number;
+          time_step_minutes: number;
           timezone: string;
           updated_at: string;
         };
@@ -438,6 +437,7 @@ export type Database = {
           id?: boolean;
           max_future_bookings?: number;
           max_per_resource_per_day?: number;
+          time_step_minutes?: number;
           timezone?: string;
           updated_at?: string;
         };
@@ -447,6 +447,7 @@ export type Database = {
           id?: boolean;
           max_future_bookings?: number;
           max_per_resource_per_day?: number;
+          time_step_minutes?: number;
           timezone?: string;
           updated_at?: string;
         };

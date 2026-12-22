@@ -1,7 +1,7 @@
 {
   "SSB00": "Accès refusé. Seuls les résidents peuvent utiliser l'application.",
   "SSB01": "Cet équipement n'est pas disponible pour le moment.",
-  "SSB02": "Choisissez un début et une fin parmi les créneaux proposés.",
+  "SSB02": "Le début et la fin doivent être sur des pas de 5 minutes.",
   "SSB03": "La durée choisie n'est pas autorisée pour cet équipement.",
   "SSB04": "Ce créneau est déjà passé.",
   "SSB05": "L'équipement est fermé à cette heure-là.",

@@ -1,7 +1,7 @@
 {
   "SSB00": "Kein Zugriff. Nur Bewohner können die App nutzen.",
   "SSB01": "Diese Einrichtung ist derzeit nicht verfügbar.",
-  "SSB02": "Bitte wähle Beginn und Ende aus den angebotenen Zeiten.",
+  "SSB02": "Beginn und Ende müssen in 5-Minuten-Schritten liegen.",
   "SSB03": "Die gewählte Dauer ist für diese Einrichtung nicht erlaubt.",
   "SSB04": "Dieser Zeitpunkt liegt bereits in der Vergangenheit.",
   "SSB05": "Die Einrichtung ist zu dieser Zeit geschlossen.",

@@ -42,6 +42,7 @@ $$;
 create table public.settings (
   id                       boolean primary key default true check (id),
   timezone                 text not null default 'Europe/Budapest',
+  time_step_minutes        integer not null default 5 check (time_step_minutes in (1, 5, 10, 15)),
   max_future_bookings      integer not null default 3 check (max_future_bookings between 1 and 50),
   max_per_resource_per_day integer not null default 1 check (max_per_resource_per_day between 1 and 20),
   booking_grace_minutes    integer not null default 10 check (booking_grace_minutes between 0 and 60),
@@ -163,7 +164,8 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- ---------------------------------------------------------------------------
--- Resources                                                  FR-RES-*, BR-001..005
+-- Resources                                       FR-RES-*, BR-002..005, BR-015
+-- No time blocks: start/end are free on settings.time_step_minutes steps (BR-015).
 -- ---------------------------------------------------------------------------
 create table public.resources (
   id                     uuid primary key default gen_random_uuid(),
@@ -173,10 +175,9 @@ create table public.resources (
   capacity               integer not null default 1 check (capacity between 1 and 100),
   name                   jsonb not null check (jsonb_typeof(name) = 'object' and name ? 'hu'),
   description            jsonb not null default '{}'::jsonb check (jsonb_typeof(description) = 'object'),
-  slot_minutes           integer not null default 30 check (slot_minutes in (15, 30, 60)),
-  min_minutes            integer not null,
+  min_minutes            integer not null default 10,
   max_minutes            integer not null,
-  advance_days           integer not null default 7 check (advance_days between 1 and 90),
+  advance_days           integer not null default 30 check (advance_days between 1 and 365),
   allow_parallel_booking boolean not null default false,
   active                 boolean not null default true,
   sort_order             integer not null default 0,
@@ -184,11 +185,11 @@ create table public.resources (
   updated_at             timestamptz not null default now(),
   constraint resources_capacity_mode_chk check (booking_mode = 'shared' or capacity = 1),
   constraint resources_duration_chk check (
-    min_minutes >= slot_minutes
+    min_minutes >= 5
     and max_minutes >= min_minutes
     and max_minutes <= 720
-    and min_minutes % slot_minutes = 0
-    and max_minutes % slot_minutes = 0
+    and min_minutes % 5 = 0
+    and max_minutes % 5 = 0
   )
 );
 

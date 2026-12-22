@@ -1,7 +1,7 @@
 {
   "SSB00": "You don't have access. Only residents can use the app.",
   "SSB01": "This amenity is currently not available.",
-  "SSB02": "Please choose a start and end time from the offered slots.",
+  "SSB02": "Start and end times must be on 5-minute steps.",
   "SSB03": "The selected duration is not allowed for this amenity.",
   "SSB04": "This time is already in the past.",
   "SSB05": "The amenity is closed at that time.",

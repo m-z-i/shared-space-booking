@@ -3,7 +3,7 @@
 -- ADRs: ADR-0006, ADR-0011, ADR-0013
 --
 -- Error codes (map to i18n keys errors.SSBnn; SSB12 and SSB23 are retired, never reuse them):
---   SSB00 not_allowed            SSB01 resource_unavailable    SSB02 invalid_slot
+--   SSB00 not_allowed            SSB01 resource_unavailable    SSB02 invalid_time_step
 --   SSB03 invalid_duration       SSB04 in_past                 SSB05 outside_opening_hours
 --   SSB06 beyond_advance_window  SSB07 too_many_future_bookings SSB08 daily_limit_reached
 --   SSB09 maintenance            SSB10 slot_taken              SSB11 capacity_reached
@@ -129,7 +129,7 @@ declare
   v_local_end    timestamp;
   v_day          date;
   v_minutes      integer;
-  v_slot         interval;
+  v_step         interval;
   v_count        integer;
   v_row          public.reservations;
 begin
@@ -150,19 +150,19 @@ begin
   end if;
 
   v_range := tstzrange(p_starts_at, p_ends_at, '[)');
-  v_slot := make_interval(mins => v_res.slot_minutes);
+  v_step := make_interval(mins => v_set.time_step_minutes);
   v_local_start := p_starts_at at time zone v_set.timezone;
   v_local_end := p_ends_at at time zone v_set.timezone;
   v_day := v_local_start::date;
   v_minutes := (extract(epoch from (p_ends_at - p_starts_at)) / 60)::integer;
 
-  -- BR-001: slot boundaries (local time, whole minutes)
+  -- BR-015: flexible start/end on time steps (local time, whole minutes)
   if date_trunc('minute', v_local_start) <> v_local_start
      or date_trunc('minute', v_local_end) <> v_local_end
-     or ((extract(hour from v_local_start) * 60 + extract(minute from v_local_start))::integer % v_res.slot_minutes) <> 0
-     or ((extract(hour from v_local_end) * 60 + extract(minute from v_local_end))::integer % v_res.slot_minutes) <> 0
+     or ((extract(hour from v_local_start) * 60 + extract(minute from v_local_start))::integer % v_set.time_step_minutes) <> 0
+     or ((extract(hour from v_local_end) * 60 + extract(minute from v_local_end))::integer % v_set.time_step_minutes) <> 0
   then
-    raise exception using errcode = 'SSB02', message = 'invalid_slot';
+    raise exception using errcode = 'SSB02', message = 'invalid_time_step';
   end if;
 
   -- BR-002: duration
@@ -230,17 +230,17 @@ begin
     raise exception using errcode = 'SSB09', message = 'maintenance';
   end if;
 
-  -- BR-014: capacity of shared resources (max concurrent reservations per slot)
+  -- BR-014: capacity of shared resources (max concurrent reservations in any time step)
   if v_res.booking_mode = 'shared' then
     select coalesce(max(x.cnt), 0) into v_count
       from (
         select count(r.id) as cnt
-          from generate_series(p_starts_at, p_ends_at - v_slot, v_slot) as s(slot_start)
+          from generate_series(p_starts_at, p_ends_at - v_step, v_step) as s(step_start)
           left join public.reservations r
             on r.resource_id = v_res.id
            and r.status in ('booked', 'checked_in')
-           and r.period && tstzrange(s.slot_start, s.slot_start + v_slot, '[)')
-         group by s.slot_start
+           and r.period && tstzrange(s.step_start, s.step_start + v_step, '[)')
+         group by s.step_start
       ) x;
     if v_count >= v_res.capacity then
       raise exception using errcode = 'SSB11', message = 'capacity_reached';

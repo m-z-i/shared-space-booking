@@ -10,7 +10,6 @@ export type Resource = Pick<
   | 'capacity'
   | 'name'
   | 'description'
-  | 'slot_minutes'
   | 'min_minutes'
   | 'max_minutes'
   | 'advance_days'

@@ -1,7 +1,7 @@
 {
   "SSB00": "Nincs hozzáférésed. Az alkalmazást csak lakók használhatják.",
   "SSB01": "Ez a hely jelenleg nem foglalható.",
-  "SSB02": "Válassz kezdési és befejezési időt a felkínált időpontok közül.",
+  "SSB02": "A kezdés és a befejezés csak 5 perces lépésekben választható.",
   "SSB03": "A választott időtartam ennél a helynél nem engedélyezett.",
   "SSB04": "Ez az időpont már elmúlt.",
   "SSB05": "A hely ebben az időben zárva van.",

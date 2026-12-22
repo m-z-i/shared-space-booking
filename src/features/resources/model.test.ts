@@ -9,10 +9,9 @@ const resource = (overrides: Partial<Resource>): Resource => ({
   capacity: 1,
   name: { hu: 'X' },
   description: {},
-  slot_minutes: 30,
-  min_minutes: 30,
+  min_minutes: 10,
   max_minutes: 60,
-  advance_days: 7,
+  advance_days: 30,
   sort_order: 0,
   ...overrides,
 });

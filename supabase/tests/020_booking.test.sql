@@ -1,7 +1,7 @@
 -- Booking rules
--- Requirements: FR-BOOK-002, FR-BOOK-004, BR-001..BR-009, BR-013, BR-014
+-- Requirements: FR-BOOK-002, FR-BOOK-004, BR-002..BR-009, BR-013..BR-015
 begin;
-select plan(19);
+select plan(21);
 
 -- Make limits roomy for this file; individual limits are tested explicitly below.
 update public.settings set max_future_bookings = 10, max_per_resource_per_day = 1 where id;
@@ -22,13 +22,23 @@ select is(
 
 -- Rule violations ------------------------------------------------------------
 select throws_ok(
-  $$ select public.create_reservation(tests.resource_id('bike-2'), tests.local_ts(1, '10:10'), tests.local_ts(1, '10:40')) $$,
-  'SSB02', null, '[BR-001] start must be on a slot boundary'
+  $$ select public.create_reservation(tests.resource_id('bike-2'), tests.local_ts(1, '10:12'), tests.local_ts(1, '10:40')) $$,
+  'SSB02', null, '[BR-015] start must lie on a 5-minute step'
 );
 
 select throws_ok(
   $$ select public.create_reservation(tests.resource_id('bike-2'), tests.local_ts(2, '10:00'), tests.local_ts(2, '11:30')) $$,
   'SSB03', null, '[BR-002] duration above maximum is rejected'
+);
+
+select throws_ok(
+  $$ select public.create_reservation(tests.resource_id('bike-2'), tests.local_ts(2, '10:00'), tests.local_ts(2, '10:05')) $$,
+  'SSB03', null, '[BR-002] duration below the 10 minute minimum is rejected'
+);
+
+select lives_ok(
+  $$ select public.create_reservation(tests.resource_id('elliptical-1'), tests.local_ts(5, '10:05'), tests.local_ts(5, '10:20')) $$,
+  '[BR-015] flexible start and end on 5-minute steps are accepted'
 );
 
 select throws_ok(
@@ -42,7 +52,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$ select public.create_reservation(tests.resource_id('bike-2'), tests.local_ts(9, '10:00'), tests.local_ts(9, '10:30')) $$,
+  $$ select public.create_reservation(tests.resource_id('bike-2'), tests.local_ts(31, '10:00'), tests.local_ts(31, '10:30')) $$,
   'SSB06', null, '[BR-005] booking beyond the advance window is rejected'
 );
 
