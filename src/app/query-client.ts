@@ -1,7 +1,8 @@
 import { QueryClient } from '@tanstack/react-query';
+import { persistOfflineQueries } from '@/lib/offline-cache';
 
 export function createQueryClient() {
-  return new QueryClient({
+  const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: 30_000,
@@ -10,4 +11,7 @@ export function createQueryClient() {
       },
     },
   });
+  // Last fetched reservations stay readable offline (FR-PWA-002).
+  persistOfflineQueries(queryClient);
+  return queryClient;
 }

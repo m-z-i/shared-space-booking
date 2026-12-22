@@ -8,6 +8,7 @@ import { ResourceIcon } from '@/features/resources/components/ResourceIcon';
 import { localizedText, type Resource } from '@/features/resources/model';
 import { formatTime } from '@/lib/datetime';
 import { rpcErrorKey } from '@/lib/rpc-errors';
+import { useOnline } from '@/lib/use-online';
 import { useAcceptOfferMutation, useDeclineOfferMutation, useLeaveWaitlistMutation, useMyWaitlistQuery } from '../api';
 import { splitWaitlist, type WaitlistEntry } from '../model';
 
@@ -46,7 +47,8 @@ function OfferCard({ entry, resources, now, announce }: Omit<SectionProps, 'entr
   const decline = useDeclineOfferMutation();
   const resource = resources.find((r) => r.id === entry.resourceId);
   const name = resource ? localizedText(resource.name, i18n.language) : t('reservations:unknownResource');
-  const pending = accept.isPending || decline.isPending;
+  const online = useOnline();
+  const pending = accept.isPending || decline.isPending || !online;
   const failed = accept.isError ? accept.error : decline.isError ? decline.error : null;
 
   return (
@@ -120,6 +122,7 @@ export function WaitingSection({ entries, resources, now, announce }: SectionPro
 function WaitingCard({ entry, resources, now, announce }: Omit<SectionProps, 'entries'> & { entry: WaitlistEntry }) {
   const { t, i18n } = useTranslation(['reservations', 'errors']);
   const leave = useLeaveWaitlistMutation();
+  const online = useOnline();
   const resource = resources.find((r) => r.id === entry.resourceId);
   const name = resource ? localizedText(resource.name, i18n.language) : t('reservations:unknownResource');
 
@@ -136,7 +139,7 @@ function WaitingCard({ entry, resources, now, announce }: Omit<SectionProps, 'en
         type="button"
         variant="outline"
         className="self-start"
-        disabled={leave.isPending}
+        disabled={leave.isPending || !online}
         aria-label={t('reservations:actionFor', { action: t('reservations:waitlist.leave'), resource: name })}
         onClick={() =>
           leave.mutate(entry.id, { onSuccess: () => announce(t('reservations:waitlist.left', { resource: name })) })

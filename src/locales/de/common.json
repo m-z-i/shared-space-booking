@@ -23,7 +23,7 @@
     "profile": "Profil"
   },
   "offline": {
-    "banner": "Du bist offline. Es werden die zuletzt gespeicherten Daten angezeigt."
+    "banner": "Du bist offline. Es werden die zuletzt gespeicherten Daten angezeigt; Buchen, Stornieren und Einchecken brauchen eine Verbindung."
   },
   "pwa": {
     "offlineReady": "Die App funktioniert jetzt auch offline.",

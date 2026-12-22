@@ -10,6 +10,7 @@ import { JoinWaitlistForm } from '@/features/waitlist/components/JoinWaitlistFor
 import { hasWaitlist } from '@/features/waitlist/model';
 import { formatDate, formatTime, formatTimeRange, localDay, zonedDate } from '@/lib/datetime';
 import { rpcErrorKey } from '@/lib/rpc-errors';
+import { useOnline } from '@/lib/use-online';
 import { useCreateReservationMutation, useQuickStartMutation } from '../api';
 import {
   capacityOf,
@@ -55,6 +56,7 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
   const navigate = useNavigate();
   const create = useCreateReservationMutation(day);
   const quickStart = useQuickStartMutation(day);
+  const online = useOnline();
   const submitButton = useRef<HTMLButtonElement>(null);
   const ids = { when: useId(), mode: useId(), start: useId(), end: useId(), guests: useId(), duration: useId() };
 
@@ -92,7 +94,8 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
 
   const placesText =
     exclusive && capacity > 1 ? t('booking:book.private') : t('booking:book.places', { count: partySize });
-  const pending = create.isPending || quickStart.isPending;
+  // Booking needs a connection (FR-PWA-002); the offline banner explains why.
+  const pending = create.isPending || quickStart.isPending || !online;
   const error = create.isError ? create.error : quickStart.isError ? quickStart.error : null;
   const onBooked = (reservationId: string) =>
     void navigate({ to: '/booked/$reservationId', params: { reservationId } });

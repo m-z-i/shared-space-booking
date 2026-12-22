@@ -23,7 +23,7 @@
     "profile": "Profil"
   },
   "offline": {
-    "banner": "Vous êtes hors ligne. Les dernières données enregistrées sont affichées."
+    "banner": "Vous êtes hors ligne. Dernières données enregistrées affichées ; réserver, annuler et s’enregistrer nécessitent une connexion."
   },
   "pwa": {
     "offlineReady": "L'application fonctionne désormais hors ligne.",

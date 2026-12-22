@@ -23,7 +23,7 @@
     "profile": "Perfil"
   },
   "offline": {
-    "banner": "Estás sin conexión. Se muestran los últimos datos guardados."
+    "banner": "Estás sin conexión. Se muestran los últimos datos guardados; reservar, cancelar y hacer check-in requieren conexión."
   },
   "pwa": {
     "offlineReady": "La aplicación ya funciona sin conexión.",

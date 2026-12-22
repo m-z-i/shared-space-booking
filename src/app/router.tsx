@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query';
+import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import type { RouterHistory } from '@tanstack/react-router';
 import {
   createRootRouteWithContext,
@@ -10,6 +10,7 @@ import {
 import { accountQuery, completeOAuthSignIn, getSession, signOutRevoked } from '@/features/auth/api';
 import { needsWelcome, parseLoginReason, type Account } from '@/features/auth/model';
 import { parseBookingPrefill, type BookingPrefill } from '@/features/booking/prefill';
+import { restoreOfflineData } from '@/lib/offline-cache';
 import { supabase } from '@/lib/supabase';
 import { AppShell } from './layout/AppShell';
 import { PublicLayout } from './layout/PublicLayout';
@@ -28,7 +29,11 @@ export type RouterContext = {
  */
 async function loadAccount(queryClient: QueryClient): Promise<Account | null> {
   if (!supabase) return null;
-  if (!(await getSession())) throw redirect({ to: '/login' });
+  const session = await getSession();
+  if (!session) throw redirect({ to: '/login' });
+  restoreOfflineData(queryClient, session.user.id);
+  // Offline the request would wait for the connection: use the saved account, if any (FR-PWA-002).
+  if (!onlineManager.isOnline()) return queryClient.getQueryData(accountQuery.queryKey) ?? null;
   let account: Account | null;
   try {
     account = await queryClient.query(accountQuery);
