@@ -828,8 +828,18 @@ export type Database = {
       get_occupancy: {
         Args: { p_from: string; p_resource_id?: string; p_to: string };
         Returns: {
+          checked_in: boolean;
+          exclusive: boolean;
           is_own: boolean;
+          kind: string;
+          owner_apartment_code: string;
+          owner_email: string;
+          owner_full_name: string;
+          owner_phone: string;
+          party_size: number;
           period: unknown;
+          reason: string;
+          reservation_id: string;
           resource_id: string;
         }[];
       };
