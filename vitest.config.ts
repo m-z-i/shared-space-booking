@@ -21,6 +21,7 @@ export default mergeConfig(
         // Fake local endpoint – all HTTP is intercepted by MSW (src/test/msw).
         VITE_SUPABASE_URL: 'http://localhost:54321',
         VITE_SUPABASE_ANON_KEY: 'test-anon-key-not-a-secret-0000000000',
+        VITE_VAPID_PUBLIC_KEY: 'BTestVapidKey123',
       },
       coverage: {
         provider: 'v8',
