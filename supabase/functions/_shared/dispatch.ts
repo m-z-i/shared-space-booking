@@ -1,0 +1,67 @@
+// Pure decisions of the notification dispatcher (ADR-0009, FR-NOTIF-*). No I/O: unit-tested with Vitest.
+import { formatPeriod, formatTime, type Locale, type Template } from './messages.ts';
+
+export type Delivery = 'push' | 'email' | 'defer' | 'drop';
+
+/**
+ * How to deliver one outbox row.
+ * - E-mail within the daily budget is sent; past it, critical e-mails wait for the next day and
+ *   others fall back to push (FR-NOTIF-007).
+ * - Push goes to every device; a waitlist offer whose devices are all gone goes by e-mail
+ *   instead (FR-NOTIF-008). Without a device or budget the row is dropped.
+ */
+export function chooseDelivery(row: {
+  channel: 'push' | 'email';
+  critical: boolean;
+  template: string;
+  emailBudgetLeft: number;
+  pushDevices: number;
+}): Delivery {
+  if (row.channel === 'push') {
+    if (row.pushDevices > 0) return 'push';
+    return row.template === 'waitlist_offer' && row.emailBudgetLeft > 0 ? 'email' : 'drop';
+  }
+  if (row.emailBudgetLeft > 0) return 'email';
+  if (row.critical) return 'defer';
+  return row.pushDevices > 0 ? 'push' : 'drop';
+}
+
+/** Where tapping a push notification leads: reservations and offers are on "My reservations". */
+export function pushUrl(template: Template): string {
+  return template === 'access_removed' ? '/' : '/reservations';
+}
+
+/** Parse a Postgres tstzrange text such as `["2026-12-23 09:00:00+00","2026-12-23 10:00:00+00")`. */
+export function parsePgRange(value: string): { start: Date; end: Date } | null {
+  const match = /^[[(]"?([^",]+)"?,"?([^",]+)"?[\])]$/.exec(value);
+  if (!match?.[1] || !match[2]) return null;
+  const toDate = (s: string) =>
+    new Date(
+      s
+        .trim()
+        .replace(' ', 'T')
+        .replace(/([+-]\d{2})$/, '$1:00'),
+    );
+  const start = toDate(match[1]);
+  const end = toDate(match[2]);
+  return Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) ? null : { start, end };
+}
+
+/** Texts for a waitlist offer: the free period and the answer deadline (FR-NOTIF-008). */
+export function waitlistOfferVars(
+  payload: Record<string, unknown>,
+  resource: string,
+  locale: Locale,
+  timeZone: string,
+): Record<string, string> | null {
+  const date = (value: unknown) => (typeof value === 'string' ? new Date(value) : new Date(Number.NaN));
+  const start = date(payload.startsAt);
+  const end = date(payload.endsAt);
+  const expires = date(payload.expiresAt);
+  if ([start, end, expires].some((d) => Number.isNaN(d.getTime()))) return null;
+  return {
+    resource,
+    time: formatPeriod(start, end, locale, timeZone),
+    deadline: formatTime(expires, locale, timeZone),
+  };
+}

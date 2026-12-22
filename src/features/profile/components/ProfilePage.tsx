@@ -22,6 +22,7 @@ import { TextField } from '@/components/ui/text-field';
 import { signOut, useAccount } from '@/features/auth/api';
 import type { Account } from '@/features/auth/model';
 import { welcomeSchema, type WelcomeValues } from '@/features/auth/schemas';
+import { NotificationSettings } from '@/features/notifications/components/NotificationSettings';
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES, isSupportedLanguage } from '@/i18n';
 import { applyTheme, isTheme, storedTheme, type Theme } from '@/lib/theme';
 import { deleteMyAccount, exportMyData, useUpdateProfileMutation } from '../api';
@@ -39,6 +40,9 @@ export function ProfilePage() {
           <DetailsSection account={account} />
           <VisibilitySection account={account} />
           <AppearanceSection account={account} />
+          <Section id="profile-notifications" title={t('notifications.title')}>
+            <NotificationSettings userId={account.id} />
+          </Section>
           <AccountSection />
         </>
       ) : account === null ? (

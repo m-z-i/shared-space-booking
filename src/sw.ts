@@ -26,6 +26,8 @@ type PushPayload = {
   body?: string;
   url?: string;
   reservationId?: string;
+  /** Replaces an earlier notification about the same thing (e.g. `reminder:<id>`). */
+  tag?: string;
 };
 
 /** Only same-origin relative paths are allowed as click targets. */
@@ -47,7 +49,12 @@ self.addEventListener('push', (event) => {
       body: typeof payload.body === 'string' ? payload.body : '',
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
-      tag: payload.reservationId ? `${payload.type ?? 'info'}:${payload.reservationId}` : undefined,
+      tag:
+        typeof payload.tag === 'string' && payload.tag
+          ? payload.tag
+          : payload.reservationId
+            ? `${payload.type ?? 'info'}:${payload.reservationId}`
+            : undefined,
       data: { url: safeUrl(payload.url) },
     }),
   );

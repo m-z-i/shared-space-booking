@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { chooseDelivery, parsePgRange, pushUrl, waitlistOfferVars } from './dispatch.ts';
+import { render } from './messages.ts';
+
+const row = { channel: 'email' as const, critical: false, template: 'booking_confirmation', pushDevices: 1 };
+
+describe('notification dispatcher', () => {
+  it('[FR-NOTIF-007] sends e-mail within the budget; past it critical e-mails wait, others go by push', () => {
+    expect(chooseDelivery({ ...row, emailBudgetLeft: 1 })).toBe('email');
+    expect(chooseDelivery({ ...row, emailBudgetLeft: 0 })).toBe('push');
+    expect(chooseDelivery({ ...row, emailBudgetLeft: 0, pushDevices: 0 })).toBe('drop');
+    expect(chooseDelivery({ ...row, template: 'cancelled_by_admin', critical: true, emailBudgetLeft: 0 })).toBe(
+      'defer',
+    );
+  });
+
+  it('[FR-NOTIF-005] push goes to the devices; without one it is dropped', () => {
+    const push = { ...row, channel: 'push' as const, template: 'reminder', emailBudgetLeft: 10 };
+    expect(chooseDelivery(push)).toBe('push');
+    expect(chooseDelivery({ ...push, pushDevices: 0 })).toBe('drop');
+  });
+
+  it('[FR-NOTIF-008] a waitlist offer whose devices are gone goes by e-mail', () => {
+    const offer = { ...row, channel: 'push' as const, template: 'waitlist_offer', pushDevices: 0 };
+    expect(chooseDelivery({ ...offer, emailBudgetLeft: 5 })).toBe('email');
+    expect(chooseDelivery({ ...offer, emailBudgetLeft: 0 })).toBe('drop');
+  });
+
+  it('[FR-NOTIF-008] renders the offer with period and deadline in the user language', () => {
+    const vars = waitlistOfferVars(
+      {
+        startsAt: '2026-12-23T09:00:00Z',
+        endsAt: '2026-12-23T09:30:00Z',
+        expiresAt: '2026-12-22T17:30:00Z',
+      },
+      'Futópad 1',
+      'hu',
+      'Europe/Budapest',
+    );
+    expect(vars).toMatchObject({ resource: 'Futópad 1', deadline: '18:30' });
+    expect(vars?.time).toContain('10:00–10:30');
+    expect(render('waitlist_offer', 'hu', vars ?? {}).body).toContain('18:30');
+    expect(waitlistOfferVars({ startsAt: 'x' }, 'Sauna', 'en', 'Europe/Budapest')).toBeNull();
+  });
+
+  it('[FR-NOTIF-003] notifications open My reservations', () => {
+    expect(pushUrl('checkin_prompt')).toBe('/reservations');
+    expect(pushUrl('waitlist_offer')).toBe('/reservations');
+    expect(pushUrl('access_removed')).toBe('/');
+  });
+
+  it('[FR-NOTIF-001] reads reservation periods from Postgres', () => {
+    expect(parsePgRange('["2026-12-23 09:00:00+00","2026-12-23 10:00:00+00")')).toEqual({
+      start: new Date('2026-12-23T09:00:00Z'),
+      end: new Date('2026-12-23T10:00:00Z'),
+    });
+    expect(parsePgRange('empty')).toBeNull();
+  });
+});

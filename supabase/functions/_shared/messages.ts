@@ -39,6 +39,10 @@ export function formatPeriod(start: Date, end: Date, locale: Locale, timeZone = 
   return `${date.format(start)} ${time.format(start)}–${time.format(end)}`;
 }
 
+export function formatTime(value: Date, locale: Locale, timeZone = DEFAULT_TIMEZONE): string {
+  return new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit' }).format(value);
+}
+
 /** Fill `{{placeholders}}`; values are HTML-escaped for e-mail bodies. */
 export function render(template: Template, locale: Locale, vars: Record<string, string>, escape = false): Message {
   const msg = CATALOG[locale][template];

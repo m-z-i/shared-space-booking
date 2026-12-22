@@ -6,45 +6,45 @@ event × channel table is in [09-notification-matrix.md](../09-notification-matr
 
 ### FR-NOTIF-001 – Booking confirmation
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 On successful booking: in-app confirmation + e-mail with `.ics` attachment (if e-mail enabled in
 preferences – default on).
 
 ### FR-NOTIF-002 – Reminder
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Push reminder X minutes before start (user-configurable: 15/30/60, default 30). No e-mail reminders
 are sent; users who want calendar alarms export the reservation to their calendar (FR-BOOK-006).
 
 ### FR-NOTIF-003 – Check-in prompt
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 In-app and optional push prompt at the start of every reservation: "Your {resource} reservation
 started – tap to check in". Check-in remains optional (FR-CHK-002).
 
 ### FR-NOTIF-004 – Cancellation / release notices
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Push + e-mail when an admin cancels a reservation, a resource is deactivated/blocked, or the
 user's access is removed. Also when an admin transfers reservations to the user (FR-WL-006).
 
 ### FR-NOTIF-005 – Push subscription management
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 The user enables push from the profile (permission requested only on explicit action). Multiple
 devices per user are supported. Expired subscriptions (HTTP 404/410 from the push service) are
@@ -52,18 +52,18 @@ deleted automatically. On iOS the app explains that push requires "Add to Home S
 
 ### FR-NOTIF-006 – Notification preferences
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Per user: push on/off, e-mail confirmations on/off, reminder lead time. Notifications are sent in
 the user's preferred language.
 
 ### FR-NOTIF-007 – E-mail budget guard
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 E-mails are queued in an outbox table and sent by a worker that respects the daily provider limit
 (configurable, default 280/day to keep headroom). When the budget is exhausted, non-critical e-mails
@@ -71,9 +71,9 @@ fall back to push; critical ones (access removal, admin cancellation) are deferr
 
 ### FR-NOTIF-008 – Waitlist offer
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 When a waitlist entry receives an offer (FR-BOOK-008), the user gets a push and in-app
 notification: "{resource} is free {start}–{end} – accept or decline by {deadline}". Tapping opens

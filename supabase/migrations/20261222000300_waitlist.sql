@@ -125,7 +125,7 @@ revoke all on function public.availability_error(uuid, tstzrange, boolean, integ
 -- Walks the waiting entries of a resource in FIFO order and offers each one whose
 -- whole period has room (never a part of it). Offers expire after
 -- settings.waitlist_offer_minutes, at the latest at the requested start.
--- The offer goes by push, or by e-mail when the user has no push subscription.
+-- The offer goes by push, or by e-mail when the user has no push subscription or turned push off.
 -- ---------------------------------------------------------------------------
 create or replace function public.offer_waitlist(p_resource_id uuid)
 returns integer
@@ -164,7 +164,9 @@ begin
       insert into public.notification_outbox (user_id, channel, template, payload, dedupe_key)
       values (
         v_entry.user_id,
-        case when exists (select 1 from public.push_subscriptions s where s.user_id = v_entry.user_id)
+        case when exists (select 1 from public.push_subscriptions s
+                            join public.profiles p on p.id = s.user_id
+                           where s.user_id = v_entry.user_id and p.notify_push)
              then 'push'::public.notification_channel else 'email'::public.notification_channel end,
         'waitlist_offer',
         jsonb_build_object(

@@ -24,11 +24,6 @@
     "subject": "Dein Bestätigungscode",
     "title": "E-Mail-Adresse bestätigen"
   },
-  "no_show_released": {
-    "body": "Du hast nicht eingecheckt, daher wurde {{resource}} ({{time}}) für andere freigegeben.",
-    "subject": "Buchung freigegeben",
-    "title": "Buchung freigegeben"
-  },
   "reminder": {
     "body": "{{resource}} beginnt bald: {{time}}.",
     "subject": "Erinnerung: {{resource}}",
@@ -39,9 +34,9 @@
     "subject": "Buchungen wurden dir übertragen",
     "title": "Buchungen übertragen"
   },
-  "still_there": {
-    "body": "Nutzt du {{resource}} noch? Tippe zum Bestätigen oder zum vorzeitigen Auschecken.",
-    "subject": "Noch da?",
-    "title": "Noch da?"
+  "waitlist_offer": {
+    "subject": "Ein Platz ist frei: {{resource}}",
+    "title": "{{resource}} ist frei",
+    "body": "{{resource}} ist frei: {{time}}. Nimm bis {{deadline}} unter „Meine Buchungen“ an oder lehne ab."
   }
 }

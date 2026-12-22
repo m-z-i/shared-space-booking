@@ -24,11 +24,6 @@
     "subject": "Megerősítő kódod",
     "title": "E-mail-cím megerősítése"
   },
-  "no_show_released": {
-    "body": "Nem jelentkeztél be, ezért a(z) {{resource}} ({{time}}) felszabadult mások számára.",
-    "subject": "Foglalás felszabadítva",
-    "title": "Foglalás felszabadítva"
-  },
   "reminder": {
     "body": "Hamarosan kezdődik: {{resource}}, {{time}}.",
     "subject": "Emlékeztető: {{resource}}",
@@ -39,9 +34,9 @@
     "subject": "Foglalásokat adtak át neked",
     "title": "Foglalásokat kaptál"
   },
-  "still_there": {
-    "body": "Még használod: {{resource}}? Koppints a megerősítéshez vagy a korábbi kijelentkezéshez.",
-    "subject": "Még ott vagy?",
-    "title": "Még ott vagy?"
+  "waitlist_offer": {
+    "subject": "Felszabadult egy hely: {{resource}}",
+    "title": "Szabad: {{resource}}",
+    "body": "{{resource}} szabad: {{time}}. {{deadline}}-ig fogadhatod el vagy utasíthatod el a Foglalásaim között."
   }
 }

@@ -34,7 +34,13 @@ export const handlers = [
   http.post('*/auth/v1/logout', () => new HttpResponse(null, { status: 204 })),
   // Admin area (FR-ADM-001…004): empty by default.
   http.get('*/rest/v1/allowed_emails', () => HttpResponse.json([])),
-  http.get('*/rest/v1/profiles', () => HttpResponse.json([])),
+  // A single row is the signed-in user's notification settings (FR-NOTIF-006); a list is the admin view.
+  http.get('*/rest/v1/profiles', ({ request }) =>
+    request.headers.get('accept')?.includes('vnd.pgrst.object')
+      ? HttpResponse.json({ notify_push: true, notify_email_confirmation: true, reminder_minutes: 30 })
+      : HttpResponse.json([]),
+  ),
+  http.get('*/rest/v1/push_subscriptions', () => HttpResponse.json([])),
   http.get('*/rest/v1/maintenance_windows', () => HttpResponse.json([])),
   http.get('*/rest/v1/audit_log', () => HttpResponse.json([])),
   http.post('*/rest/v1/rpc/admin_overview', () =>
