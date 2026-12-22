@@ -1,7 +1,7 @@
 # Bootstraps a remote project with supabase/seed.prod.sql: first administrator + resource catalog.
 # Manual dispatch only; run `migrate` for the same target first. Agents never run this themselves.
 # Idempotent: re-running keeps admin-edited resources and re-activates the superadmin as admin.
-# Required secrets per environment (dev / prod; configure required reviewers on `prod`):
+# Required secrets per environment (staging / prod; configure required reviewers on `prod`):
 #   SUPABASE_DB_URL   session pooler connection string
 #   SUPERADMIN_EMAIL  e-mail of the first administrator (secret: never commit it, the repo is public)
 # Never runs supabase/seed.sql (fake users) against a remote project.
@@ -13,8 +13,8 @@ on:
       target:
         description: Target environment
         type: choice
-        options: [dev, prod]
-        default: dev
+        options: [staging, prod]
+        default: staging
 
 permissions:
   contents: read

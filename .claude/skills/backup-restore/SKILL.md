@@ -18,7 +18,7 @@ description: 'Database backup and restore procedures: nightly encrypted pg dump 
 
 - Never print secrets or dump contents in logs; never upload dumps as artifacts (public repo).
 - Restores to any remote database are **destructive** – prepare commands, but the owner executes them.
-- Test workflow changes with `workflow_dispatch` against the **dev** project first (`environment: dev-backup`).
+- Test workflow changes with `workflow_dispatch` against the **staging** project first: create a temporary `staging-backup` environment with the staging secrets (only `prod-backup` exists permanently).
 
 ## Verifying a backup locally (owner)
 
