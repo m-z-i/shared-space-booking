@@ -1,8 +1,4 @@
-import type { PostgrestError } from '@supabase/supabase-js';
-
-export type RpcErrorKey = `errors:SSB${string}` | 'errors:generic';
-
-const KNOWN_CODES = new Set([
+const CODES = [
   'SSB00',
   'SSB01',
   'SSB02',
@@ -32,14 +28,20 @@ const KNOWN_CODES = new Set([
   'SSB28',
   'SSB29',
   'SSB30',
-]);
+] as const;
+
+type KnownCode = (typeof CODES)[number];
+export type RpcErrorKey = `errors:${KnownCode}` | 'errors:generic';
+
+const KNOWN_CODES: ReadonlySet<string> = new Set(CODES);
 
 /**
  * Map a Postgres/PostgREST error raised by our RPC functions (`SSBnn`, see
  * supabase/migrations/*_booking_functions.sql) to an i18n key in the `errors` namespace.
  */
-export function rpcErrorKey(error: Pick<PostgrestError, 'code'> | null | undefined): RpcErrorKey {
-  const code = error?.code;
-  if (code && KNOWN_CODES.has(code)) return `errors:${code}` as RpcErrorKey;
+export function rpcErrorKey(error: unknown): RpcErrorKey {
+  const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+  if (typeof code !== 'string') return 'errors:generic';
+  if (KNOWN_CODES.has(code)) return `errors:${code as KnownCode}`;
   return 'errors:generic';
 }

@@ -1,4 +1,45 @@
 {
+  "book": {
+    "back": "Back",
+    "end": "End",
+    "guestCount_one": "{{count}} guest",
+    "guestCount_other": "{{count}} guests",
+    "guests": "Guests",
+    "mode": {
+      "exclusive": "Private",
+      "legend": "How do you want to use it?",
+      "shared": "Shared"
+    },
+    "noGuests": "No guests",
+    "noTime": "There is no free time left on this day. Choose another day.",
+    "notFound": "This amenity is not available.",
+    "occupancy": "Occupancy on this day",
+    "openHours": "{{day}}, open {{hours}}",
+    "owner": {
+      "checkedIn": "checked in",
+      "party_one": "{{count}} person",
+      "party_other": "{{count}} people",
+      "you": "You"
+    },
+    "places_one": "{{count}} place",
+    "places_other": "{{count}} places",
+    "private": "private use",
+    "row": {
+      "booked": "Booked",
+      "cleaning": "Cleaning",
+      "free": "Free",
+      "full": "Full",
+      "maintenance": "Maintenance",
+      "maintenanceReason": "Maintenance: {{reason}}",
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people",
+      "placesFree": "{{free}} / {{capacity}} places free"
+    },
+    "start": "Start",
+    "submit": "Book",
+    "title": "Book: {{resource}}",
+    "titleFallback": "Booking"
+  },
   "bookingMode": {
     "exclusive": "Private use",
     "exclusiveOrShared": "Private or shared, up to {{places}} people",
@@ -12,11 +53,50 @@
     "outdoor": "Outdoor",
     "space": "Rooms"
   },
+  "confirmation": {
+    "bookMore": "Book something else",
+    "info": "If you cannot come, cancel it under My reservations so that others can use it.",
+    "myReservations": "My reservations",
+    "notFound": "This reservation was not found.",
+    "party_one": "{{count}} place",
+    "party_other": "{{count}} places: you and your guests",
+    "title": "Booked for you"
+  },
+  "days": {
+    "earlier": "Earlier days",
+    "label": "Choose a day",
+    "later": "Later days",
+    "today": "Today"
+  },
   "home": {
-    "subtitle": "Choose an amenity to see free slots.",
     "title": "What would you like to book?"
+  },
+  "legend": {
+    "cleaning": "Cleaning",
+    "closed": "Closed",
+    "free": "Free",
+    "full": "Booked",
+    "label": "Legend",
+    "maintenance": "Maintenance",
+    "partial": "Partly booked"
   },
   "resources": {
     "empty": "No amenities are available right now."
+  },
+  "status": {
+    "bookedUntil": "Booked until {{time}}",
+    "cleaningUntil": "Cleaning until {{time}}",
+    "closed": "Closed this day",
+    "closedNow": "Closed for today",
+    "freeFrom": "Bookable from {{time}}",
+    "freeUntil": "Free until {{time}}",
+    "maintenance": "Maintenance until {{time}}",
+    "maintenanceReason": "Maintenance until {{time}}: {{reason}}",
+    "noFreeTime": "No free time this day",
+    "notYetBookable": "Bookable from {{date}}",
+    "openNow_one": "Open, {{count}} person now",
+    "openNow_other": "Open, {{count}} people now",
+    "outOfSeason": "Out of season",
+    "placesNow": "Now {{free}} / {{capacity}} places free"
   }
 }

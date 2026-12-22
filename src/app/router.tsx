@@ -13,7 +13,6 @@ import { supabase } from '@/lib/supabase';
 import { AppShell } from './layout/AppShell';
 import { PublicLayout } from './layout/PublicLayout';
 import { RootFrame } from './layout/RootFrame';
-import { HomePage } from './pages/HomePage';
 import { PendingPage } from './pages/PendingPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
@@ -129,10 +128,33 @@ const appLayout = createRoute({
   component: AppShell,
 });
 
-const indexRoute = createRoute({
+/** `?day=YYYY-MM-DD` selects the day on the home screen and in the booking panel (FR-BOOK-001). */
+const homeLayout = createRoute({
   getParentRoute: () => appLayout,
+  id: 'home',
+  validateSearch: (search: Record<string, unknown>): { day?: string } =>
+    typeof search.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(search.day) ? { day: search.day } : {},
+  component: lazyRouteComponent(() => import('@/features/booking/components/HomePage'), 'HomePage'),
+});
+
+const indexRoute = createRoute({
+  getParentRoute: () => homeLayout,
   path: '/',
-  component: HomePage,
+  component: () => null,
+});
+
+const bookRoute = createRoute({
+  getParentRoute: () => homeLayout,
+  path: '/book/$resourceId',
+  // Phones: the form is its own screen without the bottom navigation (10-ui-ux-guidelines).
+  staticData: { fullScreenOnMobile: true },
+  component: lazyRouteComponent(() => import('@/features/booking/components/BookingPanel'), 'BookingPanel'),
+});
+
+const confirmationRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/booked/$reservationId',
+  component: lazyRouteComponent(() => import('@/features/booking/components/ConfirmationPage'), 'ConfirmationPage'),
 });
 
 const reservationsRoute = createRoute({
@@ -169,7 +191,13 @@ const routeTree = rootRoute.addChildren([
     dataDeletionRoute,
     imprintRoute,
   ]),
-  appLayout.addChildren([indexRoute, reservationsRoute, profileRoute, adminRoute]),
+  appLayout.addChildren([
+    homeLayout.addChildren([indexRoute, bookRoute]),
+    confirmationRoute,
+    reservationsRoute,
+    profileRoute,
+    adminRoute,
+  ]),
 ]);
 
 /** `history` is replaced by a memory history in tests. */
@@ -184,6 +212,11 @@ export function createAppRouter(queryClient: QueryClient, history?: RouterHistor
 }
 
 declare module '@tanstack/react-router' {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- module augmentation requires interface
+  interface StaticDataRouteOption {
+    /** Hide the bottom navigation below 1024 px so the main button stays visible. */
+    fullScreenOnMobile?: boolean;
+  }
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- module augmentation requires interface
   interface Register {
     router: ReturnType<typeof createAppRouter>;

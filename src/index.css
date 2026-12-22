@@ -26,6 +26,12 @@
   --border: oklch(0.92 0.01 255);
   --input: oklch(0.92 0.01 255);
   --ring: oklch(0.6 0.104 184.7);
+  /* Availability (FR-BOOK-001): never the only signal – always paired with text or a pattern. */
+  --avail-free: #a7e3bd;
+  --avail-partial: #f7c65b;
+  --avail-busy: #8390a0;
+  --avail-cleaning: #b9d9f2;
+  --avail-closed: #e9edf0;
 }
 
 .dark {
@@ -50,6 +56,11 @@
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
   --ring: oklch(0.785 0.133 181.9);
+  --avail-free: #23734a;
+  --avail-partial: #b7791f;
+  --avail-busy: #7b8798;
+  --avail-cleaning: #37688f;
+  --avail-closed: #232b3a;
 }
 
 @theme inline {
@@ -74,6 +85,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-avail-free: var(--avail-free);
+  --color-avail-partial: var(--avail-partial);
+  --color-avail-busy: var(--avail-busy);
+  --color-avail-cleaning: var(--avail-cleaning);
+  --color-avail-closed: var(--avail-closed);
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
@@ -101,4 +117,22 @@
       sans-serif;
     padding-bottom: env(safe-area-inset-bottom);
   }
+}
+
+/* Booked periods are hatched so they differ from free ones without colour (NFR-A11Y-001). */
+@utility bg-hatched-busy {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--avail-busy) 0 5px,
+    color-mix(in srgb, var(--avail-busy) 70%, var(--card)) 5px 8px
+  );
+}
+
+/* Maintenance: diagonal warning stripes. */
+@utility bg-hatched-maintenance {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--warning) 0 4px,
+    color-mix(in srgb, var(--warning) 35%, var(--card)) 4px 8px
+  );
 }

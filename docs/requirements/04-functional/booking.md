@@ -2,9 +2,9 @@
 
 ### FR-BOOK-001 – View availability
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Tenants see availability per resource for a selected day (default: today) within the advance
 window as a timeline – there are no predefined time blocks (BR-015). Free, partially booked

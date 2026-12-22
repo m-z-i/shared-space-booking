@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { CalendarCheck, House, SlidersHorizontal, UserRound, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 
 type Item = {
   to: '/' | '/reservations' | '/profile' | '/admin';
@@ -16,17 +17,20 @@ const ITEMS: Item[] = [
 
 const ADMIN_ITEM: Item = { to: '/admin', labelKey: 'nav.admin', icon: SlidersHorizontal };
 
-type Props = { isAdmin: boolean };
+type Props = { isAdmin: boolean; hideOnMobile?: boolean };
 
 /** Bottom navigation on phones and tablets, side navigation from 1024 px (10-ui-ux-guidelines). */
-export function MainNav({ isAdmin }: Props) {
+export function MainNav({ isAdmin, hideOnMobile = false }: Props) {
   const { t } = useTranslation();
   const items = isAdmin ? [...ITEMS, ADMIN_ITEM] : ITEMS;
 
   return (
     <nav
       aria-label={t('nav.main')}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-24 lg:border-0 lg:bg-transparent lg:pb-0"
+      className={cn(
+        'fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-24 lg:border-0 lg:bg-transparent lg:pb-0',
+        hideOnMobile && 'max-lg:hidden',
+      )}
     >
       <ul className="flex lg:grid lg:gap-1">
         {items.map(({ to, labelKey, icon: Icon }) => (

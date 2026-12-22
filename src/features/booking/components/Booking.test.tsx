@@ -1,0 +1,180 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw/http';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resourcesFixture } from '@/test/fixtures';
+import { server } from '@/test/msw/server';
+import { renderApp, signInAs } from '@/test/render-app';
+
+// Tuesday 2026-12-22, 15:12 in Budapest.
+const NOW = new Date('2026-12-22T14:12:00Z');
+const [treadmill, gym, sauna] = resourcesFixture as [
+  (typeof resourcesFixture)[number],
+  (typeof resourcesFixture)[number],
+  (typeof resourcesFixture)[number],
+];
+
+const occupancyRow = (changes: Record<string, unknown>) => ({
+  kind: 'reservation',
+  resource_id: gym.id,
+  period: '["2026-12-22 14:00:00+00","2026-12-22 15:00:00+00")',
+  reservation_id: crypto.randomUUID(),
+  is_own: false,
+  exclusive: false,
+  party_size: 1,
+  checked_in: false,
+  owner_apartment_code: 'E23',
+  owner_full_name: null,
+  owner_phone: null,
+  owner_email: null,
+  reason: null,
+  ...changes,
+});
+
+function captureBooking(id = 'r-1') {
+  const requests: unknown[] = [];
+  server.use(
+    http.post('*/rest/v1/rpc/create_reservation', async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      requests.push(body);
+      return HttpResponse.json({ id, resource_id: body.p_resource_id });
+    }),
+    http.get('*/rest/v1/reservations', () =>
+      HttpResponse.json({
+        id,
+        resource_id: treadmill.id,
+        period: '["2026-12-22 16:00:00+00","2026-12-22 16:30:00+00")',
+        party_size: 1,
+        exclusive: true,
+      }),
+    ),
+  );
+  return requests;
+}
+
+const user = () => userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
+
+describe('home and booking', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    signInAs();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('[FR-BOOK-001] shows every resource with its state today', async () => {
+    renderApp('/');
+
+    const treadmillCard = await screen.findByRole('link', { name: /Treadmill 1/ });
+    expect(treadmillCard).toHaveTextContent('Free until 10:00 PM');
+    expect(screen.getByRole('link', { name: /Gym/ })).toHaveTextContent('Now 5 / 5 places free');
+    expect(screen.getByRole('link', { name: /Sauna/ })).toHaveTextContent('Bookable from 04:15 PM');
+    expect(screen.getByRole('link', { name: /Swimming pool/ })).toHaveTextContent('Out of season');
+    expect(screen.getByRole('list', { name: 'Legend' })).toHaveTextContent('Partly booked');
+  });
+
+  it('[BR-005] the day picker covers the advance window', async () => {
+    renderApp('/');
+
+    const days = await screen.findByRole('navigation', { name: 'Choose a day' });
+    const links = within(days).getAllByRole('link');
+    expect(links).toHaveLength(31);
+    expect(links[0]).toHaveAttribute('aria-current', 'date');
+    expect(links[0]).toHaveTextContent('Today');
+  });
+
+  it('[FR-BOOK-001] shows owners as their visibility allows and who checked in', async () => {
+    server.use(
+      http.post('*/rest/v1/rpc/get_occupancy', () =>
+        HttpResponse.json([
+          occupancyRow({ owner_apartment_code: 'B12', party_size: 3, checked_in: true }),
+          occupancyRow({ owner_apartment_code: 'A34', owner_full_name: 'Anna Kovács', owner_phone: '+36 30 123 4567' }),
+        ]),
+      ),
+    );
+    renderApp(`/book/${gym.id}`);
+
+    const occupancy = await screen.findByRole('list', { name: 'Occupancy on this day' });
+    expect(occupancy).toHaveTextContent('03:00 PM–04:00 PM1 / 5 places free');
+    expect(occupancy).toHaveTextContent('B12 · 3 people');
+    expect(occupancy).toHaveTextContent('checked in');
+    expect(occupancy).toHaveTextContent('A34 · Anna Kovács');
+    expect(within(occupancy).getByRole('link', { name: '+36 30 123 4567' })).toHaveAttribute(
+      'href',
+      'tel:+36 30 123 4567',
+    );
+  });
+
+  it('[FR-BOOK-002] books a chosen period and shows the confirmation', async () => {
+    const requests = captureBooking();
+    const { router } = renderApp(`/book/${treadmill.id}`);
+
+    const start = await screen.findByLabelText('Start');
+    expect(start).toHaveDisplayValue('03:05 PM');
+    await user().selectOptions(start, '05:00 PM');
+    await user().selectOptions(screen.getByLabelText('End'), '05:30 PM');
+    expect(screen.getByRole('status')).toHaveTextContent('Today 05:00 PM–05:30 PM, 1 place');
+    await user().click(screen.getByRole('button', { name: 'Book' }));
+
+    expect(await screen.findByRole('heading', { name: 'Booked for you' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/booked/r-1');
+    expect(requests).toEqual([
+      {
+        p_resource_id: treadmill.id,
+        p_starts_at: '2026-12-22T16:00:00.000Z',
+        p_ends_at: '2026-12-22T16:30:00.000Z',
+        p_party_size: 1,
+        p_exclusive: true,
+      },
+    ]);
+    expect(screen.getByText('Today 05:00 PM–05:30 PM')).toBeInTheDocument();
+  });
+
+  it('[FR-BOOK-002] shows "just taken" when someone else was faster', async () => {
+    server.use(
+      http.post('*/rest/v1/rpc/create_reservation', () =>
+        HttpResponse.json({ code: 'SSB10', message: 'slot_taken', details: null, hint: null }, { status: 400 }),
+      ),
+    );
+    renderApp(`/book/${treadmill.id}`);
+
+    await user().click(await screen.findByRole('button', { name: 'Book' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sorry, someone just booked this time.');
+  });
+
+  it('[BR-017] shared bookings include guests in the party size', async () => {
+    const requests = captureBooking();
+    renderApp(`/book/${gym.id}`);
+
+    await user().selectOptions(await screen.findByLabelText('Guests'), '2 guests');
+    expect(screen.getByRole('status')).toHaveTextContent('3 places');
+    await user().click(screen.getByRole('button', { name: 'Book' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0]).toMatchObject({ p_party_size: 3, p_exclusive: false });
+  });
+
+  it('[BR-014] the sauna can be booked privately, without guests', async () => {
+    const requests = captureBooking();
+    renderApp(`/book/${sauna.id}`);
+
+    await user().click(await screen.findByRole('radio', { name: 'Private' }));
+    expect(screen.queryByLabelText('Guests')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Start')).toHaveDisplayValue('04:15 PM');
+    await user().click(screen.getByRole('button', { name: 'Book' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0]).toMatchObject({ p_party_size: 1, p_exclusive: true });
+  });
+
+  it('[BR-020] a resource out of season cannot be booked', async () => {
+    renderApp(`/book/${resourcesFixture[3]?.id ?? ''}`);
+
+    const panel = await screen.findByRole('region', { name: 'Book: Swimming pool' });
+    expect(await within(panel).findByText('Out of season')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Book' })).not.toBeInTheDocument();
+  });
+});

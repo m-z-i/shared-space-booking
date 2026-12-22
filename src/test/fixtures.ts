@@ -67,3 +67,13 @@ export const resourcesFixture: Resource[] = [
     sort_order: 80,
   },
 ];
+
+/** Opening hours 06:00–22:00 every day for every fixture resource. */
+export const openingHoursFixture = resourcesFixture.flatMap((resource) =>
+  [1, 2, 3, 4, 5, 6, 7].map((iso_weekday) => ({
+    resource_id: resource.id,
+    iso_weekday,
+    opens_at: '06:00:00',
+    closes_at: '22:00:00',
+  })),
+);

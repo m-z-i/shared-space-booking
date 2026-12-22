@@ -1,4 +1,45 @@
 {
+  "book": {
+    "back": "Vissza",
+    "end": "Befejezés",
+    "guestCount_one": "{{count}} vendég",
+    "guestCount_other": "{{count}} vendég",
+    "guests": "Vendégek",
+    "mode": {
+      "exclusive": "Egyedül",
+      "legend": "Hogyan használnád?",
+      "shared": "Közösen"
+    },
+    "noGuests": "Nincs vendég",
+    "noTime": "Ezen a napon már nincs szabad idő. Válassz másik napot.",
+    "notFound": "Ez a lehetőség nem érhető el.",
+    "occupancy": "Foglaltság ezen a napon",
+    "openHours": "{{day}}, nyitva {{hours}}",
+    "owner": {
+      "checkedIn": "bejelentkezett",
+      "party_one": "{{count}} fő",
+      "party_other": "{{count}} fő",
+      "you": "Te"
+    },
+    "places_one": "{{count}} hely",
+    "places_other": "{{count}} hely",
+    "private": "csak neked",
+    "row": {
+      "booked": "Foglalt",
+      "cleaning": "Takarítás",
+      "free": "Szabad",
+      "full": "Betelt",
+      "maintenance": "Karbantartás",
+      "maintenanceReason": "Karbantartás: {{reason}}",
+      "people_one": "{{count}} fő",
+      "people_other": "{{count}} fő",
+      "placesFree": "{{free}} / {{capacity}} hely szabad"
+    },
+    "start": "Kezdés",
+    "submit": "Foglalás",
+    "title": "{{resource}} foglalása",
+    "titleFallback": "Foglalás"
+  },
   "bookingMode": {
     "exclusive": "Egyéni használat",
     "exclusiveOrShared": "Saját vagy közös használat, legfeljebb {{places}} fő",
@@ -12,11 +53,50 @@
     "outdoor": "Kültér",
     "space": "Helyiségek"
   },
+  "confirmation": {
+    "bookMore": "Másik foglalás",
+    "info": "Ha mégsem jössz, mondd le a Foglalásaim oldalon, hogy más használhassa.",
+    "myReservations": "Foglalásaim",
+    "notFound": "Ez a foglalás nem található.",
+    "party_one": "{{count}} hely",
+    "party_other": "{{count}} hely: te és a vendégeid",
+    "title": "Lefoglaltuk neked"
+  },
+  "days": {
+    "earlier": "Korábbi napok",
+    "label": "Nap kiválasztása",
+    "later": "Későbbi napok",
+    "today": "Ma"
+  },
   "home": {
-    "subtitle": "Válassz egy helyet a szabad időpontokhoz.",
     "title": "Mit szeretnél lefoglalni?"
+  },
+  "legend": {
+    "cleaning": "Takarítás",
+    "closed": "Zárva",
+    "free": "Szabad",
+    "full": "Foglalt",
+    "label": "Jelmagyarázat",
+    "maintenance": "Karbantartás",
+    "partial": "Részben foglalt"
   },
   "resources": {
     "empty": "Jelenleg nincs foglalható hely."
+  },
+  "status": {
+    "bookedUntil": "Foglalt {{time}}-ig",
+    "cleaningUntil": "Takarítás {{time}}-ig",
+    "closed": "Ezen a napon zárva",
+    "closedNow": "Mára bezárt",
+    "freeFrom": "{{time}}-tól foglalható",
+    "freeUntil": "Szabad {{time}}-ig",
+    "maintenance": "Karbantartás {{time}}-ig",
+    "maintenanceReason": "Karbantartás {{time}}-ig: {{reason}}",
+    "noFreeTime": "Ezen a napon nincs szabad idő",
+    "notYetBookable": "{{date}} óta foglalható",
+    "openNow_one": "Nyitva, most {{count}} fő",
+    "openNow_other": "Nyitva, most {{count}} fő",
+    "outOfSeason": "Szezonon kívül",
+    "placesNow": "Most {{free}} / {{capacity}} hely szabad"
   }
 }
