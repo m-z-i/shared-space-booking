@@ -802,6 +802,7 @@ export type Database = {
         };
       };
       dispatch_due_notifications: { Args: Record<PropertyKey, never>; Returns: boolean };
+      email_password_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       emails_sent_today: { Args: Record<PropertyKey, never>; Returns: number };
       enqueue_reservation_notifications: { Args: { p_reservation_id: string }; Returns: undefined };
       extend_reservation: {
@@ -827,6 +828,20 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      get_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          apartment_code: string;
+          email: string;
+          full_name: string;
+          id: string;
+          locale: string;
+          phone: string;
+          profile_public: boolean;
+          role: Database['public']['Enums']['app_role'];
+          theme: string;
+        }[];
       };
       get_occupancy: {
         Args: { p_from: string; p_resource_id?: string; p_to: string };
