@@ -3,7 +3,9 @@
   "actions": {
     "calendar": "Naptárba",
     "cancel": "Lemondás",
+    "checkIn": "Bejelentkezés",
     "end": "Befejezés",
+    "extend": "Hosszabbítás",
     "modify": "Módosítás"
   },
   "bookSomething": "Foglalok valamit",
@@ -18,6 +20,10 @@
     "done": "Lemondtad a foglalást. Az idő újra szabad mások számára.",
     "keep": "Megtartom",
     "title": "Lemondod a foglalást?"
+  },
+  "checkIn": {
+    "at": "Bejelentkeztél {{time}}-kor",
+    "done": "Bejelentkeztél: {{resource}}."
   },
   "current": "Aktuális és közelgő",
   "dialog": {
@@ -39,6 +45,16 @@
     "keep": "Még maradok",
     "title": "Befejezed most?"
   },
+  "extend": {
+    "busy": "{{time}}-tól foglalt.",
+    "closes": "{{time}}-kor zár.",
+    "confirm": "Meghosszabbítom",
+    "done": "{{resource}}: meghosszabbítva {{time}}-ig.",
+    "legend": "Mennyivel?",
+    "maxDuration": "Legfeljebb {{duration}} időtartamra foglalható.",
+    "option": "+{{minutes}} perc, {{time}}-ig",
+    "title": "Meghosszabbítod?"
+  },
   "modify": {
     "day": "Nap",
     "done": "Módosítottad a foglalást.",
@@ -47,6 +63,12 @@
     "noTime": "Ezen a napon nincs szabad idő ehhez a foglaláshoz.",
     "save": "Mentés",
     "title": "Módosítod a foglalást?"
+  },
+  "now": {
+    "all": "Foglalásaim",
+    "next": "Következő foglalásod",
+    "running": "Most tart",
+    "until": "{{resource}}, {{time}}-ig"
   },
   "past": "Elmúlt 30 nap",
   "pastEmpty": "Az elmúlt 30 napban nem volt foglalásod.",

@@ -18,6 +18,7 @@ const row = z.object({
   party_size: z.number(),
   exclusive: z.boolean(),
   status: z.enum(['booked', 'checked_in', 'completed', 'cancelled']),
+  checked_in_at: z.string().nullable(),
 });
 
 export function parseReservations(rows: unknown): MyReservation[] {
@@ -36,6 +37,7 @@ export function parseReservations(rows: unknown): MyReservation[] {
               partySize: r.party_size,
               exclusive: r.exclusive,
               status: r.status,
+              checkedInAt: r.checked_in_at ? new Date(r.checked_in_at) : null,
             },
           ]
         : [];
@@ -52,7 +54,7 @@ export async function fetchMyReservations(now = new Date()): Promise<MyReservati
   const from = new Date(now.getTime() - PAST_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await requireSupabase()
     .from('reservations')
-    .select('id, resource_id, period, party_size, exclusive, status')
+    .select('id, resource_id, period, party_size, exclusive, status, checked_in_at')
     .eq('user_id', session.user.id)
     .overlaps('period', `[${from},)`)
     .limit(500);
@@ -113,4 +115,31 @@ export async function modifyReservation(change: ReservationChange): Promise<void
 export function useModifyReservationMutation() {
   const invalidate = useInvalidateAfterChange();
   return useMutation({ mutationFn: modifyReservation, onSettled: invalidate });
+}
+
+/** Optional check-in during the reservation; no location is used (FR-CHK-002, BR-010, ADR-0011). */
+export async function checkIn(reservationId: string): Promise<void> {
+  const { error } = await requireSupabase().rpc('check_in', { p_reservation_id: reservationId });
+  if (error) throw error;
+}
+
+export function useCheckInMutation() {
+  const invalidate = useInvalidateAfterChange();
+  return useMutation({ mutationFn: checkIn, onSettled: invalidate });
+}
+
+export type Extension = { reservationId: string; minutes: number };
+
+/** Move the end later; same reservation, start, party and mode (FR-BOOK-010, BR-023). */
+export async function extendReservation(extension: Extension): Promise<void> {
+  const { error } = await requireSupabase().rpc('extend_reservation', {
+    p_reservation_id: extension.reservationId,
+    p_minutes: extension.minutes,
+  });
+  if (error) throw error;
+}
+
+export function useExtendReservationMutation() {
+  const invalidate = useInvalidateAfterChange();
+  return useMutation({ mutationFn: extendReservation, onSettled: invalidate });
 }

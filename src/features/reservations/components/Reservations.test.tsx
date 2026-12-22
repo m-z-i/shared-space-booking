@@ -21,6 +21,7 @@ const row = (id: string, resourceId: string, from: string, to: string, changes: 
   party_size: 1,
   exclusive: false,
   status: 'booked',
+  checked_in_at: null,
   ...changes,
 });
 
@@ -40,7 +41,8 @@ function mockReservations(rows: unknown[] = [RUNNING, UPCOMING, PAST, CANCELLED]
     }),
     http.post('*/rest/v1/rpc/:name', async ({ params, request }) => {
       const name = String(params.name);
-      if (!['cancel_reservation', 'check_out', 'modify_reservation'].includes(name)) return undefined;
+      if (!['cancel_reservation', 'check_out', 'modify_reservation', 'check_in', 'extend_reservation'].includes(name))
+        return undefined;
       calls.push({ rpc: name, body: await request.json() });
       return HttpResponse.json({ id: 'x' });
     }),
@@ -248,6 +250,114 @@ describe('my reservations', () => {
     expect(ics).toContain('UID:up-1@shared-space-booking');
     expect(ics).toContain('SUMMARY:Gym space');
     click.mockRestore();
+  });
+});
+
+describe('running reservation: check in, extend, end', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    signInAs();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('[FR-CHK-002] home shows the running booking; checking in is optional and shows the time', async () => {
+    const running = { ...RUNNING, status: 'booked' };
+    const { calls } = mockReservations([running, UPCOMING]);
+    server.use(
+      http.post('*/rest/v1/rpc/check_in', async ({ request }) => {
+        calls.push({ rpc: 'check_in', body: await request.json() });
+        Object.assign(running, { status: 'checked_in', checked_in_at: '2026-12-22T14:12:00Z' });
+        return HttpResponse.json({ id: 'run-1' });
+      }),
+    );
+    renderApp('/');
+
+    const banner = await screen.findByRole('region', { name: 'Running now' });
+    expect(banner).toHaveTextContent('Treadmill 1, until 03:45 PM');
+    const buttons = within(banner).getAllByRole('button');
+    expect(buttons.map((b) => b.textContent)).toEqual(['Check in', 'Extend', 'End now']);
+
+    await user().click(within(banner).getByRole('button', { name: 'Check in' }));
+
+    expect(await within(banner).findByText('Checked in at 03:12 PM')).toBeInTheDocument();
+    expect(within(banner).queryByRole('button', { name: 'Check in' })).not.toBeInTheDocument();
+    expect(within(banner).getByRole('button', { name: 'Extend' })).toHaveFocus();
+    expect(calls).toEqual([{ rpc: 'check_in', body: { p_reservation_id: 'run-1' } }]);
+  });
+
+  it('[FR-BOOK-003] home shows the next booking when nothing is running', async () => {
+    mockReservations([UPCOMING]);
+    renderApp('/');
+
+    const next = await screen.findByRole('region', { name: 'Next booking' });
+    expect(next).toHaveTextContent('Gym space, Today 05:00 PM–06:00 PM');
+    expect(within(next).getByRole('link', { name: 'My reservations' })).toHaveAttribute('href', '/reservations');
+  });
+
+  it('[FR-BOOK-010] extends a running reservation; options over the max duration are disabled with the reason', async () => {
+    const { calls } = mockReservations();
+    renderApp('/reservations');
+
+    await user().click(await screen.findByRole('button', { name: 'Extend: Treadmill 1' }));
+    const dialog = screen.getByRole('dialog', { name: 'Extend it?' });
+    const plus15 = await within(dialog).findByRole('radio', { name: '+15 min, until 04:00 PM' });
+    expect(plus15).toBeChecked();
+    const plus30 = within(dialog).getByRole('radio', { name: '+30 min, until 04:15 PM' });
+    expect(plus30).toBeDisabled();
+    expect(plus30).toHaveAccessibleDescription('It can be booked for at most 1 hour.');
+
+    await user().click(within(dialog).getByRole('button', { name: 'Extend' }));
+
+    expect(await screen.findByText('Treadmill 1 extended until 04:00 PM.')).toBeInTheDocument();
+    expect(calls).toEqual([{ rpc: 'extend_reservation', body: { p_reservation_id: 'run-1', p_minutes: 15 } }]);
+  });
+
+  it('[BR-023] an extension into a booked period is not offered', async () => {
+    mockReservations();
+    server.use(
+      http.post('*/rest/v1/rpc/get_occupancy', () =>
+        HttpResponse.json(
+          [
+            { id: 'up-1', places: 2, from: '16:00', to: '17:00' },
+            { id: 'other', places: 4, from: '17:15', to: '18:00' },
+          ].map((r) => ({
+            kind: 'reservation',
+            resource_id: gym.id,
+            period: `["2026-12-22 ${r.from}:00+00","2026-12-22 ${r.to}:00+00")`,
+            reservation_id: r.id,
+            is_own: r.id === 'up-1',
+            exclusive: false,
+            party_size: r.places,
+            checked_in: false,
+            owner_apartment_code: null,
+            owner_full_name: null,
+            owner_phone: null,
+            owner_email: null,
+            reason: null,
+          })),
+        ),
+      ),
+    );
+    renderApp('/reservations');
+
+    await user().click(await screen.findByRole('button', { name: 'Extend: Gym space' }));
+    const dialog = screen.getByRole('dialog', { name: 'Extend it?' });
+    expect(await within(dialog).findByRole('radio', { name: '+15 min, until 06:15 PM' })).toBeChecked();
+    const plus30 = within(dialog).getByRole('radio', { name: '+30 min, until 06:30 PM' });
+    expect(plus30).toBeDisabled();
+    expect(plus30).toHaveAccessibleDescription(/Booked from 06:15 PM\./);
+  });
+
+  it('[FR-CHK-002] a checked-in reservation shows when it was checked in', async () => {
+    mockReservations([{ ...RUNNING, checked_in_at: '2026-12-22T14:03:00Z' }]);
+    renderApp('/reservations');
+
+    const card = await screen.findByRole('article');
+    expect(card).toHaveTextContent('Checked in at 03:03 PM');
+    expect(within(card).queryByRole('button', { name: /Check in/ })).not.toBeInTheDocument();
   });
 });
 
