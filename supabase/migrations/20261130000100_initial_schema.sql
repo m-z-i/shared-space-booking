@@ -248,6 +248,20 @@ create table public.maintenance_windows (
 create index maintenance_windows_resource_period_idx
   on public.maintenance_windows using gist (resource_id, period);
 
+-- Recurring weekly cleaning windows (local time)           FR-RES-006, BR-016
+create table public.resource_cleaning_windows (
+  id          uuid primary key default gen_random_uuid(),
+  resource_id uuid not null references public.resources (id) on delete cascade,
+  iso_weekday smallint not null check (iso_weekday between 1 and 7),
+  starts_at   time not null,
+  ends_at     time not null,
+  created_at  timestamptz not null default now(),
+  constraint resource_cleaning_windows_time_chk check (ends_at > starts_at)
+);
+
+create index resource_cleaning_windows_resource_day_idx
+  on public.resource_cleaning_windows (resource_id, iso_weekday);
+
 -- ---------------------------------------------------------------------------
 -- Reservations                          FR-BOOK-*, FR-CHK-*, ADR-0006, ADR-0011
 -- Check-in is optional and stores only whether/when; no location data (NFR-PRIV-002).
@@ -371,6 +385,8 @@ create trigger settings_audit after update on public.settings
   for each row execute function public.audit_row_change();
 create trigger maintenance_windows_audit after insert or update or delete on public.maintenance_windows
   for each row execute function public.audit_row_change();
+create trigger resource_cleaning_windows_audit after insert or update or delete on public.resource_cleaning_windows
+  for each row execute function public.audit_row_change();
 
 -- ---------------------------------------------------------------------------
 -- Whitelist integrity                                    FR-WL-004, BR-012
@@ -461,6 +477,7 @@ alter table public.profiles enable row level security;
 alter table public.resources enable row level security;
 alter table public.resource_opening_hours enable row level security;
 alter table public.maintenance_windows enable row level security;
+alter table public.resource_cleaning_windows enable row level security;
 alter table public.reservations enable row level security;
 alter table public.push_subscriptions enable row level security;
 alter table public.notification_outbox enable row level security;
@@ -511,6 +528,12 @@ grant select, insert, update, delete on public.maintenance_windows to authentica
 create policy maintenance_select on public.maintenance_windows for select to authenticated
   using (public.is_allowed());
 create policy maintenance_admin_write on public.maintenance_windows for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+grant select, insert, update, delete on public.resource_cleaning_windows to authenticated;
+create policy cleaning_windows_select on public.resource_cleaning_windows for select to authenticated
+  using (public.is_allowed());
+create policy cleaning_windows_admin_write on public.resource_cleaning_windows for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
 -- reservations: read own (admins all); writes only through RPC (ADR-0006)

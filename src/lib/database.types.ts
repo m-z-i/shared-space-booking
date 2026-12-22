@@ -336,6 +336,42 @@ export type Database = {
           },
         ];
       };
+      resource_cleaning_windows: {
+        Row: {
+          created_at: string;
+          ends_at: string;
+          id: string;
+          iso_weekday: number;
+          resource_id: string;
+          starts_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ends_at: string;
+          id?: string;
+          iso_weekday: number;
+          resource_id: string;
+          starts_at: string;
+        };
+        Update: {
+          created_at?: string;
+          ends_at?: string;
+          id?: string;
+          iso_weekday?: number;
+          resource_id?: string;
+          starts_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'resource_cleaning_windows_resource_id_fkey';
+            columns: ['resource_id'];
+            isOneToOne: false;
+            referencedRelation: 'resources';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       resource_opening_hours: {
         Row: {
           closes_at: string;

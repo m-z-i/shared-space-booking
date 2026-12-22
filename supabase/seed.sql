@@ -94,3 +94,10 @@ select r.id, d.iso_weekday, h.opens_at, h.closes_at
     ('pool', '08:00', '20:00')
   ) as h(key, opens_at, closes_at) on h.key = r.key
   cross join generate_series(1, 7) as d(iso_weekday);
+
+-- Cleaning windows (FR-RES-006): gym Monday 09:00-09:30, sauna Monday 13:00-14:00
+insert into public.resource_cleaning_windows (resource_id, iso_weekday, starts_at, ends_at)
+select r.id, 1, c.starts_at, c.ends_at
+  from public.resources r
+  join (values ('gym', '09:00'::time, '09:30'::time), ('sauna', '13:00', '14:00')) as c(key, starts_at, ends_at)
+    on c.key = r.key;
