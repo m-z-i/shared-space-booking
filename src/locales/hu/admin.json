@@ -303,10 +303,11 @@
     "signIn": "Belépés",
     "system": "Rendszer",
     "timezone": "Időzóna",
-    "timezoneHint": "Minden időpont ebben az időzónában látszik. Itt nem módosítható.",
+    "timezoneHint": "Minden időpont ebben az időzónában látszik. A nyitvatartás, a takarítási idők és a szezon helyi idők, és változáskor nem tolódnak el: váltás után ellenőrizd őket.",
     "title": "Beállítások",
     "validation": {
-      "range": "{{min}} és {{max}} közötti egész számot adj meg."
+      "range": "{{min}} és {{max}} közötti egész számot adj meg.",
+      "timezone": "Válassz időzónát a listából."
     }
   },
   "windows": {

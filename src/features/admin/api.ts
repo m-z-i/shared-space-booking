@@ -138,7 +138,7 @@ export function useSettingsQuery() {
 }
 
 /** Global settings; admins only (RLS), every change audited (FR-ADM-003, FR-ADM-004). */
-export async function updateSettings(patch: Omit<AdminSettings, 'timezone'>): Promise<void> {
+export async function updateSettings(patch: AdminSettings): Promise<void> {
   const { error } = await requireSupabase().from('settings').update(patch).eq('id', true);
   if (error) throw error;
 }

@@ -31,5 +31,6 @@
   "SSB31": "The new owner must be another active resident who has already signed in.",
   "SSB32": "This resident is not on the list or is already inactive.",
   "duplicateEmail": "This e-mail address is already on the list.",
-  "generic": "Something went wrong. Please try again."
+  "generic": "Something went wrong. Please try again.",
+  "SSB33": "Unknown timezone. Choose one from the list."
 }

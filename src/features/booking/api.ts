@@ -42,6 +42,21 @@ export async function fetchBookingSettings(): Promise<BookingSettings> {
   };
 }
 
+/** The complex timezone from settings (FR-ADM-003). */
+export async function fetchComplexTimezone(): Promise<string> {
+  const { data, error } = await requireSupabase().from('settings').select('timezone').single();
+  if (error) throw error;
+  return data.timezone;
+}
+
+export function useComplexTimezoneQuery() {
+  return useQuery({
+    queryKey: [...bookingKeys.settings(), 'timezone'],
+    queryFn: fetchComplexTimezone,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 export function useBookingSettingsQuery() {
   return useQuery({ queryKey: bookingKeys.settings(), queryFn: fetchBookingSettings, staleTime: 5 * 60 * 1000 });
 }

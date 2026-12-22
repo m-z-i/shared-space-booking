@@ -303,10 +303,11 @@
     "signIn": "Inicio de sesión",
     "system": "Sistema",
     "timezone": "Zona horaria",
-    "timezoneHint": "Todas las horas se muestran en esta zona. No se puede cambiar aquí.",
+    "timezoneHint": "Todas las horas se muestran en esta zona. El horario, las franjas de limpieza y las temporadas son horas locales y no se desplazan al cambiarla: revísalos después.",
     "title": "Ajustes",
     "validation": {
-      "range": "Introduce un número entero del {{min}} al {{max}}."
+      "range": "Introduce un número entero del {{min}} al {{max}}.",
+      "timezone": "Elige una zona horaria de la lista."
     }
   },
   "windows": {

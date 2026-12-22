@@ -184,12 +184,12 @@ describe('Admin operations', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('[FR-ADM-003] saves global limits and sign-in options; timezone is read-only', async () => {
+  it('[FR-ADM-003] saves global limits, sign-in options and the timezone', async () => {
     const calls = adminApi();
     renderApp('/admin/settings');
 
     const upcoming = await screen.findByLabelText('Upcoming reservations per person, at most');
-    expect(screen.getByLabelText('Timezone')).toHaveAttribute('readonly');
+    expect(screen.getByLabelText('Timezone')).toHaveValue('Europe/Budapest');
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 
     await userEvent.clear(upcoming);
@@ -201,6 +201,7 @@ describe('Admin operations', () => {
     await userEvent.clear(upcoming);
     await userEvent.type(upcoming, '5');
     await userEvent.click(screen.getByRole('switch', { name: /E-mail \+ password/ }));
+    await userEvent.selectOptions(screen.getByLabelText('Timezone'), 'Europe/Lisbon');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(calls.patches).toHaveLength(1));
@@ -210,6 +211,7 @@ describe('Admin operations', () => {
       waitlist_offer_minutes: 30,
       email_daily_budget: 100,
       email_password_enabled: true,
+      timezone: 'Europe/Lisbon',
     });
     expect(new URLSearchParams(calls.patches[0]?.query).get('id')).toBe('eq.true');
     expect(await screen.findByRole('status')).toHaveTextContent('Saved.');

@@ -303,10 +303,11 @@
     "signIn": "Anmeldung",
     "system": "System",
     "timezone": "Zeitzone",
-    "timezoneHint": "Alle Zeiten werden in dieser Zeitzone angezeigt. Hier nicht änderbar.",
+    "timezoneHint": "Alle Zeiten werden in dieser Zeitzone angezeigt. Öffnungszeiten, Reinigungszeiten und Saisons sind Ortszeiten und verschieben sich bei einer Änderung nicht: Prüfe sie danach.",
     "title": "Einstellungen",
     "validation": {
-      "range": "Gib eine ganze Zahl von {{min}} bis {{max}} ein."
+      "range": "Gib eine ganze Zahl von {{min}} bis {{max}} ein.",
+      "timezone": "Wähle eine Zeitzone aus der Liste."
     }
   },
   "windows": {

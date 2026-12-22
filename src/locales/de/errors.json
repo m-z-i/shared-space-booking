@@ -31,5 +31,6 @@
   "SSB31": "Neuer Inhaber muss ein anderer aktiver Bewohner sein, der sich schon angemeldet hat.",
   "SSB32": "Dieser Bewohner ist nicht auf der Liste oder bereits inaktiv.",
   "duplicateEmail": "Diese E-Mail-Adresse steht schon auf der Liste.",
-  "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+  "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+  "SSB33": "Unbekannte Zeitzone. Wähle eine aus der Liste."
 }

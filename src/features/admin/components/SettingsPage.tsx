@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { FormAlert } from '@/components/ui/form-alert';
+import { SelectField } from '@/components/ui/select-field';
 import { SwitchRow } from '@/components/ui/switch-row';
 import { TextField } from '@/components/ui/text-field';
 import { rpcErrorKey } from '@/lib/rpc-errors';
@@ -34,7 +35,14 @@ const toValues = (s: AdminSettings): SettingsValues => ({
   waitlist_offer_minutes: String(s.waitlist_offer_minutes),
   email_daily_budget: String(s.email_daily_budget),
   email_password_enabled: s.email_password_enabled,
+  timezone: s.timezone,
 });
+
+/** IANA zones the browser knows, with the stored one kept even if it is missing from the list. */
+function timezoneOptions(current: string): string[] {
+  const zones = Intl.supportedValuesOf('timeZone');
+  return zones.includes(current) ? zones : [current, ...zones];
+}
 
 function SettingsForm({ settings }: { settings: AdminSettings }) {
   const { t } = useTranslation(['admin', 'errors']);
@@ -101,12 +109,18 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
           <legend className="mb-2 text-lg font-semibold">{t('admin:settings.system')}</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField {...numberField('email_daily_budget')} hint={t('admin:settings.emailBudgetHint')} />
-            <TextField
+            <SelectField
               label={t('admin:settings.timezone')}
               hint={t('admin:settings.timezoneHint')}
-              value={settings.timezone}
-              readOnly
-            />
+              error={errors.timezone ? t('admin:settings.validation.timezone') : undefined}
+              {...form.register('timezone')}
+            >
+              {timezoneOptions(settings.timezone).map((zone) => (
+                <option key={zone} value={zone}>
+                  {zone}
+                </option>
+              ))}
+            </SelectField>
           </div>
         </fieldset>
 

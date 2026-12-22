@@ -19,7 +19,12 @@ export const handlers = [
   http.get('*/rest/v1/resources', () => HttpResponse.json(resourcesFixture)),
   http.get('*/rest/v1/resource_opening_hours', () => HttpResponse.json(openingHoursFixture)),
   http.get('*/rest/v1/settings', () =>
-    HttpResponse.json({ time_step_minutes: 5, booking_grace_minutes: 10, max_future_bookings: 3 }),
+    HttpResponse.json({
+      time_step_minutes: 5,
+      booking_grace_minutes: 10,
+      max_future_bookings: 3,
+      timezone: 'Europe/Budapest',
+    }),
   ),
   http.post('*/rest/v1/rpc/get_occupancy', () => HttpResponse.json([])),
   http.get('*/rest/v1/reservations', () => HttpResponse.json([])),

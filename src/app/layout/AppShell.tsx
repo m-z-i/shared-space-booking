@@ -1,8 +1,10 @@
 import { Outlet, useMatches, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { signOutRevoked, useAccount } from '@/features/auth/api';
+import { useComplexTimezoneQuery } from '@/features/booking/api';
 import { updateProfile } from '@/features/profile/api';
 import { useProfilePreferences } from '@/features/profile/use-profile-preferences';
+import { complexTimezone, setComplexTimezone } from '@/lib/datetime';
 import { cn } from '@/lib/utils';
 import { Brand } from './Brand';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -14,6 +16,8 @@ export function AppShell() {
   const navigate = useNavigate();
   const revoked = account.isSuccess && account.data === null;
   useProfilePreferences(account.data);
+  // Times follow the complex timezone from settings; pages re-render when an admin changes it (FR-ADM-003).
+  const timezone = setComplexTimezone(useComplexTimezoneQuery().data ?? complexTimezone());
   const fullScreenOnMobile = useMatches({ select: (matches) => matches.some((m) => m.staticData.fullScreenOnMobile) });
 
   // Whitelist entry removed or deactivated while the app is open (FR-AUTH-003).
@@ -38,7 +42,7 @@ export function AppShell() {
       <div className="mx-auto w-full max-w-6xl flex-1 px-4 lg:grid lg:grid-cols-[180px_minmax(0,1fr)] lg:items-start lg:gap-7 lg:pt-7">
         <MainNav isAdmin={account.data?.role === 'admin'} hideOnMobile={fullScreenOnMobile} />
         <main id="main" className={cn('min-w-0 pt-6 lg:pt-0 lg:pb-8', fullScreenOnMobile ? 'pb-8' : 'pb-28')}>
-          <Outlet />
+          <Outlet key={timezone} />
         </main>
       </div>
     </>

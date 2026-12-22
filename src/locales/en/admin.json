@@ -303,10 +303,11 @@
     "signIn": "Sign-in",
     "system": "System",
     "timezone": "Timezone",
-    "timezoneHint": "All times are shown in this timezone. It cannot be changed here.",
+    "timezoneHint": "All times are shown in this timezone. Opening hours, cleaning windows and seasons are local times and do not move when it changes: check them after a change.",
     "title": "Settings",
     "validation": {
-      "range": "Enter a whole number from {{min}} to {{max}}."
+      "range": "Enter a whole number from {{min}} to {{max}}.",
+      "timezone": "Choose a timezone from the list."
     }
   },
   "windows": {

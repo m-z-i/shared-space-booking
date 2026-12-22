@@ -31,5 +31,6 @@
   "SSB31": "Az új tulajdonos csak másik, aktív lakó lehet, aki már belépett.",
   "SSB32": "Ez a lakó nincs a listán, vagy már inaktív.",
   "duplicateEmail": "Ez az e-mail-cím már szerepel a listán.",
-  "generic": "Hiba történt. Kérjük, próbáld újra."
+  "generic": "Hiba történt. Kérjük, próbáld újra.",
+  "SSB33": "Ismeretlen időzóna. Válassz a listából."
 }

@@ -303,10 +303,11 @@
     "signIn": "Connexion",
     "system": "Système",
     "timezone": "Fuseau horaire",
-    "timezoneHint": "Toutes les heures sont affichées dans ce fuseau. Non modifiable ici.",
+    "timezoneHint": "Toutes les heures sont affichées dans ce fuseau. Les horaires, créneaux de nettoyage et saisons sont des heures locales et ne bougent pas en cas de changement : vérifiez-les ensuite.",
     "title": "Paramètres",
     "validation": {
-      "range": "Saisissez un nombre entier de {{min}} à {{max}}."
+      "range": "Saisissez un nombre entier de {{min}} à {{max}}.",
+      "timezone": "Choisissez un fuseau horaire dans la liste."
     }
   },
   "windows": {

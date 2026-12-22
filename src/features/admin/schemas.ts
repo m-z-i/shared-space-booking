@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidTimezone } from '@/lib/datetime';
 
 // Kept apart from model.ts so zod loads only with the admin pages (NFR-PERF-002).
 // Same limits as the `settings` check constraints (FR-ADM-003). Messages: `admin` namespace keys.
@@ -16,6 +17,7 @@ export const settingsSchema = z.object({
   waitlist_offer_minutes: intIn(5, 240),
   email_daily_budget: intIn(0, 10000),
   email_password_enabled: z.boolean(),
+  timezone: z.string().refine(isValidTimezone, 'settings.validation.timezone'),
 });
 
 export type SettingsValues = z.input<typeof settingsSchema>;

@@ -1,4 +1,4 @@
-import { localDay, minutesIntoDay } from '@/lib/datetime';
+import { localDay, minutesIntoDay, complexTimezone } from '@/lib/datetime';
 
 export type ReservationStatus = 'booked' | 'checked_in' | 'completed' | 'cancelled';
 
@@ -59,7 +59,7 @@ export function googleCalendarUrl(event: Omit<CalendarEvent, 'uid'>): string {
     action: 'TEMPLATE',
     text: event.title,
     dates: `${utcStamp(event.start)}/${utcStamp(event.end)}`,
-    ctz: 'Europe/Budapest',
+    ctz: complexTimezone(),
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }

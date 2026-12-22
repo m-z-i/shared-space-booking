@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  complexTimezone,
+  DEFAULT_TIMEZONE,
   formatTime,
   formatTimeRange,
   isoWeekday,
   localDay,
   minutesIntoDay,
   parseTstzRange,
+  setComplexTimezone,
   timeOfDayMinutes,
   toTstzRange,
   zonedDate,
@@ -73,5 +76,22 @@ describe('local calendar math (Europe/Budapest)', () => {
     expect(isoWeekday('2026-12-27')).toBe(7);
     expect(timeOfDayMinutes('06:30:00')).toBe(390);
     expect(timeOfDayMinutes('24:00:00')).toBe(1440);
+  });
+});
+
+describe('complex timezone set by admins', () => {
+  it('[FR-ADM-003] formats times and days in the timezone from settings', () => {
+    const instant = new Date('2026-12-22T23:30:00Z');
+    try {
+      expect(localDay(instant)).toBe('2026-12-23');
+      expect(setComplexTimezone('Europe/London')).toBe('Europe/London');
+      expect(localDay(instant)).toBe('2026-12-22');
+      expect(formatTime(instant, 'en-GB')).toBe('23:30');
+      expect(zonedDate('2026-12-22', 0)).toEqual(new Date('2026-12-22T00:00:00Z'));
+      expect(setComplexTimezone('Mars/Olympus')).toBe('Europe/London');
+    } finally {
+      setComplexTimezone(DEFAULT_TIMEZONE);
+    }
+    expect(complexTimezone()).toBe('Europe/Budapest');
   });
 });
