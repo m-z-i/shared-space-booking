@@ -27,7 +27,7 @@ Users also choose language and theme and manage notification preferences (FR-NOT
 UI available in **Hungarian (default), English, German, French, Spanish**. Initial language is
 detected from the browser, falling back to Hungarian; the user's choice is stored in the profile and
 used for e-mails and push texts. Dates, times and numbers use the locale's format; times are always
-shown in the complex timezone (Europe/Budapest).
+shown in the complex timezone (`settings.timezone`, default Europe/Budapest).
 
 **Acceptance criteria**
 

@@ -1,6 +1,139 @@
 {
-  "actions": { "add": "Hozzáadás", "cancel": "Mégsem", "edit": "Szerkesztés", "save": "Mentés" },
-  "nav": { "label": "Kezelés részei", "residents": "Lakók", "resources": "Terek" },
+  "actions": {
+    "add": "Hozzáadás",
+    "cancel": "Mégsem",
+    "edit": "Szerkesztés",
+    "save": "Mentés"
+  },
+  "audit": {
+    "change": "{{field}}: {{before}} → {{after}}",
+    "columns": {
+      "detail": "Részlet",
+      "what": "Mi változott",
+      "when": "Mikor",
+      "who": "Ki"
+    },
+    "empty": "Még nincs változás.",
+    "fields": {
+      "active": "aktív",
+      "advance_days": "napokkal előre",
+      "apartment_code": "lakáskód",
+      "booking_mode": "foglalás módja",
+      "capacity": "férőhely",
+      "category": "kategória",
+      "description": "leírás",
+      "email_daily_budget": "e-mail naponta",
+      "email_password_enabled": "e-mail + jelszó",
+      "label": "megjegyzés",
+      "lead_minutes": "előkészítési idő",
+      "max_future_bookings": "jövőbeli foglalás",
+      "max_minutes": "leghosszabb",
+      "max_per_resource_per_day": "naponta helyenként",
+      "min_minutes": "legrövidebb",
+      "name": "név",
+      "note": "jegyzet",
+      "role": "szerep",
+      "season_end": "szezon vége",
+      "season_start": "szezon kezdete",
+      "sort_order": "sorrend",
+      "timezone": "időzóna",
+      "waitlist_offer_minutes": "ajánlat perc"
+    },
+    "info": "12 hónapig őrizzük, és nem módosítható.",
+    "kinds": {
+      "accountDeleted": "Fiók törölve",
+      "cleaningAdded": "Takarítás felvéve",
+      "cleaningRemoved": "Takarítás törölve",
+      "maintenanceAdded": "Karbantartás felvéve",
+      "maintenanceRemoved": "Karbantartás törölve",
+      "openingHoursChanged": "Nyitvatartás módosítva",
+      "other": "{{entity}}: {{action}}",
+      "reservationCancelled": "Foglalás lemondva",
+      "reservationsTransferred": "Foglalások átadva",
+      "residentAdded": "Lakó felvéve",
+      "residentChanged": "Lakó módosítva",
+      "residentRemoved": "Lakó törölve",
+      "resourceAdded": "Hely felvéve",
+      "resourceChanged": "Hely módosítva",
+      "resourceRemoved": "Hely törölve",
+      "settingsChanged": "Beállítások módosítva"
+    },
+    "more": "Régebbi bejegyzések",
+    "system": "Rendszer",
+    "title": "Változásnapló",
+    "unknownUser": "Törölt felhasználó"
+  },
+  "nav": {
+    "label": "Kezelés részei",
+    "overview": "Áttekintés",
+    "reservations": "Foglalások",
+    "residents": "Lakók",
+    "resources": "Terek",
+    "settings": "Beállítások"
+  },
+  "overview": {
+    "backupFailed": "Sikertelen, {{time}}",
+    "backupNone": "Még nincs rögzített mentés",
+    "backupOk": "Sikeres, {{time}}",
+    "busyUntil": "{{who}}, {{time}}-ig",
+    "checkedIn": "Ebből {{count}} bejelentkezett. A bejelentkezés nem kötelező.",
+    "emailsToday": "E-mailek ma",
+    "free": "Szabad",
+    "freeUntil": "Szabad {{time}}-ig",
+    "lastBackup": "Utolsó biztonsági mentés",
+    "maintenance": "Közelgő karbantartás",
+    "noMaintenance": "A következő 14 napban nincs.",
+    "now": "Most",
+    "people_one": "{{count}} fő",
+    "people_other": "{{count}} fő",
+    "placesFree": "{{free}} / {{capacity}} hely szabad",
+    "reservations_one": "{{count}} foglalás",
+    "reservations_other": "{{count}} foglalás",
+    "resource": "Hely",
+    "runningNow": "Most folyamatban",
+    "someone": "Foglalt",
+    "title": "Áttekintés",
+    "today": "Mai foglalás",
+    "todayTitle": "Mai foglalások helyenként"
+  },
+  "reservations": {
+    "cancel": "Lemondás",
+    "cancelOne": "Lemondás: {{owner}}, {{resource}}, {{when}}",
+    "cancelTitle": "Lemondod a lakó foglalását?",
+    "caption_one": "{{count}} foglalás",
+    "caption_other": "{{count}} foglalás",
+    "columns": {
+      "owner": "Lakó",
+      "people": "Fő",
+      "resource": "Hely",
+      "state": "Állapot",
+      "time": "Időpont"
+    },
+    "confirmCancel": "Lemondom",
+    "day": "Nap",
+    "days": {
+      "past": "Elmúlt 7 nap",
+      "today": "Ma",
+      "tomorrow": "Holnap",
+      "week": "Következő 7 nap"
+    },
+    "deletedUser": "Törölt fiók",
+    "empty": "Nincs a szűrőknek megfelelő foglalás.",
+    "reason": "Indoklás",
+    "reasonHint": "A lakó értesítésben és e-mailben is megkapja.",
+    "reasonRequired": "Add meg az indoklást.",
+    "resource": "Hely",
+    "search": "Lakó neve, e-mail-címe vagy lakáskódja",
+    "state": "Állapot",
+    "states": {
+      "cancelled": "Lemondva",
+      "checkedIn": "Bejelentkezett",
+      "completed": "Teljesült",
+      "running": "Folyamatban",
+      "upcoming": "Közelgő"
+    },
+    "title": "Foglalások"
+  },
   "residents": {
     "actions": "Műveletek",
     "active": "Beléphet",
@@ -15,7 +148,11 @@
     "editOne": "Szerkesztés: {{email}}",
     "email": "E-mail-cím",
     "empty": "Nincs a szűrőknek megfelelő lakó.",
-    "filters": { "all": "Mind", "no": "Nem", "yes": "Igen" },
+    "filters": {
+      "all": "Mind",
+      "no": "Nem",
+      "yes": "Igen"
+    },
     "import": {
       "added_one": "{{count}} lakó felvéve.",
       "added_other": "{{count}} lakó felvéve.",
@@ -41,11 +178,17 @@
     "new": "Új lakó",
     "note": "Belső jegyzet (nem kötelező, csak kezelők)",
     "role": "Szerep",
-    "roles": { "admin": "Kezelő", "tenant": "Lakó" },
+    "roles": {
+      "admin": "Kezelő",
+      "tenant": "Lakó"
+    },
     "search": "E-mail, lakáskód, név vagy megjegyzés",
     "signedIn": "Belépett már",
     "state": "Állapot",
-    "states": { "active": "Aktív", "inactive": "Inaktív" },
+    "states": {
+      "active": "Aktív",
+      "inactive": "Inaktív"
+    },
     "title": "Lakók",
     "transfer": {
       "cancel": "Lemondás",
@@ -119,7 +262,12 @@
     "seasonStartDay": "Első nap",
     "seasonStartMonth": "Első hónap",
     "seasonal": "Szezonális",
-    "sections": { "basics": "Alapadatok", "hours": "Nyitvatartás", "rules": "Foglalási szabályok", "season": "Szezon" },
+    "sections": {
+      "basics": "Alapadatok",
+      "hours": "Nyitvatartás",
+      "rules": "Foglalási szabályok",
+      "season": "Szezon"
+    },
     "title": "Terek és eszközök",
     "validation": {
       "advanceDays": "1 és 365 közötti számot adj meg.",
@@ -136,6 +284,30 @@
       "step": "5 perces lépésekben add meg.",
       "time": "Időpontot adj meg, például 06:00.",
       "tooLong": "Ez a szöveg túl hosszú."
+    }
+  },
+  "settings": {
+    "emailBudgetHint": "Így az e-mail-küldés az ingyenes kereten belül marad.",
+    "emailPasswordHint": "Kikapcsolva csak Google-, Facebook- és Microsoft-fiókkal lehet belépni.",
+    "emailPasswordWarning": "Csak akkor kapcsold be, ha már saját domainről mennek az e-mailek. Különben a kódok a spam mappába kerülhetnek.",
+    "fields": {
+      "email_daily_budget": "E-mailek naponta, legfeljebb",
+      "email_password_enabled": "E-mail + jelszó",
+      "max_future_bookings": "Jövőbeli foglalás személyenként, legfeljebb",
+      "max_per_resource_per_day": "Foglalás naponta és helyenként, legfeljebb",
+      "waitlist_offer_minutes": "Várólista: ennyi percig él egy ajánlat"
+    },
+    "limits": "Foglalási korlátok",
+    "perResource": "A nyitvatartás és az időkorlátok helyenként állíthatók:",
+    "saved": "Elmentve.",
+    "signIn": "Belépés",
+    "system": "Rendszer",
+    "timezone": "Időzóna",
+    "timezoneHint": "Minden időpont ebben az időzónában látszik. A nyitvatartás, a takarítási idők és a szezon helyi idők, és változáskor nem tolódnak el: váltás után ellenőrizd őket.",
+    "title": "Beállítások",
+    "validation": {
+      "range": "{{min}} és {{max}} közötti egész számot adj meg.",
+      "timezone": "Válassz időzónát a listából."
     }
   },
   "windows": {

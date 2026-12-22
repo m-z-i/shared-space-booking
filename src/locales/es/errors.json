@@ -31,5 +31,6 @@
   "SSB31": "El nuevo titular debe ser otro residente activo que ya haya iniciado sesión.",
   "SSB32": "Este residente no está en la lista o ya está inactivo.",
   "duplicateEmail": "Esta dirección de e-mail ya está en la lista.",
-  "generic": "Algo salió mal. Inténtalo de nuevo."
+  "generic": "Algo salió mal. Inténtalo de nuevo.",
+  "SSB33": "Zona horaria desconocida. Elige una de la lista."
 }

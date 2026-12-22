@@ -1,5 +1,31 @@
-/** All business times are shown in the complex's timezone (NFR-I18N-001). */
-export const COMPLEX_TIMEZONE = 'Europe/Budapest';
+/** Until settings load, times are shown in the default complex timezone (NFR-I18N-001). */
+export const DEFAULT_TIMEZONE = 'Europe/Budapest';
+
+let complexTimeZone = DEFAULT_TIMEZONE;
+
+/** The complex timezone all business times are shown in; admins set it (FR-ADM-003). */
+export function complexTimezone(): string {
+  return complexTimeZone;
+}
+
+export function isValidTimezone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return value !== '';
+  } catch {
+    return false;
+  }
+}
+
+/** Switch the complex timezone; unknown names are ignored. Returns the zone in use. */
+export function setComplexTimezone(value: string): string {
+  if (value !== complexTimeZone && isValidTimezone(value)) {
+    complexTimeZone = value;
+    cache.clear();
+    partsFormatter = createPartsFormatter();
+  }
+  return complexTimeZone;
+}
 
 const cache = new Map<string, Intl.DateTimeFormat>();
 
@@ -7,7 +33,7 @@ function formatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.Da
   const key = `${locale}|${JSON.stringify(options)}`;
   let fmt = cache.get(key);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat(locale, { timeZone: COMPLEX_TIMEZONE, ...options });
+    fmt = new Intl.DateTimeFormat(locale, { timeZone: complexTimeZone, ...options });
     cache.set(key, fmt);
   }
   return fmt;
@@ -65,18 +91,21 @@ export function toTstzRange(start: Date, end: Date): string {
 }
 
 // --- Local calendar math in the complex timezone ------------------------------------------------
-// Days are `YYYY-MM-DD` strings in Europe/Budapest; times of day are minutes since local midnight.
+// Days are `YYYY-MM-DD` strings in the complex timezone; times of day are minutes since local midnight.
 
-const partsFormatter = new Intl.DateTimeFormat('en-US', {
-  timeZone: COMPLEX_TIMEZONE,
-  hourCycle: 'h23',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-});
+const createPartsFormatter = () =>
+  new Intl.DateTimeFormat('en-US', {
+    timeZone: complexTimeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+
+let partsFormatter = createPartsFormatter();
 
 function zonedParts(date: Date) {
   const parts: Record<string, number> = {};

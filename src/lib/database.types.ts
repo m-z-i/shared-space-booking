@@ -73,6 +73,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      backup_runs: {
+        Row: {
+          finished_at: string;
+          id: number;
+          success: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          finished_at?: string;
+          id?: never;
+          success: boolean;
+        };
+        Update: {
+          finished_at?: string;
+          id?: never;
+          success?: boolean;
+        };
+        Relationships: [];
+      };
       maintenance_windows: {
         Row: {
           created_at: string;
@@ -620,6 +639,7 @@ export type Database = {
         };
       };
       admin_cancel_reservations: { Args: { p_ids: string[]; p_reason?: string }; Returns: number };
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       apply_retention: { Args: Record<PropertyKey, never>; Returns: undefined };
       assert_booking_rules: {
         Args: {

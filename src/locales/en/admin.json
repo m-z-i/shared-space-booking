@@ -5,10 +5,134 @@
     "edit": "Edit",
     "save": "Save"
   },
+  "audit": {
+    "change": "{{field}}: {{before}} → {{after}}",
+    "columns": {
+      "detail": "Details",
+      "what": "What changed",
+      "when": "When",
+      "who": "Who"
+    },
+    "empty": "No changes yet.",
+    "fields": {
+      "active": "active",
+      "advance_days": "days ahead",
+      "apartment_code": "apartment code",
+      "booking_mode": "booking mode",
+      "capacity": "places",
+      "category": "category",
+      "description": "description",
+      "email_daily_budget": "e-mails per day",
+      "email_password_enabled": "e-mail + password",
+      "label": "label",
+      "lead_minutes": "lead time",
+      "max_future_bookings": "upcoming per person",
+      "max_minutes": "longest",
+      "max_per_resource_per_day": "per amenity per day",
+      "min_minutes": "shortest",
+      "name": "name",
+      "note": "note",
+      "role": "role",
+      "season_end": "season end",
+      "season_start": "season start",
+      "sort_order": "order",
+      "timezone": "timezone",
+      "waitlist_offer_minutes": "offer minutes"
+    },
+    "info": "Kept for 12 months and cannot be changed.",
+    "kinds": {
+      "accountDeleted": "Account deleted",
+      "cleaningAdded": "Cleaning added",
+      "cleaningRemoved": "Cleaning removed",
+      "maintenanceAdded": "Maintenance added",
+      "maintenanceRemoved": "Maintenance removed",
+      "openingHoursChanged": "Opening hours changed",
+      "other": "{{entity}}: {{action}}",
+      "reservationCancelled": "Reservation cancelled",
+      "reservationsTransferred": "Reservations transferred",
+      "residentAdded": "Resident added",
+      "residentChanged": "Resident changed",
+      "residentRemoved": "Resident removed",
+      "resourceAdded": "Amenity added",
+      "resourceChanged": "Amenity changed",
+      "resourceRemoved": "Amenity removed",
+      "settingsChanged": "Settings changed"
+    },
+    "more": "Show older entries",
+    "system": "System",
+    "title": "Audit log",
+    "unknownUser": "Deleted user"
+  },
   "nav": {
     "label": "Admin sections",
+    "overview": "Overview",
+    "reservations": "Reservations",
     "residents": "Residents",
-    "resources": "Amenities"
+    "resources": "Amenities",
+    "settings": "Settings"
+  },
+  "overview": {
+    "backupFailed": "Failed, {{time}}",
+    "backupNone": "No backup recorded yet",
+    "backupOk": "Successful, {{time}}",
+    "busyUntil": "{{who}}, until {{time}}",
+    "checkedIn": "{{count}} checked in. Check-in is optional.",
+    "emailsToday": "E-mails today",
+    "free": "Free",
+    "freeUntil": "Free until {{time}}",
+    "lastBackup": "Last backup",
+    "maintenance": "Upcoming maintenance",
+    "noMaintenance": "None in the next 14 days.",
+    "now": "Now",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "placesFree": "{{free}} / {{capacity}} places free",
+    "reservations_one": "{{count}} reservation",
+    "reservations_other": "{{count}} reservations",
+    "resource": "Amenity",
+    "runningNow": "Running now",
+    "someone": "Booked",
+    "title": "Overview",
+    "today": "Today",
+    "todayTitle": "Today's reservations per amenity"
+  },
+  "reservations": {
+    "cancel": "Cancel",
+    "cancelOne": "Cancel: {{owner}}, {{resource}}, {{when}}",
+    "cancelTitle": "Cancel this resident's reservation?",
+    "caption_one": "{{count}} reservation",
+    "caption_other": "{{count}} reservations",
+    "columns": {
+      "owner": "Resident",
+      "people": "People",
+      "resource": "Amenity",
+      "state": "Status",
+      "time": "Time"
+    },
+    "confirmCancel": "Cancel reservation",
+    "day": "Day",
+    "days": {
+      "past": "Last 7 days",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "week": "Next 7 days"
+    },
+    "deletedUser": "Deleted account",
+    "empty": "No reservations match the filters.",
+    "reason": "Reason",
+    "reasonHint": "The resident receives it in the notification and by e-mail.",
+    "reasonRequired": "Enter a reason.",
+    "resource": "Amenity",
+    "search": "Resident name, e-mail or apartment code",
+    "state": "Status",
+    "states": {
+      "cancelled": "Cancelled",
+      "checkedIn": "Checked in",
+      "completed": "Completed",
+      "running": "In progress",
+      "upcoming": "Upcoming"
+    },
+    "title": "Reservations"
   },
   "residents": {
     "actions": "Actions",
@@ -160,6 +284,30 @@
       "step": "Use 5-minute steps.",
       "time": "Enter a time like 06:00.",
       "tooLong": "This text is too long."
+    }
+  },
+  "settings": {
+    "emailBudgetHint": "Keeps e-mail within the free plan of the e-mail service.",
+    "emailPasswordHint": "When off, residents sign in only with Google, Facebook or Microsoft.",
+    "emailPasswordWarning": "Switch it on only once e-mails are sent from your own domain. Otherwise sign-in codes may end up in spam.",
+    "fields": {
+      "email_daily_budget": "E-mails per day, at most",
+      "email_password_enabled": "E-mail + password",
+      "max_future_bookings": "Upcoming reservations per person, at most",
+      "max_per_resource_per_day": "Reservations per amenity per day, at most",
+      "waitlist_offer_minutes": "Waitlist: an offer lasts (minutes)"
+    },
+    "limits": "Booking limits",
+    "perResource": "Opening hours and time limits are set per amenity:",
+    "saved": "Saved.",
+    "signIn": "Sign-in",
+    "system": "System",
+    "timezone": "Timezone",
+    "timezoneHint": "All times are shown in this timezone. Opening hours, cleaning windows and seasons are local times and do not move when it changes: check them after a change.",
+    "title": "Settings",
+    "validation": {
+      "range": "Enter a whole number from {{min}} to {{max}}.",
+      "timezone": "Choose a timezone from the list."
     }
   },
   "windows": {

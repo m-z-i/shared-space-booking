@@ -30,6 +30,7 @@ const CODES = [
   'SSB30',
   'SSB31',
   'SSB32',
+  'SSB33',
 ] as const;
 
 type KnownCode = (typeof CODES)[number];

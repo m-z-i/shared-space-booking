@@ -31,13 +31,14 @@ describe('route guards and navigation', () => {
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('[FR-WL-002] shows the admin entry to admins only', async () => {
+  it('[FR-WL-002] [FR-ADM-001] shows the admin entry to admins only, starting on the overview', async () => {
     signInAs('admin@example.com');
     account({ email: 'admin@example.com', role: 'admin', apartment_code: null });
     const { router } = renderApp('/admin');
 
     expect(await screen.findByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/resources'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin'));
+    expect(await screen.findByRole('heading', { name: 'Overview', level: 1 })).toBeInTheDocument();
   });
 
   it('[FR-WL-002] sends residents away from the admin area', async () => {

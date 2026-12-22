@@ -31,5 +31,6 @@
   "SSB31": "Le nouveau titulaire doit être un autre résident actif qui s’est déjà connecté.",
   "SSB32": "Ce résident n’est pas sur la liste ou est déjà inactif.",
   "duplicateEmail": "Cette adresse e-mail figure déjà sur la liste.",
-  "generic": "Une erreur s'est produite. Veuillez réessayer."
+  "generic": "Une erreur s'est produite. Veuillez réessayer.",
+  "SSB33": "Fuseau horaire inconnu. Choisissez-en un dans la liste."
 }

@@ -1,6 +1,139 @@
 {
-  "actions": { "add": "Hinzufügen", "cancel": "Abbrechen", "edit": "Bearbeiten", "save": "Speichern" },
-  "nav": { "label": "Verwaltungsbereiche", "residents": "Bewohner", "resources": "Einrichtungen" },
+  "actions": {
+    "add": "Hinzufügen",
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "save": "Speichern"
+  },
+  "audit": {
+    "change": "{{field}}: {{before}} → {{after}}",
+    "columns": {
+      "detail": "Details",
+      "what": "Was geändert wurde",
+      "when": "Wann",
+      "who": "Wer"
+    },
+    "empty": "Noch keine Änderungen.",
+    "fields": {
+      "active": "aktiv",
+      "advance_days": "Tage im Voraus",
+      "apartment_code": "Wohnungscode",
+      "booking_mode": "Buchungsart",
+      "capacity": "Plätze",
+      "category": "Kategorie",
+      "description": "Beschreibung",
+      "email_daily_budget": "E-Mails pro Tag",
+      "email_password_enabled": "E-Mail + Passwort",
+      "label": "Bezeichnung",
+      "lead_minutes": "Vorlaufzeit",
+      "max_future_bookings": "anstehend pro Person",
+      "max_minutes": "längste",
+      "max_per_resource_per_day": "pro Einrichtung und Tag",
+      "min_minutes": "kürzeste",
+      "name": "Name",
+      "note": "Notiz",
+      "role": "Rolle",
+      "season_end": "Saisonende",
+      "season_start": "Saisonbeginn",
+      "sort_order": "Reihenfolge",
+      "timezone": "Zeitzone",
+      "waitlist_offer_minutes": "Angebotsminuten"
+    },
+    "info": "12 Monate aufbewahrt und nicht änderbar.",
+    "kinds": {
+      "accountDeleted": "Konto gelöscht",
+      "cleaningAdded": "Reinigung hinzugefügt",
+      "cleaningRemoved": "Reinigung entfernt",
+      "maintenanceAdded": "Wartung hinzugefügt",
+      "maintenanceRemoved": "Wartung entfernt",
+      "openingHoursChanged": "Öffnungszeiten geändert",
+      "other": "{{entity}}: {{action}}",
+      "reservationCancelled": "Buchung storniert",
+      "reservationsTransferred": "Buchungen übertragen",
+      "residentAdded": "Bewohner hinzugefügt",
+      "residentChanged": "Bewohner geändert",
+      "residentRemoved": "Bewohner entfernt",
+      "resourceAdded": "Einrichtung hinzugefügt",
+      "resourceChanged": "Einrichtung geändert",
+      "resourceRemoved": "Einrichtung entfernt",
+      "settingsChanged": "Einstellungen geändert"
+    },
+    "more": "Ältere Einträge anzeigen",
+    "system": "System",
+    "title": "Änderungsprotokoll",
+    "unknownUser": "Gelöschter Benutzer"
+  },
+  "nav": {
+    "label": "Verwaltungsbereiche",
+    "overview": "Übersicht",
+    "reservations": "Buchungen",
+    "residents": "Bewohner",
+    "resources": "Einrichtungen",
+    "settings": "Einstellungen"
+  },
+  "overview": {
+    "backupFailed": "Fehlgeschlagen, {{time}}",
+    "backupNone": "Noch keine Sicherung erfasst",
+    "backupOk": "Erfolgreich, {{time}}",
+    "busyUntil": "{{who}}, bis {{time}}",
+    "checkedIn": "{{count}} eingecheckt. Einchecken ist freiwillig.",
+    "emailsToday": "E-Mails heute",
+    "free": "Frei",
+    "freeUntil": "Frei bis {{time}}",
+    "lastBackup": "Letzte Sicherung",
+    "maintenance": "Anstehende Wartung",
+    "noMaintenance": "Keine in den nächsten 14 Tagen.",
+    "now": "Jetzt",
+    "people_one": "{{count}} Person",
+    "people_other": "{{count}} Personen",
+    "placesFree": "{{free}} / {{capacity}} Plätze frei",
+    "reservations_one": "{{count}} Buchung",
+    "reservations_other": "{{count}} Buchungen",
+    "resource": "Einrichtung",
+    "runningNow": "Gerade laufend",
+    "someone": "Gebucht",
+    "title": "Übersicht",
+    "today": "Heute",
+    "todayTitle": "Heutige Buchungen je Einrichtung"
+  },
+  "reservations": {
+    "cancel": "Stornieren",
+    "cancelOne": "Stornieren: {{owner}}, {{resource}}, {{when}}",
+    "cancelTitle": "Buchung des Bewohners stornieren?",
+    "caption_one": "{{count}} Buchung",
+    "caption_other": "{{count}} Buchungen",
+    "columns": {
+      "owner": "Bewohner",
+      "people": "Personen",
+      "resource": "Einrichtung",
+      "state": "Status",
+      "time": "Zeit"
+    },
+    "confirmCancel": "Buchung stornieren",
+    "day": "Tag",
+    "days": {
+      "past": "Letzte 7 Tage",
+      "today": "Heute",
+      "tomorrow": "Morgen",
+      "week": "Nächste 7 Tage"
+    },
+    "deletedUser": "Gelöschtes Konto",
+    "empty": "Keine Buchungen passen zu den Filtern.",
+    "reason": "Begründung",
+    "reasonHint": "Der Bewohner erhält sie in der Benachrichtigung und per E-Mail.",
+    "reasonRequired": "Gib eine Begründung ein.",
+    "resource": "Einrichtung",
+    "search": "Name, E-Mail oder Wohnungscode",
+    "state": "Status",
+    "states": {
+      "cancelled": "Storniert",
+      "checkedIn": "Eingecheckt",
+      "completed": "Abgeschlossen",
+      "running": "Läuft",
+      "upcoming": "Anstehend"
+    },
+    "title": "Buchungen"
+  },
   "residents": {
     "actions": "Aktionen",
     "active": "Darf sich anmelden",
@@ -15,7 +148,11 @@
     "editOne": "Bearbeiten: {{email}}",
     "email": "E-Mail-Adresse",
     "empty": "Keine Bewohner passen zu den Filtern.",
-    "filters": { "all": "Alle", "no": "Nein", "yes": "Ja" },
+    "filters": {
+      "all": "Alle",
+      "no": "Nein",
+      "yes": "Ja"
+    },
     "import": {
       "added_one": "{{count}} Bewohner hinzugefügt.",
       "added_other": "{{count}} Bewohner hinzugefügt.",
@@ -41,11 +178,17 @@
     "new": "Neuer Bewohner",
     "note": "Notiz (optional, nur Verwaltung)",
     "role": "Rolle",
-    "roles": { "admin": "Administrator", "tenant": "Bewohner" },
+    "roles": {
+      "admin": "Administrator",
+      "tenant": "Bewohner"
+    },
     "search": "E-Mail, Wohnungscode, Name oder Notiz",
     "signedIn": "Schon angemeldet",
     "state": "Status",
-    "states": { "active": "Aktiv", "inactive": "Inaktiv" },
+    "states": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
     "title": "Bewohner",
     "transfer": {
       "cancel": "Stornieren",
@@ -119,7 +262,12 @@
     "seasonStartDay": "Erster Tag",
     "seasonStartMonth": "Erster Monat",
     "seasonal": "Saisonal",
-    "sections": { "basics": "Grunddaten", "hours": "Öffnungszeiten", "rules": "Buchungsregeln", "season": "Saison" },
+    "sections": {
+      "basics": "Grunddaten",
+      "hours": "Öffnungszeiten",
+      "rules": "Buchungsregeln",
+      "season": "Saison"
+    },
     "title": "Einrichtungen",
     "validation": {
       "advanceDays": "Gib eine Zahl von 1 bis 365 ein.",
@@ -136,6 +284,30 @@
       "step": "Verwende 5-Minuten-Schritte.",
       "time": "Gib eine Uhrzeit wie 06:00 ein.",
       "tooLong": "Dieser Text ist zu lang."
+    }
+  },
+  "settings": {
+    "emailBudgetHint": "Hält den E-Mail-Versand im kostenlosen Tarif.",
+    "emailPasswordHint": "Ausgeschaltet melden sich Bewohner nur mit Google, Facebook oder Microsoft an.",
+    "emailPasswordWarning": "Schalte es erst ein, wenn E-Mails von deiner eigenen Domain gesendet werden. Sonst landen Codes evtl. im Spam.",
+    "fields": {
+      "email_daily_budget": "E-Mails pro Tag, höchstens",
+      "email_password_enabled": "E-Mail + Passwort",
+      "max_future_bookings": "Anstehende Buchungen pro Person, höchstens",
+      "max_per_resource_per_day": "Buchungen pro Einrichtung und Tag, höchstens",
+      "waitlist_offer_minutes": "Warteliste: Angebot gilt (Minuten)"
+    },
+    "limits": "Buchungsgrenzen",
+    "perResource": "Öffnungszeiten und Zeitgrenzen werden je Einrichtung eingestellt:",
+    "saved": "Gespeichert.",
+    "signIn": "Anmeldung",
+    "system": "System",
+    "timezone": "Zeitzone",
+    "timezoneHint": "Alle Zeiten werden in dieser Zeitzone angezeigt. Öffnungszeiten, Reinigungszeiten und Saisons sind Ortszeiten und verschieben sich bei einer Änderung nicht: Prüfe sie danach.",
+    "title": "Einstellungen",
+    "validation": {
+      "range": "Gib eine ganze Zahl von {{min}} bis {{max}} ein.",
+      "timezone": "Wähle eine Zeitzone aus der Liste."
     }
   },
   "windows": {

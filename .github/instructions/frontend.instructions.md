@@ -46,7 +46,7 @@ applyTo: 'src/**/*.{ts,tsx}'
 
 - Every user-visible string via `useTranslation()` → `t('namespace:key')`. Includes `aria-label`, `title`, `alt`, toasts.
 - Add keys to **all** locales in `src/locales/{hu,en,de,fr,es}/`; run `npm run i18n:check`.
-- Dates/times: `formatDateTime()` helpers from `@/lib/datetime` (Europe/Budapest), never `toLocaleString()` ad hoc.
+- Dates/times: `formatDateTime()` helpers from `@/lib/datetime` (complex timezone from settings, default Europe/Budapest), never `toLocaleString()` ad hoc.
 
 ## Security
 

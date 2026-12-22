@@ -1,6 +1,139 @@
 {
-  "actions": { "add": "Añadir", "cancel": "Cancelar", "edit": "Editar", "save": "Guardar" },
-  "nav": { "label": "Secciones de administración", "residents": "Residentes", "resources": "Instalaciones" },
+  "actions": {
+    "add": "Añadir",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "save": "Guardar"
+  },
+  "audit": {
+    "change": "{{field}}: {{before}} → {{after}}",
+    "columns": {
+      "detail": "Detalles",
+      "what": "Qué cambió",
+      "when": "Cuándo",
+      "who": "Quién"
+    },
+    "empty": "Aún no hay cambios.",
+    "fields": {
+      "active": "activo",
+      "advance_days": "días de antelación",
+      "apartment_code": "código de vivienda",
+      "booking_mode": "modo de reserva",
+      "capacity": "plazas",
+      "category": "categoría",
+      "description": "descripción",
+      "email_daily_budget": "e-mails por día",
+      "email_password_enabled": "e-mail + contraseña",
+      "label": "etiqueta",
+      "lead_minutes": "antelación mínima",
+      "max_future_bookings": "próximas por persona",
+      "max_minutes": "más larga",
+      "max_per_resource_per_day": "por instalación y día",
+      "min_minutes": "más corta",
+      "name": "nombre",
+      "note": "nota",
+      "role": "rol",
+      "season_end": "fin de temporada",
+      "season_start": "inicio de temporada",
+      "sort_order": "orden",
+      "timezone": "zona horaria",
+      "waitlist_offer_minutes": "minutos de oferta"
+    },
+    "info": "Se guarda 12 meses y no se puede modificar.",
+    "kinds": {
+      "accountDeleted": "Cuenta eliminada",
+      "cleaningAdded": "Limpieza añadida",
+      "cleaningRemoved": "Limpieza eliminada",
+      "maintenanceAdded": "Mantenimiento añadido",
+      "maintenanceRemoved": "Mantenimiento eliminado",
+      "openingHoursChanged": "Horario modificado",
+      "other": "{{entity}}: {{action}}",
+      "reservationCancelled": "Reserva cancelada",
+      "reservationsTransferred": "Reservas transferidas",
+      "residentAdded": "Residente añadido",
+      "residentChanged": "Residente modificado",
+      "residentRemoved": "Residente eliminado",
+      "resourceAdded": "Instalación añadida",
+      "resourceChanged": "Instalación modificada",
+      "resourceRemoved": "Instalación eliminada",
+      "settingsChanged": "Ajustes modificados"
+    },
+    "more": "Mostrar entradas anteriores",
+    "system": "Sistema",
+    "title": "Registro de cambios",
+    "unknownUser": "Usuario eliminado"
+  },
+  "nav": {
+    "label": "Secciones de administración",
+    "overview": "Resumen",
+    "reservations": "Reservas",
+    "residents": "Residentes",
+    "resources": "Instalaciones",
+    "settings": "Ajustes"
+  },
+  "overview": {
+    "backupFailed": "Fallida, {{time}}",
+    "backupNone": "Aún no hay copias registradas",
+    "backupOk": "Correcta, {{time}}",
+    "busyUntil": "{{who}}, hasta las {{time}}",
+    "checkedIn": "Con check-in: {{count}}. El check-in es opcional.",
+    "emailsToday": "E-mails hoy",
+    "free": "Libre",
+    "freeUntil": "Libre hasta las {{time}}",
+    "lastBackup": "Última copia de seguridad",
+    "maintenance": "Mantenimiento próximo",
+    "noMaintenance": "Ninguno en los próximos 14 días.",
+    "now": "Ahora",
+    "people_one": "{{count}} persona",
+    "people_other": "{{count}} personas",
+    "placesFree": "{{free}} / {{capacity}} plazas libres",
+    "reservations_one": "{{count}} reserva",
+    "reservations_other": "{{count}} reservas",
+    "resource": "Instalación",
+    "runningNow": "En curso",
+    "someone": "Reservado",
+    "title": "Resumen",
+    "today": "Hoy",
+    "todayTitle": "Reservas de hoy por instalación"
+  },
+  "reservations": {
+    "cancel": "Cancelar",
+    "cancelOne": "Cancelar: {{owner}}, {{resource}}, {{when}}",
+    "cancelTitle": "¿Cancelar la reserva de este residente?",
+    "caption_one": "{{count}} reserva",
+    "caption_other": "{{count}} reservas",
+    "columns": {
+      "owner": "Residente",
+      "people": "Personas",
+      "resource": "Instalación",
+      "state": "Estado",
+      "time": "Horario"
+    },
+    "confirmCancel": "Cancelar reserva",
+    "day": "Día",
+    "days": {
+      "past": "Últimos 7 días",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "week": "Próximos 7 días"
+    },
+    "deletedUser": "Cuenta eliminada",
+    "empty": "Ninguna reserva coincide con los filtros.",
+    "reason": "Motivo",
+    "reasonHint": "El residente lo recibe en la notificación y por e-mail.",
+    "reasonRequired": "Introduce un motivo.",
+    "resource": "Instalación",
+    "search": "Nombre, e-mail o código de vivienda",
+    "state": "Estado",
+    "states": {
+      "cancelled": "Cancelada",
+      "checkedIn": "Con check-in",
+      "completed": "Completada",
+      "running": "En curso",
+      "upcoming": "Próxima"
+    },
+    "title": "Reservas"
+  },
   "residents": {
     "actions": "Acciones",
     "active": "Puede iniciar sesión",
@@ -15,7 +148,11 @@
     "editOne": "Editar: {{email}}",
     "email": "Dirección de e-mail",
     "empty": "Ningún residente coincide con los filtros.",
-    "filters": { "all": "Todos", "no": "No", "yes": "Sí" },
+    "filters": {
+      "all": "Todos",
+      "no": "No",
+      "yes": "Sí"
+    },
     "import": {
       "added_one": "{{count}} residente añadido.",
       "added_other": "{{count}} residentes añadidos.",
@@ -41,11 +178,17 @@
     "new": "Nuevo residente",
     "note": "Nota (opcional, solo administradores)",
     "role": "Rol",
-    "roles": { "admin": "Administrador", "tenant": "Residente" },
+    "roles": {
+      "admin": "Administrador",
+      "tenant": "Residente"
+    },
     "search": "E-mail, código de vivienda, nombre o nota",
     "signedIn": "Ya ha iniciado sesión",
     "state": "Estado",
-    "states": { "active": "Activo", "inactive": "Inactivo" },
+    "states": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
     "title": "Residentes",
     "transfer": {
       "cancel": "Cancelarlas",
@@ -119,7 +262,12 @@
     "seasonStartDay": "Primer día",
     "seasonStartMonth": "Primer mes",
     "seasonal": "De temporada",
-    "sections": { "basics": "Datos básicos", "hours": "Horario", "rules": "Reglas de reserva", "season": "Temporada" },
+    "sections": {
+      "basics": "Datos básicos",
+      "hours": "Horario",
+      "rules": "Reglas de reserva",
+      "season": "Temporada"
+    },
     "title": "Instalaciones",
     "validation": {
       "advanceDays": "Introduce un número del 1 al 365.",
@@ -136,6 +284,30 @@
       "step": "Usa pasos de 5 minutos.",
       "time": "Introduce una hora como 06:00.",
       "tooLong": "Este texto es demasiado largo."
+    }
+  },
+  "settings": {
+    "emailBudgetHint": "Mantiene el envío de e-mails dentro del plan gratuito.",
+    "emailPasswordHint": "Desactivado, los residentes solo inician sesión con Google, Facebook o Microsoft.",
+    "emailPasswordWarning": "Actívalo solo cuando los e-mails se envíen desde tu propio dominio. Si no, los códigos pueden ir a spam.",
+    "fields": {
+      "email_daily_budget": "E-mails por día, como máximo",
+      "email_password_enabled": "E-mail + contraseña",
+      "max_future_bookings": "Reservas próximas por persona, como máximo",
+      "max_per_resource_per_day": "Reservas por instalación y día, como máximo",
+      "waitlist_offer_minutes": "Lista de espera: duración de una oferta (minutos)"
+    },
+    "limits": "Límites de reserva",
+    "perResource": "El horario y los límites de tiempo se ajustan por instalación:",
+    "saved": "Guardado.",
+    "signIn": "Inicio de sesión",
+    "system": "Sistema",
+    "timezone": "Zona horaria",
+    "timezoneHint": "Todas las horas se muestran en esta zona. El horario, las franjas de limpieza y las temporadas son horas locales y no se desplazan al cambiarla: revísalos después.",
+    "title": "Ajustes",
+    "validation": {
+      "range": "Introduce un número entero del {{min}} al {{max}}.",
+      "timezone": "Elige una zona horaria de la lista."
     }
   },
   "windows": {
