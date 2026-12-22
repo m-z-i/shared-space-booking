@@ -1,9 +1,12 @@
 import { Link, Outlet } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-type Section = { to: '/admin/residents'; labelKey: 'nav.residents' };
+type Section = { to: '/admin/residents' | '/admin/resources'; labelKey: 'nav.residents' | 'nav.resources' };
 
-const SECTIONS: readonly Section[] = [{ to: '/admin/residents', labelKey: 'nav.residents' }];
+const SECTIONS: readonly Section[] = [
+  { to: '/admin/resources', labelKey: 'nav.resources' },
+  { to: '/admin/residents', labelKey: 'nav.residents' },
+];
 
 /** Admin area: section tabs above the page (mockup admin-*). Every action is authorised in Postgres. */
 export function AdminLayout() {

@@ -187,7 +187,7 @@ const adminIndexRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/',
   beforeLoad: () => {
-    throw redirect({ to: '/admin/residents', replace: true });
+    throw redirect({ to: '/admin/resources', replace: true });
   },
 });
 
@@ -195,6 +195,24 @@ const adminResidentsRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: 'residents',
   component: lazyRouteComponent(() => import('@/features/residents/components/ResidentsPage'), 'ResidentsPage'),
+});
+
+const adminResourcesRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'resources',
+  component: lazyRouteComponent(
+    () => import('@/features/resource-admin/components/ResourcesAdminPage'),
+    'ResourcesAdminPage',
+  ),
+});
+
+const adminResourceEditorRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'resources/$resourceId',
+  component: lazyRouteComponent(
+    () => import('@/features/resource-admin/components/ResourceEditorPage'),
+    'ResourceEditorPage',
+  ),
 });
 
 /* eslint-enable @typescript-eslint/only-throw-error */
@@ -214,7 +232,7 @@ const routeTree = rootRoute.addChildren([
     confirmationRoute,
     reservationsRoute,
     profileRoute,
-    adminRoute.addChildren([adminIndexRoute, adminResidentsRoute]),
+    adminRoute.addChildren([adminIndexRoute, adminResidentsRoute, adminResourcesRoute, adminResourceEditorRoute]),
   ]),
 ]);
 
