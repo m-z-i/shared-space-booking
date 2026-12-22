@@ -28,5 +28,8 @@
   "SSB28": "Dieses Angebot ist nicht mehr verfügbar.",
   "SSB29": "Wartelisteneintrag nicht gefunden.",
   "SSB30": "Mindestens ein aktiver Administrator ist erforderlich.",
+  "SSB31": "Neuer Inhaber muss ein anderer aktiver Bewohner sein, der sich schon angemeldet hat.",
+  "SSB32": "Dieser Bewohner ist nicht auf der Liste oder bereits inaktiv.",
+  "duplicateEmail": "Diese E-Mail-Adresse steht schon auf der Liste.",
   "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 }

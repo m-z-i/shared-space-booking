@@ -28,5 +28,8 @@
   "SSB28": "Esta oferta ya no está disponible.",
   "SSB29": "Inscripción en la lista de espera no encontrada.",
   "SSB30": "Se necesita al menos un administrador activo.",
+  "SSB31": "El nuevo titular debe ser otro residente activo que ya haya iniciado sesión.",
+  "SSB32": "Este residente no está en la lista o ya está inactivo.",
+  "duplicateEmail": "Esta dirección de e-mail ya está en la lista.",
   "generic": "Algo salió mal. Inténtalo de nuevo."
 }

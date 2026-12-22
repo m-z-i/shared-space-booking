@@ -37,7 +37,7 @@ describe('route guards and navigation', () => {
     const { router } = renderApp('/admin');
 
     expect(await screen.findByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page');
-    expect(router.state.location.pathname).toBe('/admin');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/resources'));
   });
 
   it('[FR-WL-002] sends residents away from the admin area', async () => {

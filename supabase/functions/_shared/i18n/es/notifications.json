@@ -34,6 +34,11 @@
     "subject": "Recordatorio: {{resource}}",
     "title": "Empieza pronto"
   },
+  "reservations_transferred": {
+    "body": "La administración te ha transferido {{count}} reserva(s). Las encontrarás en Mis reservas.",
+    "subject": "Te han transferido reservas",
+    "title": "Reservas transferidas"
+  },
   "still_there": {
     "body": "¿Sigues usando {{resource}}? Toca para confirmar o salir antes.",
     "subject": "¿Sigues ahí?",

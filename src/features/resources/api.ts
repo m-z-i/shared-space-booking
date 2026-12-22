@@ -14,6 +14,8 @@ export async function fetchResources(): Promise<Resource[]> {
   const { data, error } = await requireSupabase()
     .from('resources')
     .select(RESOURCE_COLUMNS)
+    // Admins may read inactive resources too (RLS); the booking UI shows active ones only (FR-RES-002).
+    .eq('active', true)
     .order('sort_order', { ascending: true });
   if (error) throw error;
   return data;

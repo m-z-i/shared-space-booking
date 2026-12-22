@@ -47,7 +47,10 @@ Deno.serve(async (req) => {
       if (!profile) throw new Error('profile_missing');
       const locale: Locale = asLocale(profile.locale);
 
-      let vars: Record<string, string> = { reason: String(row.payload.reason ?? '') };
+      let vars: Record<string, string> = {
+        reason: String(row.payload.reason ?? ''),
+        count: String(row.payload.count ?? ''),
+      };
       let ics: string | undefined;
       if (row.reservation_id) {
         const { data: r } = await db

@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/form-alert';
-import { Switch } from '@/components/ui/switch';
+import { SwitchRow } from '@/components/ui/switch-row';
 import { TextField } from '@/components/ui/text-field';
 import { signOut, useAccount } from '@/features/auth/api';
 import type { Account } from '@/features/auth/model';
@@ -58,38 +58,6 @@ function Section({ id, title, children }: { id: string; title: string; children:
         {children}
       </section>
     </Card>
-  );
-}
-
-type SwitchRowProps = {
-  label: string;
-  hint?: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (checked: boolean) => void;
-};
-
-/** One on/off setting per row; the whole row is the touch target (NFR-A11Y-002). */
-function SwitchRow({ label, hint, checked, disabled, onChange }: SwitchRowProps) {
-  const id = useId();
-  return (
-    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
-      <span className="flex flex-col">
-        {label}
-        {hint ? (
-          <small id={`${id}-hint`} className="text-muted-foreground">
-            {hint}
-          </small>
-        ) : null}
-      </span>
-      <Switch
-        id={id}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-    </label>
   );
 }
 
@@ -167,7 +135,7 @@ function VisibilitySection({ account }: { account: Account }) {
         hint={checked ? t('visibility.publicHint') : t('visibility.privateHint')}
         checked={checked}
         disabled={update.isPending}
-        onChange={(value) => update.mutate({ profile_public: value })}
+        onCheckedChange={(value) => update.mutate({ profile_public: value })}
       />
       {update.isError ? <FormAlert>{t('saveFailed')}</FormAlert> : null}
     </Section>
@@ -214,12 +182,12 @@ function AppearanceSection({ account }: { account: Account }) {
       <SwitchRow
         label={t('appearance.followDevice')}
         checked={followsDevice}
-        onChange={(value) => chooseTheme(value ? 'system' : dark ? 'dark' : 'light')}
+        onCheckedChange={(value) => chooseTheme(value ? 'system' : dark ? 'dark' : 'light')}
       />
       <SwitchRow
         label={t('appearance.dark')}
         checked={dark}
-        onChange={(value) => chooseTheme(value ? 'dark' : 'light')}
+        onCheckedChange={(value) => chooseTheme(value ? 'dark' : 'light')}
       />
       {update.isError ? <FormAlert>{t('saveFailed')}</FormAlert> : null}
     </Section>

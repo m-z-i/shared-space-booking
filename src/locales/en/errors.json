@@ -28,5 +28,8 @@
   "SSB28": "This offer is no longer available.",
   "SSB29": "Waitlist entry not found.",
   "SSB30": "At least one active administrator is required.",
+  "SSB31": "The new owner must be another active resident who has already signed in.",
+  "SSB32": "This resident is not on the list or is already inactive.",
+  "duplicateEmail": "This e-mail address is already on the list.",
   "generic": "Something went wrong. Please try again."
 }

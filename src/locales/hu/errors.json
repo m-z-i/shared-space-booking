@@ -28,5 +28,8 @@
   "SSB28": "Ez az ajánlat már nem érvényes.",
   "SSB29": "A várólistás bejegyzés nem található.",
   "SSB30": "Legalább egy aktív adminisztrátorra szükség van.",
+  "SSB31": "Az új tulajdonos csak másik, aktív lakó lehet, aki már belépett.",
+  "SSB32": "Ez a lakó nincs a listán, vagy már inaktív.",
+  "duplicateEmail": "Ez az e-mail-cím már szerepel a listán.",
   "generic": "Hiba történt. Kérjük, próbáld újra."
 }

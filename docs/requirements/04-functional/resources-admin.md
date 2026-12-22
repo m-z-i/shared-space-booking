@@ -2,9 +2,9 @@
 
 ### FR-RES-001 – Manage resources
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Admins can create, edit, reorder and deactivate resources with all attributes listed in the
 [resource catalog](../03-resource-catalog.md).
@@ -18,18 +18,18 @@ Admins can create, edit, reorder and deactivate resources with all attributes li
 
 ### FR-RES-002 – Deactivate resource
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 A deactivated resource disappears from the tenant UI and accepts no new bookings. The admin is
 asked whether to cancel existing future reservations (with notification) or keep them.
 
 ### FR-RES-003 – Per-resource rules
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Min/max duration (default minimum 10 min, BR-002), opening hours per weekday (BR-004), cleaning
 windows (BR-016, FR-RES-006), advance window (BR-005), lead time (BR-019) and season start/end day
@@ -47,9 +47,9 @@ Check-in is optional for every reservation and is not a per-resource booking req
 
 ### FR-RES-004 – Maintenance windows
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Should   | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
 
 Admins can block a resource for a time range with an optional reason (e.g. "Repair"). Overlapping
 existing reservations are listed and can be cancelled with notification.
@@ -72,9 +72,9 @@ An optional image per resource (Supabase Storage, ≤ 500 KB, resized on upload)
 
 ### FR-RES-006 – Cleaning windows
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Resources are cleaned by staff. Admins manage recurring cleaning windows per resource and weekday
 (from–to). Cleaning windows block bookings (BR-016) and are shown as information ("Cleaning") in

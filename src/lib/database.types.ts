@@ -619,6 +619,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_cancel_reservations: { Args: { p_ids: string[]; p_reason?: string }; Returns: number };
       apply_retention: { Args: Record<PropertyKey, never>; Returns: undefined };
       assert_booking_rules: {
         Args: {
@@ -776,6 +777,7 @@ export type Database = {
       };
       current_email: { Args: Record<PropertyKey, never>; Returns: string };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
+      deactivate_resident: { Args: { p_email: string; p_transfer_to?: string }; Returns: number };
       decline_waitlist_offer: {
         Args: { p_entry_id: string };
         Returns: {
@@ -1020,10 +1022,12 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      reorder_resources: { Args: { p_ids: string[] }; Returns: undefined };
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_user_agent?: string };
         Returns: undefined;
       };
+      set_opening_hours: { Args: { p_hours: Json; p_resource_id: string }; Returns: undefined };
     };
     Enums: {
       app_role: 'tenant' | 'admin';
