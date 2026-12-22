@@ -20,9 +20,9 @@
     "title": "Jelentkezz be most"
   },
   "login_code": {
-    "body": "A belépési kódod: {{code}}. 10 percig érvényes. Az alábbi linket is használhatod.",
-    "subject": "Belépési kódod",
-    "title": "Belépés"
+    "body": "A megerősítő kódod: {{code}}. 15 percig érvényes.",
+    "subject": "Megerősítő kódod",
+    "title": "E-mail-cím megerősítése"
   },
   "no_show_released": {
     "body": "Nem jelentkeztél be, ezért a(z) {{resource}} ({{time}}) felszabadult mások számára.",

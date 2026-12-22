@@ -20,9 +20,9 @@
     "title": "Enregistrez-vous"
   },
   "login_code": {
-    "body": "Votre code de connexion est {{code}}. Il est valable 10 minutes. Vous pouvez aussi utiliser le lien ci-dessous.",
-    "subject": "Votre code de connexion",
-    "title": "Connexion"
+    "body": "Votre code de confirmation est {{code}}. Il est valable 15 minutes.",
+    "subject": "Votre code de confirmation",
+    "title": "Confirmez votre adresse e-mail"
   },
   "no_show_released": {
     "body": "Vous ne vous êtes pas enregistré(e) : {{resource}} ({{time}}) a été libéré pour d'autres résidents.",
