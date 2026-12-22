@@ -117,7 +117,7 @@ scripts/              repo tooling (i18n check, trace, hooks)
 - **Data fetching:** TanStack Query with query keys from `src/features/<name>/api.ts`; never call
   Supabase directly inside components.
 - **Errors from RPC:** map Postgres error codes `SSB01…` to i18n keys `errors.SSB01…`.
-- **Dates:** store/transmit ISO `timestamptz`; display with `Intl.DateTimeFormat` in `Europe/Budapest`.
+- **Dates:** store/transmit ISO `timestamptz`; display with the `@/lib/datetime` helpers in the complex timezone (`settings.timezone`, default `Europe/Budapest`).
 
 ## Agent workflow
 

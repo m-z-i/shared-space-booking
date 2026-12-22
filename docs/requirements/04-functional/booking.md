@@ -119,7 +119,7 @@ reminders (FR-NOTIF-002).
 **Acceptance criteria**
 
 - Given an upcoming reservation, when the user taps "Add to Google Calendar", then Google Calendar
-  opens with title (resource name in the user's language), start, end and timezone Europe/Budapest pre-filled.
+  opens with title (resource name in the user's language), start, end and the complex timezone pre-filled.
 - Given an upcoming reservation, when the user taps "Add to Apple Calendar", then a valid
   iCalendar (RFC 5545) file with a stable `UID` per reservation is downloaded/opened.
 - Exported events contain no other residents' personal data.

@@ -19,7 +19,7 @@ Double bookings must be impossible even with concurrent requests, and the client
   resource row (serialising bookings per resource) and checks the maximum concurrent count per slot.
 - All business rules BR-001…BR-014 are validated in `create_reservation`, raising errors with stable
   codes (`SSB01`…) that the client maps to localized messages.
-- Time arithmetic uses `settings.timezone` (Europe/Budapest), stored as `timestamptz`/`tstzrange` `[)`.
+- Time arithmetic uses `settings.timezone` (default Europe/Budapest, admin-editable), stored as `timestamptz`/`tstzrange` `[)`.
 
 ## Consequences
 
