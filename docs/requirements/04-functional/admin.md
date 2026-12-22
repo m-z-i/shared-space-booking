@@ -6,18 +6,18 @@ never only by hiding UI.
 
 ### FR-ADM-001 – Admin dashboard
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Should   | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
 
 Overview: today's reservations per resource, upcoming maintenance, check-in status, e-mail budget
 usage today, last backup status.
 
 ### FR-ADM-002 – Reservation management
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Admins can list/filter all reservations (resource, user, apartment code, date, status) with full
 owner details regardless of profile visibility, and cancel any reservation with a reason, which is
@@ -37,9 +37,9 @@ windows, advance windows, lead times and seasons are editable under FR-RES-003.
 
 ### FR-ADM-004 – Audit log
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 All admin actions and security-relevant events (whitelist changes, role changes, admin
 cancellations, settings changes) are recorded with actor, timestamp, action and before/after
