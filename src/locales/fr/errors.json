@@ -21,7 +21,7 @@
   "SSB20": "Réservation introuvable.",
   "SSB21": "Cette action n'est pas possible dans l'état actuel de la réservation.",
   "SSB22": "L'enregistrement n'est possible que pendant la réservation.",
-  "SSB24": "La réservation a déjà commencé et ne peut plus être annulée.",
+  "SSB24": "La réservation a déjà commencé et ne peut plus être déplacée.",
   "SSB25": "Cet équipement ne peut pas être lancé immédiatement car il nécessite un temps de préparation. Réservez à l'avance.",
   "SSB26": "Cet équipement n'a pas de liste d'attente car il n'a pas de limite de places.",
   "SSB27": "Vous avez atteint le nombre maximal d'inscriptions sur liste d'attente.",

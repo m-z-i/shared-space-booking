@@ -21,7 +21,7 @@
   "SSB20": "Reservation not found.",
   "SSB21": "This action is not possible in the reservation's current state.",
   "SSB22": "Check-in is only possible during the reservation.",
-  "SSB24": "The reservation has already started and can no longer be cancelled.",
+  "SSB24": "The reservation has already started and can no longer be moved.",
   "SSB25": "This amenity can't be started right away because it needs time to prepare. Please book ahead.",
   "SSB26": "This amenity has no waitlist because it has no capacity limit.",
   "SSB27": "You have reached the maximum number of waitlist entries.",

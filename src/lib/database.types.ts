@@ -916,6 +916,54 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      lock_reservation: {
+        Args: { p_admin_ok?: boolean; p_reservation_id: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          ended_at: string | null;
+          exclusive: boolean;
+          id: string;
+          party_size: number;
+          period: unknown;
+          resource_id: string;
+          status: Database['public']['Enums']['reservation_status'];
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'reservations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      modify_reservation: {
+        Args: { p_ends_at: string; p_reservation_id: string; p_starts_at: string };
+        Returns: {
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          ended_at: string | null;
+          exclusive: boolean;
+          id: string;
+          party_size: number;
+          period: unknown;
+          resource_id: string;
+          status: Database['public']['Enums']['reservation_status'];
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'reservations';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       offer_waitlist: { Args: { p_resource_id: string }; Returns: number };
       process_reservation_lifecycle: { Args: Record<PropertyKey, never>; Returns: number };
       process_waitlist: { Args: Record<PropertyKey, never>; Returns: number };

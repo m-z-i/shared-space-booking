@@ -21,7 +21,7 @@
   "SSB20": "Reserva no encontrada.",
   "SSB21": "Esta acción no es posible en el estado actual de la reserva.",
   "SSB22": "Solo puedes registrar tu llegada durante la reserva.",
-  "SSB24": "La reserva ya ha comenzado y no se puede cancelar.",
+  "SSB24": "La reserva ya ha comenzado y ya no se puede cambiar de hora.",
   "SSB25": "Este espacio no se puede iniciar de inmediato porque necesita tiempo de preparación. Reserva con antelación.",
   "SSB26": "Este espacio no tiene lista de espera porque no tiene límite de plazas.",
   "SSB27": "Has alcanzado el número máximo de inscripciones en listas de espera.",
