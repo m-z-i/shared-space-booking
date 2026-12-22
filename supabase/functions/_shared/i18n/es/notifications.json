@@ -24,11 +24,6 @@
     "subject": "Tu código de confirmación",
     "title": "Confirma tu correo electrónico"
   },
-  "no_show_released": {
-    "body": "No registraste tu llegada, así que {{resource}} ({{time}}) quedó libre para otros.",
-    "subject": "Reserva liberada",
-    "title": "Reserva liberada"
-  },
   "reminder": {
     "body": "{{resource}} empieza pronto: {{time}}.",
     "subject": "Recordatorio: {{resource}}",
@@ -39,9 +34,9 @@
     "subject": "Te han transferido reservas",
     "title": "Reservas transferidas"
   },
-  "still_there": {
-    "body": "¿Sigues usando {{resource}}? Toca para confirmar o salir antes.",
-    "subject": "¿Sigues ahí?",
-    "title": "¿Sigues ahí?"
+  "waitlist_offer": {
+    "subject": "Hay un hueco libre: {{resource}}",
+    "title": "{{resource}} está libre",
+    "body": "{{resource}} está libre: {{time}}. Acepta o rechaza antes de las {{deadline}} en Mis reservas."
   }
 }

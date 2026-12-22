@@ -3,6 +3,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { sendEmail } from '../_shared/email.ts';
+import { chooseDelivery, parsePgRange, pushUrl, waitlistOfferVars } from '../_shared/dispatch.ts';
 import { json, requireEnv, timingSafeEqual } from '../_shared/http.ts';
 import {
   asLocale,
@@ -68,57 +69,70 @@ Deno.serve(async (req) => {
           .select('id, period, resources(name)')
           .eq('id', row.reservation_id)
           .single();
-        const match = r ? /^[[(]"?([^",]+)"?,"?([^",]+)"?[\])]$/.exec(String(r.period)) : null;
-        if (r && match) {
-          const pgDate = (s: string) =>
-            new Date(
-              s
-                .trim()
-                .replace(' ', 'T')
-                .replace(/([+-]\d{2})$/, '$1:00'),
-            );
-          const start = pgDate(match[1]!);
-          const end = pgDate(match[2]!);
+        const period = r ? parsePgRange(String(r.period)) : null;
+        if (r && period) {
           const resource = localized((r.resources as { name?: unknown } | null)?.name, locale);
-          vars = { ...vars, resource, time: formatPeriod(start, end, locale, timeZone) };
-          if (row.template === 'booking_confirmation') ics = icsEvent({ uid: r.id, start, end, summary: resource });
+          vars = { ...vars, resource, time: formatPeriod(period.start, period.end, locale, timeZone) };
+          if (row.template === 'booking_confirmation') {
+            ics = icsEvent({ uid: r.id, start: period.start, end: period.end, summary: resource });
+          }
         }
       }
-
-      let channel = row.channel;
-      if (channel === 'email' && emailBudgetLeft <= 0) {
-        if (row.critical) {
-          // FR-NOTIF-007: defer critical e-mails to the next day instead of dropping them.
-          await db
-            .from('notification_outbox')
-            .update({ status: 'pending', send_after: new Date(Date.now() + 6 * 3600_000).toISOString() })
-            .eq('id', row.id);
-          continue;
-        }
-        channel = 'push';
+      if (row.template === 'waitlist_offer') {
+        const { data: res } = await db
+          .from('resources')
+          .select('name')
+          .eq('key', String(row.payload.resourceKey ?? ''))
+          .single();
+        const offer = waitlistOfferVars(row.payload, localized(res?.name, locale), locale, timeZone);
+        if (!offer) throw new Error('invalid_payload');
+        vars = { ...vars, ...offer };
       }
 
-      if (channel === 'push') {
+      const { data: subs } = await db
+        .from('push_subscriptions')
+        .select('id, endpoint, p256dh, auth')
+        .eq('user_id', row.user_id);
+      const delivery = chooseDelivery({
+        channel: row.channel,
+        critical: row.critical,
+        template: row.template,
+        emailBudgetLeft,
+        pushDevices: subs?.length ?? 0,
+      });
+
+      if (delivery === 'defer') {
+        // FR-NOTIF-007: critical e-mails wait for the next day's budget instead of being dropped.
+        await db
+          .from('notification_outbox')
+          .update({ status: 'pending', send_after: new Date(Date.now() + 6 * 3600_000).toISOString() })
+          .eq('id', row.id);
+        continue;
+      }
+      if (delivery === 'drop') {
+        await db.from('notification_outbox').update({ status: 'cancelled', last_error: 'no_channel' }).eq('id', row.id);
+        continue;
+      }
+
+      if (delivery === 'push') {
         const message = render(row.template, locale, vars);
-        const { data: subs } = await db
-          .from('push_subscriptions')
-          .select('id, endpoint, p256dh, auth')
-          .eq('user_id', row.user_id);
-        const url = row.reservation_id ? `/reservations/${row.reservation_id}` : '/';
+        const body = JSON.stringify({
+          type: row.template,
+          title: message.title,
+          body: message.body,
+          url: pushUrl(row.template),
+          tag: `${row.template}:${row.reservation_id ?? row.payload.entryId ?? row.id}`,
+        });
         for (const sub of subs ?? []) {
           try {
             await webpush.sendNotification(
               { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-              JSON.stringify({
-                type: row.template,
-                title: message.title,
-                body: message.body,
-                url,
-                reservationId: row.reservation_id,
-              }),
+              body,
               { TTL: 3600 },
             );
+            await db.from('push_subscriptions').update({ last_used_at: new Date().toISOString() }).eq('id', sub.id);
           } catch (err) {
+            // FR-NOTIF-005: subscriptions the push service no longer knows are removed.
             const status = (err as { statusCode?: number }).statusCode;
             if (status === 404 || status === 410) await db.from('push_subscriptions').delete().eq('id', sub.id);
           }
@@ -137,7 +151,7 @@ Deno.serve(async (req) => {
 
       await db
         .from('notification_outbox')
-        .update({ status: 'sent', sent_at: new Date().toISOString(), channel, last_error: null })
+        .update({ status: 'sent', sent_at: new Date().toISOString(), channel: delivery, last_error: null })
         .eq('id', row.id);
       sent++;
     } catch (err) {

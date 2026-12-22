@@ -24,11 +24,6 @@
     "subject": "Votre code de confirmation",
     "title": "Confirmez votre adresse e-mail"
   },
-  "no_show_released": {
-    "body": "Vous ne vous êtes pas enregistré(e) : {{resource}} ({{time}}) a été libéré pour d'autres résidents.",
-    "subject": "Réservation libérée",
-    "title": "Réservation libérée"
-  },
   "reminder": {
     "body": "{{resource}} commence bientôt : {{time}}.",
     "subject": "Rappel : {{resource}}",
@@ -39,9 +34,9 @@
     "subject": "Des réservations vous ont été transférées",
     "title": "Réservations transférées"
   },
-  "still_there": {
-    "body": "Vous utilisez toujours {{resource}} ? Touchez pour confirmer ou partir plus tôt.",
-    "subject": "Toujours là ?",
-    "title": "Toujours là ?"
+  "waitlist_offer": {
+    "subject": "Une place est libre : {{resource}}",
+    "title": "{{resource}} est libre",
+    "body": "{{resource}} est libre : {{time}}. Acceptez ou refusez avant {{deadline}} dans Mes réservations."
   }
 }

@@ -61,3 +61,6 @@ create trigger profiles_requeue_push_notifications
   for each row
   when (old.notify_push is distinct from new.notify_push or old.reminder_minutes is distinct from new.reminder_minutes)
   execute function public.requeue_push_notifications();
+
+-- The dispatcher records when a device last received a push (FR-NOTIF-005).
+grant update (last_used_at) on public.push_subscriptions to service_role;

@@ -15,7 +15,7 @@ export default mergeConfig(
       environment: 'jsdom',
       globals: false,
       setupFiles: ['./src/test/setup.ts'],
-      include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
+      include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs', 'supabase/functions/_shared/*.test.ts'],
       env: {
         TZ: 'Europe/Budapest',
         // Fake local endpoint – all HTTP is intercepted by MSW (src/test/msw).

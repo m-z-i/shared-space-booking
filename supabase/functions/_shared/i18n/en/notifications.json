@@ -24,11 +24,6 @@
     "subject": "Your confirmation code",
     "title": "Confirm your e-mail address"
   },
-  "no_show_released": {
-    "body": "You did not check in, so {{resource}} ({{time}}) was released for others.",
-    "subject": "Reservation released",
-    "title": "Reservation released"
-  },
   "reminder": {
     "body": "{{resource}} starts soon: {{time}}.",
     "subject": "Reminder: {{resource}}",
@@ -39,9 +34,9 @@
     "subject": "Reservations transferred to you",
     "title": "Reservations transferred to you"
   },
-  "still_there": {
-    "body": "Still using {{resource}}? Tap to confirm or check out early.",
-    "subject": "Still there?",
-    "title": "Still there?"
+  "waitlist_offer": {
+    "subject": "A place is free: {{resource}}",
+    "title": "{{resource}} is free",
+    "body": "{{resource}} is free {{time}}. Accept or decline by {{deadline}} under My reservations."
   }
 }
