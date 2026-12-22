@@ -6,6 +6,7 @@ import { useResourcesQuery } from '@/features/resources/api';
 import { groupByCategory } from '@/features/resources/model';
 import { BookAgain } from '@/features/reservations/components/BookAgain';
 import { NowBanner } from '@/features/reservations/components/NowBanner';
+import { OfferBanner } from '@/features/waitlist/components/WaitlistSections';
 import { formatDateTime, localDay } from '@/lib/datetime';
 import { supabase } from '@/lib/supabase';
 import { useNow } from '@/lib/use-now';
@@ -98,6 +99,7 @@ function Availability({ now, selectedResourceId }: { now: Date; selectedResource
 
   return (
     <>
+      <OfferBanner resources={resources.data} now={now} />
       <NowBanner resources={resources.data} hours={hours.data} settings={settings.data} now={now} />
       <BookAgain
         resources={resources.data}

@@ -11,6 +11,9 @@ import { ResourceIcon } from '@/features/resources/components/ResourceIcon';
 import { localizedText, type Resource } from '@/features/resources/model';
 import { supabase } from '@/lib/supabase';
 import { useNow } from '@/lib/use-now';
+import { useMyWaitlistQuery } from '@/features/waitlist/api';
+import { OfferSection, WaitingSection } from '@/features/waitlist/components/WaitlistSections';
+import { splitWaitlist } from '@/features/waitlist/model';
 import { useMyReservationsQuery } from '../api';
 import { pastState, splitReservations, type MyReservation } from '../model';
 import { CheckedIn } from './CheckedIn';
@@ -35,8 +38,9 @@ function Reservations() {
   const resources = useResourcesQuery();
   const hours = useOpeningHoursQuery();
   const settings = useBookingSettingsQuery();
+  const waitlist = useMyWaitlistQuery();
   const [announcement, setAnnouncement] = useState('');
-  const queries = [reservations, resources, hours, settings];
+  const queries = [reservations, resources, hours, settings, waitlist];
 
   if (queries.some((q) => q.isError)) {
     return (
@@ -48,7 +52,7 @@ function Reservations() {
       </div>
     );
   }
-  if (!reservations.data || !resources.data || !hours.data || !settings.data) {
+  if (!reservations.data || !resources.data || !hours.data || !settings.data || !waitlist.data) {
     return (
       <p role="status" className="text-muted-foreground">
         {t('common:states.loading')}
@@ -58,6 +62,8 @@ function Reservations() {
 
   const { running, upcoming, past } = splitReservations(reservations.data, now);
   const current = [...running, ...upcoming];
+  const { offers, waiting } = splitWaitlist(waitlist.data, now);
+  const entryProps = { resources: resources.data, now, announce: setAnnouncement };
   const context = {
     resources: resources.data,
     hours: hours.data,
@@ -71,6 +77,7 @@ function Reservations() {
       <p role="status" className="font-medium empty:hidden">
         {announcement}
       </p>
+      <OfferSection entries={offers} {...entryProps} />
       <section aria-labelledby="current-heading" className="flex flex-col gap-2">
         <h2 id="current-heading" className="text-lg font-semibold">
           {t('reservations:current')}
@@ -92,6 +99,7 @@ function Reservations() {
           </div>
         )}
       </section>
+      <WaitingSection entries={waiting} {...entryProps} />
       <details className="group rounded-xl border bg-card">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
           {t('reservations:past')}
