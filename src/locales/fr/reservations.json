@@ -1,0 +1,76 @@
+{
+  "actionFor": "{{action}} : {{resource}}",
+  "actions": {
+    "calendar": "Ajouter au calendrier",
+    "cancel": "Annuler",
+    "end": "Terminer",
+    "modify": "Modifier"
+  },
+  "bookSomething": "Réserver quelque chose",
+  "calendar": {
+    "apple": "Calendrier Apple (.ics)",
+    "google": "Google Agenda",
+    "newWindow": "(s’ouvre dans une nouvelle fenêtre)",
+    "title": "Ajouter au calendrier"
+  },
+  "cancel": {
+    "confirm": "Annuler la réservation",
+    "done": "Réservation annulée. Le créneau est de nouveau libre pour les autres.",
+    "keep": "La garder",
+    "title": "Annuler cette réservation ?"
+  },
+  "current": "En cours et à venir",
+  "dialog": {
+    "back": "Retour",
+    "close": "Fermer"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "hours_one": "{{count}} heure",
+    "hours_other": "{{count}} heures",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
+  },
+  "empty": "Vous n’avez aucune réservation à venir.",
+  "end": {
+    "confirm": "Terminer",
+    "done": "Réservation terminée. Le temps restant est libre pour les autres.",
+    "info": "{{resource}} : d’autres pourront réserver le temps restant jusqu’à {{time}}.",
+    "keep": "Rester",
+    "title": "Terminer maintenant ?"
+  },
+  "modify": {
+    "day": "Jour",
+    "done": "Réservation modifiée.",
+    "newTime": "Nouvel horaire : {{when}}.",
+    "noChange": "Aucun changement pour l’instant.",
+    "noTime": "Aucun créneau libre pour cette réservation ce jour-là.",
+    "save": "Enregistrer",
+    "title": "Modifier cette réservation ?"
+  },
+  "past": "30 derniers jours",
+  "pastEmpty": "Aucune réservation ces 30 derniers jours.",
+  "private": "Usage privé",
+  "rebook": {
+    "closed": "Non réservable ce jour-là",
+    "free": "Libre ce jour-là",
+    "item": "{{time}}, {{duration}}",
+    "notFree": "Pas libre ce jour-là",
+    "prefilled": "Prérempli d’après vos réservations précédentes. Rien n’est réservé tant que vous n’appuyez pas sur Réserver.",
+    "prefilledNotFree": "L’horaire prérempli n’est pas libre ce jour-là. Choisissez un autre horaire.",
+    "title": "Réserver à nouveau"
+  },
+  "state": {
+    "cancelled": "Annulée",
+    "checked_in": "Présence confirmée",
+    "completed": "Terminée"
+  },
+  "title": "Mes réservations",
+  "unknownResource": "Équipement plus disponible",
+  "when": {
+    "other": "{{date}} {{range}}",
+    "today": "Aujourd’hui {{range}}",
+    "tomorrow": "Demain {{range}}",
+    "until": "En cours, jusqu’à {{time}}"
+  }
+}

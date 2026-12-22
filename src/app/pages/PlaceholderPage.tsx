@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-type Props = { titleKey: 'nav.myReservations' | 'nav.admin' };
+type Props = { titleKey: 'nav.admin' };
 
 /** Navigation target whose screen is built in a later MVP phase. */
 export function PlaceholderPage({ titleKey }: Props) {

@@ -1,0 +1,76 @@
+{
+  "actionFor": "{{action}}: {{resource}}",
+  "actions": {
+    "calendar": "Añadir al calendario",
+    "cancel": "Cancelar",
+    "end": "Terminar ahora",
+    "modify": "Cambiar"
+  },
+  "bookSomething": "Reservar algo",
+  "calendar": {
+    "apple": "Calendario de Apple (.ics)",
+    "google": "Google Calendar",
+    "newWindow": "(se abre en una ventana nueva)",
+    "title": "Añadir al calendario"
+  },
+  "cancel": {
+    "confirm": "Cancelarla",
+    "done": "Reserva cancelada. El horario vuelve a estar libre para otros.",
+    "keep": "Mantenerla",
+    "title": "¿Cancelar esta reserva?"
+  },
+  "current": "Actuales y próximas",
+  "dialog": {
+    "back": "Volver",
+    "close": "Cerrar"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
+  },
+  "empty": "No tienes reservas próximas.",
+  "end": {
+    "confirm": "Terminar ahora",
+    "done": "Reserva terminada. El tiempo restante queda libre para otros.",
+    "info": "{{resource}}: otros podrán reservar el tiempo restante hasta las {{time}}.",
+    "keep": "Quedarme",
+    "title": "¿Terminar ahora?"
+  },
+  "modify": {
+    "day": "Día",
+    "done": "Reserva cambiada.",
+    "newTime": "Nuevo horario: {{when}}.",
+    "noChange": "Todavía sin cambios.",
+    "noTime": "No hay horario libre para esta reserva ese día.",
+    "save": "Guardar",
+    "title": "¿Cambiar esta reserva?"
+  },
+  "past": "Últimos 30 días",
+  "pastEmpty": "No hay reservas en los últimos 30 días.",
+  "private": "Uso privado",
+  "rebook": {
+    "closed": "No se puede reservar ese día",
+    "free": "Libre ese día",
+    "item": "{{time}}, {{duration}}",
+    "notFree": "No libre ese día",
+    "prefilled": "Rellenado a partir de tus reservas anteriores. No se reserva nada hasta que pulses Reservar.",
+    "prefilledNotFree": "El horario rellenado no está libre ese día. Elige otro horario.",
+    "title": "Reservar de nuevo"
+  },
+  "state": {
+    "cancelled": "Cancelada",
+    "checked_in": "Registrada",
+    "completed": "Completada"
+  },
+  "title": "Mis reservas",
+  "unknownResource": "Ya no disponible",
+  "when": {
+    "other": "{{date}} {{range}}",
+    "today": "Hoy {{range}}",
+    "tomorrow": "Mañana {{range}}",
+    "until": "Ahora, hasta las {{time}}"
+  }
+}

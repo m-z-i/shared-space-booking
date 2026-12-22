@@ -1,0 +1,76 @@
+{
+  "actionFor": "{{action}}: {{resource}}",
+  "actions": {
+    "calendar": "Zum Kalender",
+    "cancel": "Stornieren",
+    "end": "Jetzt beenden",
+    "modify": "Ändern"
+  },
+  "bookSomething": "Etwas buchen",
+  "calendar": {
+    "apple": "Apple Kalender (.ics)",
+    "google": "Google Kalender",
+    "newWindow": "(öffnet in neuem Fenster)",
+    "title": "Zum Kalender hinzufügen"
+  },
+  "cancel": {
+    "confirm": "Stornieren",
+    "done": "Buchung storniert. Die Zeit ist wieder für andere frei.",
+    "keep": "Behalten",
+    "title": "Diese Buchung stornieren?"
+  },
+  "current": "Aktuell und demnächst",
+  "dialog": {
+    "back": "Zurück",
+    "close": "Schließen"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} Std. {{minutes}} Min.",
+    "hours_one": "{{count}} Stunde",
+    "hours_other": "{{count}} Stunden",
+    "minutes_one": "{{count}} Min.",
+    "minutes_other": "{{count}} Min."
+  },
+  "empty": "Du hast keine anstehenden Buchungen.",
+  "end": {
+    "confirm": "Jetzt beenden",
+    "done": "Buchung beendet. Die restliche Zeit ist für andere frei.",
+    "info": "{{resource}}: Andere können die restliche Zeit bis {{time}} buchen.",
+    "keep": "Bleiben",
+    "title": "Jetzt beenden?"
+  },
+  "modify": {
+    "day": "Tag",
+    "done": "Buchung geändert.",
+    "newTime": "Neue Zeit: {{when}}.",
+    "noChange": "Noch keine Änderung.",
+    "noTime": "An diesem Tag ist keine Zeit für diese Buchung frei.",
+    "save": "Speichern",
+    "title": "Diese Buchung ändern?"
+  },
+  "past": "Letzte 30 Tage",
+  "pastEmpty": "Keine Buchungen in den letzten 30 Tagen.",
+  "private": "Private Nutzung",
+  "rebook": {
+    "closed": "An diesem Tag nicht buchbar",
+    "free": "An diesem Tag frei",
+    "item": "{{time}}, {{duration}}",
+    "notFree": "An diesem Tag nicht frei",
+    "prefilled": "Aus deinen früheren Buchungen vorausgefüllt. Gebucht wird erst, wenn du auf Buchen tippst.",
+    "prefilledNotFree": "Die vorausgefüllte Zeit ist an diesem Tag nicht frei. Wähle eine andere Zeit.",
+    "title": "Erneut buchen"
+  },
+  "state": {
+    "cancelled": "Storniert",
+    "checked_in": "Eingecheckt",
+    "completed": "Abgeschlossen"
+  },
+  "title": "Meine Buchungen",
+  "unknownResource": "Nicht mehr verfügbar",
+  "when": {
+    "other": "{{date}} {{range}}",
+    "today": "Heute {{range}}",
+    "tomorrow": "Morgen {{range}}",
+    "until": "Jetzt, bis {{time}}"
+  }
+}
