@@ -17,7 +17,7 @@ alter default privileges for role postgres in schema public revoke execute on fu
 -- ---------------------------------------------------------------------------
 create type public.app_role as enum ('tenant', 'admin');
 create type public.resource_category as enum ('fitness', 'space', 'outdoor');
-create type public.booking_mode as enum ('exclusive', 'shared');
+create type public.booking_mode as enum ('exclusive', 'shared', 'exclusive_or_shared');
 create type public.reservation_status as enum ('booked', 'checked_in', 'completed', 'cancelled');
 create type public.notification_channel as enum ('email', 'push');
 create type public.outbox_status as enum ('pending', 'sending', 'sent', 'failed', 'cancelled');
@@ -172,18 +172,39 @@ create table public.resources (
   key                    text not null unique check (key ~ '^[a-z0-9-]{2,40}$'),
   category               public.resource_category not null,
   booking_mode           public.booking_mode not null default 'exclusive',
-  capacity               integer not null default 1 check (capacity between 1 and 100),
+  capacity               integer default 1 check (capacity between 1 and 1000),
   name                   jsonb not null check (jsonb_typeof(name) = 'object' and name ? 'hu'),
   description            jsonb not null default '{}'::jsonb check (jsonb_typeof(description) = 'object'),
   min_minutes            integer not null default 10,
   max_minutes            integer not null,
   advance_days           integer not null default 30 check (advance_days between 1 and 365),
+  lead_minutes           integer not null default 0 check (lead_minutes between 0 and 1440),
+  season_start           text,
+  season_end             text,
   allow_parallel_booking boolean not null default false,
+  overlaps_any           boolean not null default false,
   active                 boolean not null default true,
   sort_order             integer not null default 0,
   created_at             timestamptz not null default now(),
   updated_at             timestamptz not null default now(),
-  constraint resources_capacity_mode_chk check (booking_mode = 'shared' or capacity = 1),
+  -- BR-014: exclusive = 1 place; exclusive_or_shared needs >= 2 places; shared may be unlimited (null).
+  constraint resources_capacity_mode_chk check (
+    case booking_mode
+      when 'exclusive' then coalesce(capacity, 0) = 1
+      when 'exclusive_or_shared' then coalesce(capacity, 0) >= 2
+      else true
+    end
+  ),
+  -- BR-020: season as MM-DD day + month, both set or both empty (= all year).
+  constraint resources_season_chk check (
+    (season_start is null) = (season_end is null)
+    and (season_start is null or (
+      season_start ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+      and season_end ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+      and season_start not in ('02-30', '02-31', '04-31', '06-31', '09-31', '11-31')
+      and season_end not in ('02-30', '02-31', '04-31', '06-31', '09-31', '11-31')
+    ))
+  ),
   constraint resources_duration_chk check (
     min_minutes >= 5
     and max_minutes >= min_minutes
@@ -193,8 +214,14 @@ create table public.resources (
   )
 );
 
+comment on column public.resources.capacity is
+  'BR-014: places; null = unlimited (shared only, no capacity check, no waitlist).';
+comment on column public.resources.lead_minutes is
+  'BR-019: minimum minutes between booking and start; > 0 replaces the BR-003 grace.';
 comment on column public.resources.allow_parallel_booking is
-  'BR-013: a person may hold overlapping reservations on two resources only if both have this flag.';
+  'BR-013: a person may hold overlapping reservations on two resources if both have this flag.';
+comment on column public.resources.overlaps_any is
+  'BR-013: own reservations of this resource may overlap reservations of any other resource.';
 
 create trigger resources_set_updated_at
   before update on public.resources

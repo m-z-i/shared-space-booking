@@ -8,7 +8,7 @@ export const resourceKeys = {
 };
 
 const RESOURCE_COLUMNS =
-  'id, key, category, booking_mode, capacity, name, description, min_minutes, max_minutes, advance_days, sort_order';
+  'id, key, category, booking_mode, capacity, name, description, min_minutes, max_minutes, advance_days, lead_minutes, season_start, season_end, sort_order';
 
 export async function fetchResources(): Promise<Resource[]> {
   const { data, error } = await requireSupabase()

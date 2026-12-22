@@ -1,8 +1,10 @@
 {
   "bookingMode": {
     "exclusive": "Alleinige Nutzung",
+    "exclusiveOrShared": "Privat oder gemeinsam, bis zu {{places}} Personen",
     "shared": "Gemeinsame Nutzung"
   },
+  "capacityUnlimited": "Ohne Platzbegrenzung",
   "capacity_one": "{{count}} Person",
   "capacity_other": "Bis zu {{count}} Personen",
   "category": {

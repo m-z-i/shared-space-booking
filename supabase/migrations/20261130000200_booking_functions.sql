@@ -209,7 +209,8 @@ begin
     raise exception using errcode = 'SSB08', message = 'daily_limit_reached';
   end if;
 
-  -- BR-013: no overlapping own bookings (unless both resources allow parallel booking)
+  -- BR-013: no overlapping own bookings, except pairs that both allow parallel booking
+  -- (BBQ + relax room) and resources that may overlap anything (pool)
   if exists (
     select 1
       from public.reservations r
@@ -217,7 +218,10 @@ begin
      where r.user_id = v_uid
        and r.status in ('booked', 'checked_in')
        and r.period && v_range
-       and not (o.allow_parallel_booking and v_res.allow_parallel_booking and o.id <> v_res.id)
+       and not (
+         o.id <> v_res.id
+         and ((o.allow_parallel_booking and v_res.allow_parallel_booking) or o.overlaps_any or v_res.overlaps_any)
+       )
   ) then
     raise exception using errcode = 'SSB13', message = 'overlapping_own_booking';
   end if;
@@ -230,8 +234,10 @@ begin
     raise exception using errcode = 'SSB09', message = 'maintenance';
   end if;
 
-  -- BR-014: capacity of shared resources (max concurrent reservations in any time step)
-  if v_res.booking_mode = 'shared' then
+  -- BR-014: capacity of shared resources (max concurrent reservations in any time step);
+  -- unlimited capacity (null) skips the check. exclusive_or_shared books exclusively until
+  -- the shared choice and party size arrive with the booking RPC rework.
+  if v_res.booking_mode = 'shared' and v_res.capacity is not null then
     select coalesce(max(x.cnt), 0) into v_count
       from (
         select count(r.id) as cnt
@@ -249,7 +255,7 @@ begin
 
   begin
     insert into public.reservations (resource_id, user_id, period, exclusive)
-    values (v_res.id, v_uid, v_range, v_res.booking_mode = 'exclusive')
+    values (v_res.id, v_uid, v_range, v_res.booking_mode <> 'shared')
     returning * into v_row;
   exception when exclusion_violation then
     raise exception using errcode = 'SSB10', message = 'slot_taken';

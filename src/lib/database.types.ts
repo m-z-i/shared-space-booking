@@ -369,16 +369,19 @@ export type Database = {
           advance_days: number;
           allow_parallel_booking: boolean;
           booking_mode: Database['public']['Enums']['booking_mode'];
-          capacity: number;
+          capacity: number | null;
           category: Database['public']['Enums']['resource_category'];
           created_at: string;
           description: NonNullable<Json>;
           id: string;
           key: string;
+          lead_minutes: number;
           max_minutes: number;
           min_minutes: number;
           name: NonNullable<Json>;
-          slot_minutes: number;
+          overlaps_any: boolean;
+          season_end: string | null;
+          season_start: string | null;
           sort_order: number;
           updated_at: string;
         };
@@ -388,15 +391,19 @@ export type Database = {
           advance_days?: number;
           allow_parallel_booking?: boolean;
           booking_mode?: Database['public']['Enums']['booking_mode'];
-          capacity?: number;
+          capacity?: number | null;
           category: Database['public']['Enums']['resource_category'];
           created_at?: string;
           description?: NonNullable<Json>;
           id?: string;
           key: string;
+          lead_minutes?: number;
           max_minutes: number;
           min_minutes?: number;
           name: NonNullable<Json>;
+          overlaps_any?: boolean;
+          season_end?: string | null;
+          season_start?: string | null;
           sort_order?: number;
           updated_at?: string;
         };
@@ -405,15 +412,19 @@ export type Database = {
           advance_days?: number;
           allow_parallel_booking?: boolean;
           booking_mode?: Database['public']['Enums']['booking_mode'];
-          capacity?: number;
+          capacity?: number | null;
           category?: Database['public']['Enums']['resource_category'];
           created_at?: string;
           description?: NonNullable<Json>;
           id?: string;
           key?: string;
+          lead_minutes?: number;
           max_minutes?: number;
           min_minutes?: number;
           name?: NonNullable<Json>;
+          overlaps_any?: boolean;
+          season_end?: string | null;
+          season_start?: string | null;
           sort_order?: number;
           updated_at?: string;
         };
@@ -600,7 +611,7 @@ export type Database = {
     };
     Enums: {
       app_role: 'tenant' | 'admin';
-      booking_mode: 'exclusive' | 'shared';
+      booking_mode: 'exclusive' | 'shared' | 'exclusive_or_shared';
       notification_channel: 'email' | 'push';
       outbox_status: 'pending' | 'sending' | 'sent' | 'failed' | 'cancelled';
       reservation_status: 'booked' | 'checked_in' | 'completed' | 'cancelled';
@@ -713,7 +724,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ['tenant', 'admin'],
-      booking_mode: ['exclusive', 'shared'],
+      booking_mode: ['exclusive', 'shared', 'exclusive_or_shared'],
       notification_channel: ['email', 'push'],
       outbox_status: ['pending', 'sending', 'sent', 'failed', 'cancelled'],
       reservation_status: ['booked', 'checked_in', 'completed', 'cancelled'],
