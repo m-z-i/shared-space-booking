@@ -2,9 +2,9 @@
 
 ### FR-WL-001 – Manage whitelist entries
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Admins can add, edit and deactivate whitelist entries: e-mail, apartment code
 (`<building_letter><floor><apartment_no>`, e.g. `E23`; shown on the user's profile, FR-PROF-001),
@@ -23,27 +23,27 @@ display label (e.g. "Building B / 4th floor"), role (`tenant` / `admin`), active
 
 ### FR-WL-002 – Bulk import
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Should   | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
 
 Admins can paste or upload a CSV (`email,apartment_code,label,role`) to add many entries at once,
 with a preview showing new / duplicate / invalid rows before committing.
 
 ### FR-WL-003 – Search & filter
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Should   | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
 
 The whitelist view supports search by e-mail/apartment code/label and filtering by role, active
 status and "has signed in".
 
 ### FR-WL-004 – Last admin protection
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 The system prevents deactivating or demoting the last active admin.
 
@@ -58,9 +58,9 @@ repo), documented in the setup guide.
 
 ### FR-WL-006 – Transfer reservations on removal
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 When deactivating a user, the admin can transfer all their running and future reservations to another
 user, for example another member of the same household. Without a transfer they are cancelled.
