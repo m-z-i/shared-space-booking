@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import i18n from '@/i18n';
+import { clearOfflineData } from '@/lib/offline-cache';
 import { server } from './msw/server';
 
 // jsdom has no scrolling; the router restores scroll positions on navigation.
@@ -16,6 +17,7 @@ beforeAll(async () => {
 afterEach(() => {
   cleanup();
   localStorage.removeItem('sb-localhost-auth-token');
+  clearOfflineData();
   server.resetHandlers();
 });
 

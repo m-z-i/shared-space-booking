@@ -55,9 +55,9 @@ all business rules.
 
 ### FR-BOOK-003 – My reservations
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Tenants see upcoming and past (last 30 days) own reservations with status. Upcoming reservations
 are cached for offline viewing (FR-PWA-002).
@@ -107,9 +107,9 @@ FR-BOOK-010; ending a running reservation early is FR-CHK-004.
 
 ### FR-BOOK-006 – Export to calendar (Google & Apple)
 
-| Status   | Priority | Release |
-| -------- | -------- | ------- |
-| Approved | Must     | MVP     |
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Must     | MVP     |
 
 Each reservation can be exported to the user's calendar: an "Add to Google Calendar" link
 (pre-filled event) and an `.ics` download for Apple Calendar (and other iCalendar apps). The

@@ -44,6 +44,8 @@ if (isMain) {
   const testFiles = [
     ...walk(path.join(root, 'src'), (f) => /\.test\.(ts|tsx)$/.test(f)),
     ...walk(path.join(root, 'scripts'), (f) => /\.test\.mjs$/.test(f)),
+    path.join(root, 'scripts', 'db-lite-test.mjs'), // production-seed checks
+    ...walk(path.join(root, 'supabase', 'functions'), (f) => /\.test\.ts$/.test(f)),
     ...walk(path.join(root, 'supabase', 'tests'), (f) => f.endsWith('.sql')),
     ...walk(path.join(root, 'e2e'), (f) => /\.spec\.ts$/.test(f)),
   ];

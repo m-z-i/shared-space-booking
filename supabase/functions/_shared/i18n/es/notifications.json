@@ -15,6 +15,7 @@
     "title": "Reserva cancelada"
   },
   "checkin_prompt": {
+    "action": "Hacer check-in",
     "body": "{{resource}} ya es tuyo ({{time}}). Toca para registrar tu llegada.",
     "subject": "Es hora de registrar tu llegada",
     "title": "Registra tu llegada"

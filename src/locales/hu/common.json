@@ -6,6 +6,30 @@
     "signOut": "Kijelentkezés"
   },
   "appName": "Közösségi foglalás",
+  "install": {
+    "gotIt": "Értem",
+    "install": "Telepítés",
+    "ios": {
+      "step1": {
+        "after": "gombra a Safari sávjában.",
+        "before": "Koppints a",
+        "button": "Megosztás"
+      },
+      "step2": {
+        "after": "lehetőséget.",
+        "before": "Válaszd a",
+        "button": "Főképernyőhöz adás"
+      },
+      "step3": {
+        "after": "gombra.",
+        "before": "Koppints a",
+        "button": "Hozzáadás"
+      }
+    },
+    "notNow": "Most nem",
+    "title": "Tedd ki a főképernyőre",
+    "why": "Egy érintéssel megnyílik, és értesítést kaphatsz a foglalásaidról."
+  },
   "language": {
     "label": "Nyelv"
   },
@@ -23,7 +47,7 @@
     "profile": "Profil"
   },
   "offline": {
-    "banner": "Nincs internetkapcsolat. Az utoljára mentett adatokat látod."
+    "banner": "Offline vagy. A legutóbb mentett adatokat látod; foglaláshoz, lemondáshoz és bejelentkezéshez internet kell."
   },
   "pwa": {
     "offlineReady": "Az alkalmazás offline is használható.",

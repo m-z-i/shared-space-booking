@@ -15,6 +15,7 @@
     "title": "Reservation cancelled"
   },
   "checkin_prompt": {
+    "action": "Check in",
     "body": "{{resource}} is yours now ({{time}}). Tap to check in.",
     "subject": "Time to check in",
     "title": "Check in now"

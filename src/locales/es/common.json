@@ -6,6 +6,30 @@
     "signOut": "Cerrar sesión"
   },
   "appName": "Reserva de espacios comunes",
+  "install": {
+    "gotIt": "Entendido",
+    "install": "Instalar",
+    "ios": {
+      "step1": {
+        "after": "en la barra de Safari.",
+        "before": "Toca",
+        "button": "Compartir"
+      },
+      "step2": {
+        "after": ".",
+        "before": "Elige",
+        "button": "Añadir a pantalla de inicio"
+      },
+      "step3": {
+        "after": ".",
+        "before": "Toca",
+        "button": "Añadir"
+      }
+    },
+    "notNow": "Ahora no",
+    "title": "Añádela a la pantalla de inicio",
+    "why": "Se abre con un toque y puedes recibir notificaciones de tus reservas."
+  },
   "language": {
     "label": "Idioma"
   },
@@ -23,7 +47,7 @@
     "profile": "Perfil"
   },
   "offline": {
-    "banner": "Estás sin conexión. Se muestran los últimos datos guardados."
+    "banner": "Estás sin conexión. Se muestran los últimos datos guardados; reservar, cancelar y hacer check-in requieren conexión."
   },
   "pwa": {
     "offlineReady": "La aplicación ya funciona sin conexión.",

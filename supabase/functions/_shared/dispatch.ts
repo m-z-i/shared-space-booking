@@ -1,6 +1,25 @@
 // Pure decisions of the notification dispatcher (ADR-0009, FR-NOTIF-*). No I/O: unit-tested with Vitest.
 import { formatPeriod, formatTime, type Locale, type Template } from './messages.ts';
 
+/** The JSON the service worker shows (src/lib/push-notification.ts, FR-PWA-004). */
+export function pushPayload(
+  template: Template,
+  message: { title: string; body: string; action?: string },
+  ids: { rowId: number; reservationId: string | null; entryId?: unknown },
+): Record<string, unknown> {
+  return {
+    type: template,
+    title: message.title,
+    body: message.body,
+    url: pushUrl(template),
+    tag: `${template}:${ids.reservationId ?? (typeof ids.entryId === 'string' ? ids.entryId : ids.rowId)}`,
+    reservationId: ids.reservationId,
+    ...(template === 'checkin_prompt' && message.action && ids.reservationId
+      ? { actions: [{ action: 'checkin', title: message.action }] }
+      : {}),
+  };
+}
+
 export type Delivery = 'push' | 'email' | 'defer' | 'drop';
 
 /**

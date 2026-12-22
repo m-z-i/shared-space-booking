@@ -22,6 +22,7 @@ import {
 import type { Resource } from '@/features/resources/model';
 import { formatTime, localDay } from '@/lib/datetime';
 import { rpcErrorKey } from '@/lib/rpc-errors';
+import { useOnline } from '@/lib/use-online';
 import { cn } from '@/lib/utils';
 import {
   useCancelReservationMutation,
@@ -58,6 +59,7 @@ export function ReservationActions({ reservation, resource, name, hours, setting
   const [dialog, setDialog] = useState<DialogKind | null>(null);
   const actions = useRef<HTMLDivElement>(null);
   const checkIn = useCheckInMutation();
+  const online = useOnline();
   const when = whenText(t, reservation.start, reservation.end, now, i18n.language);
   const isRunning = reservation.start <= now;
 
@@ -65,10 +67,12 @@ export function ReservationActions({ reservation, resource, name, hours, setting
     setDialog(null);
     announce(message);
   };
+  // Everything but the calendar export needs a connection (FR-PWA-002).
   const action = (kind: DialogKind, label: string, variant: 'outline' | 'destructive' = 'outline') => (
     <Button
       type="button"
       variant={variant}
+      disabled={kind !== 'calendar' && !online}
       className={cn(compact && 'flex-1')}
       aria-label={compact ? undefined : t('reservations:actionFor', { action: label, resource: name })}
       onClick={() => setDialog(kind)}
@@ -92,7 +96,7 @@ export function ReservationActions({ reservation, resource, name, hours, setting
                     ? undefined
                     : t('reservations:actionFor', { action: t('reservations:actions.checkIn'), resource: name })
                 }
-                disabled={checkIn.isPending}
+                disabled={checkIn.isPending || !online}
                 onClick={() =>
                   checkIn.mutate(reservation.id, {
                     onSuccess: () => {

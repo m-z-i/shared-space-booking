@@ -6,7 +6,8 @@ import hu from './i18n/hu/notifications.json' with { type: 'json' };
 
 export type Locale = 'hu' | 'en' | 'de' | 'fr' | 'es';
 export type Template = keyof typeof en;
-type Message = { subject: string; title: string; body: string };
+/** `action`: label of a push action button, e.g. "Check in" (FR-PWA-004). */
+type Message = { subject: string; title: string; body: string; action?: string };
 
 const CATALOG: Record<Locale, Record<Template, Message>> = { hu, en, de, fr, es };
 /** Fallback only; the complex timezone is `settings.timezone` (FR-ADM-003). */
@@ -51,7 +52,12 @@ export function render(template: Template, locale: Locale, vars: Record<string, 
       const value = vars[k] ?? '';
       return escape ? escapeHtml(value) : value;
     });
-  return { subject: fill(msg.subject), title: fill(msg.title), body: fill(msg.body) };
+  return {
+    subject: fill(msg.subject),
+    title: fill(msg.title),
+    body: fill(msg.body),
+    ...(msg.action ? { action: fill(msg.action) } : {}),
+  };
 }
 
 export function escapeHtml(value: string): string {

@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { fits, type BookingResource, type BookingSettings, type Segment } from '@/features/booking/model';
 import { formatDate, formatTime, formatTimeRange, localDay } from '@/lib/datetime';
 import { rpcErrorKey } from '@/lib/rpc-errors';
+import { useOnline } from '@/lib/use-online';
 import { useJoinWaitlistMutation } from '../api';
 import { waitlistEndOptions, waitlistStartOptions } from '../model';
 
@@ -36,6 +37,7 @@ export function JoinWaitlistForm(props: Props) {
   const { t, i18n } = useTranslation(['reservations', 'booking', 'errors']);
   const ids = { start: useId(), end: useId() };
   const join = useJoinWaitlistMutation();
+  const online = useOnline();
   const [startChoice, setStartChoice] = useState<number | null>(props.initial?.start.getTime() ?? null);
   const [endChoice, setEndChoice] = useState<number | null>(props.initial?.end.getTime() ?? null);
 
@@ -157,7 +159,7 @@ export function JoinWaitlistForm(props: Props) {
             : t(rpcErrorKey(join.error))}
         </FormAlert>
       ) : null}
-      <Button type="submit" size="lg" disabled={free || join.isPending}>
+      <Button type="submit" size="lg" disabled={free || join.isPending || !online}>
         {t('reservations:waitlist.join')}
       </Button>
       {back}

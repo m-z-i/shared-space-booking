@@ -22,7 +22,7 @@ const STORAGE_KEY = 'sb-localhost-auth-token';
 export const TEST_USER_ID = '00000000-0000-4000-8000-000000000002';
 
 /** Pretend a user is signed in (fake tokens; every request is answered by MSW). */
-export function signInAs(email = 'tenant1@example.com') {
+export function signInAs(email = 'tenant1@example.com', userId = TEST_USER_ID) {
   const now = Math.floor(Date.now() / 1000);
   localStorage.setItem(
     STORAGE_KEY,
@@ -33,7 +33,7 @@ export function signInAs(email = 'tenant1@example.com') {
       expires_in: 3600,
       expires_at: now + 3600,
       user: {
-        id: TEST_USER_ID,
+        id: userId,
         aud: 'authenticated',
         role: 'authenticated',
         email,

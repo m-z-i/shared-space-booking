@@ -369,9 +369,19 @@ Test in a private browser window on a phone and a desktop:
 - [ ] An admin can whitelist a resident, who can then sign in.
 - [ ] Creating and cancelling a reservation sends a push notification and an e-mail.
 - [ ] Push works on iOS after installing the app to the home screen.
-- [ ] Optional check-in works and does not ask for location.
+- [ ] Optional check-in works and does not ask for location. The check-in push has a "Check in"
+      button (Android, desktop) that checks in from the notification.
+- [ ] On a phone in the browser, the install popup appears on the home screen from the second visit;
+      "Not now" hides it. It never appears in the installed app, on a tablet or on a desktop.
+- [ ] In flight mode, the installed app opens, "My reservations" shows the last data with the
+      offline banner, and booking, cancelling and check-in buttons are disabled.
+- [ ] After the next deployment, an open app shows "A new version is available." with "Reload".
 - [ ] `select * from cron.job_run_details order by start_time desc limit 10;` shows successful runs.
 - [ ] The nightly backup ran and both monitors are green.
+
+After the first production deployment, migrations are **append-only**: remove the pre-go-live
+exception from rule 7 in `AGENTS.md`, and never edit a merged migration again. Fix mistakes with a
+new migration.
 
 ---
 

@@ -3,7 +3,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { sendEmail } from '../_shared/email.ts';
-import { chooseDelivery, parsePgRange, pushUrl, waitlistOfferVars } from '../_shared/dispatch.ts';
+import { chooseDelivery, parsePgRange, pushPayload, waitlistOfferVars } from '../_shared/dispatch.ts';
 import { json, requireEnv, timingSafeEqual } from '../_shared/http.ts';
 import {
   asLocale,
@@ -116,13 +116,13 @@ Deno.serve(async (req) => {
 
       if (delivery === 'push') {
         const message = render(row.template, locale, vars);
-        const body = JSON.stringify({
-          type: row.template,
-          title: message.title,
-          body: message.body,
-          url: pushUrl(row.template),
-          tag: `${row.template}:${row.reservation_id ?? row.payload.entryId ?? row.id}`,
-        });
+        const body = JSON.stringify(
+          pushPayload(row.template, message, {
+            rowId: row.id,
+            reservationId: row.reservation_id,
+            entryId: row.payload.entryId,
+          }),
+        );
         for (const sub of subs ?? []) {
           try {
             await webpush.sendNotification(

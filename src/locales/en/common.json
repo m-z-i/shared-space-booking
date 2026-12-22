@@ -6,6 +6,30 @@
     "signOut": "Sign out"
   },
   "appName": "Shared Space Booking",
+  "install": {
+    "gotIt": "Got it",
+    "install": "Install",
+    "ios": {
+      "step1": {
+        "after": "in the Safari toolbar.",
+        "before": "Tap",
+        "button": "Share"
+      },
+      "step2": {
+        "after": ".",
+        "before": "Choose",
+        "button": "Add to Home Screen"
+      },
+      "step3": {
+        "after": ".",
+        "before": "Tap",
+        "button": "Add"
+      }
+    },
+    "notNow": "Not now",
+    "title": "Add to your home screen",
+    "why": "It opens with one tap, and you can get notifications about your bookings."
+  },
   "language": {
     "label": "Language"
   },
@@ -23,7 +47,7 @@
     "profile": "Profile"
   },
   "offline": {
-    "banner": "You are offline. Showing the last saved data."
+    "banner": "You are offline. Showing the last saved data; booking, cancelling and check-in need a connection."
   },
   "pwa": {
     "offlineReady": "The app is ready to work offline.",
