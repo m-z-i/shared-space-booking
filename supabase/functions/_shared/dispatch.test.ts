@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseDelivery, parsePgRange, pushUrl, waitlistOfferVars } from './dispatch.ts';
+import { chooseDelivery, parsePgRange, pushPayload, pushUrl, waitlistOfferVars } from './dispatch.ts';
 import { render } from './messages.ts';
 
 const row = { channel: 'email' as const, critical: false, template: 'booking_confirmation', pushDevices: 1 };
@@ -55,5 +55,26 @@ describe('notification dispatcher', () => {
       end: new Date('2026-12-23T10:00:00Z'),
     });
     expect(parsePgRange('empty')).toBeNull();
+  });
+
+  it('[FR-PWA-004] the check-in prompt carries a localized "Check in" action; other pushes do not', () => {
+    const id = '20000000-0000-4000-8000-000000000001';
+    const prompt = pushPayload(
+      'checkin_prompt',
+      { title: 'T', body: 'B', action: 'Einchecken' },
+      { rowId: 7, reservationId: id },
+    );
+    expect(prompt).toMatchObject({
+      url: '/reservations',
+      tag: `checkin_prompt:${id}`,
+      reservationId: id,
+      actions: [{ action: 'checkin', title: 'Einchecken' }],
+    });
+    expect(pushPayload('reminder', { title: 'T', body: 'B' }, { rowId: 7, reservationId: id })).not.toHaveProperty(
+      'actions',
+    );
+    expect(pushPayload('access_removed', { title: 'T', body: 'B' }, { rowId: 7, reservationId: null }).tag).toBe(
+      'access_removed:7',
+    );
   });
 });

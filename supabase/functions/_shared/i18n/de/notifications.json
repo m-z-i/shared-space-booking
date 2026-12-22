@@ -15,6 +15,7 @@
     "title": "Buchung storniert"
   },
   "checkin_prompt": {
+    "action": "Einchecken",
     "body": "{{resource}} gehört jetzt dir ({{time}}). Tippe zum Einchecken.",
     "subject": "Zeit zum Einchecken",
     "title": "Jetzt einchecken"

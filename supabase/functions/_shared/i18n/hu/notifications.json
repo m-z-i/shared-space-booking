@@ -15,6 +15,7 @@
     "title": "Foglalás törölve"
   },
   "checkin_prompt": {
+    "action": "Bejelentkezés",
     "body": "Most a tiéd: {{resource}} ({{time}}). Koppints a bejelentkezéshez.",
     "subject": "Ideje bejelentkezni",
     "title": "Jelentkezz be most"

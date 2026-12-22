@@ -166,6 +166,9 @@ const confirmationRoute = createRoute({
 const reservationsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/reservations',
+  // "Check in" on a push notification opens /reservations?checkin=<id> (FR-PWA-004).
+  validateSearch: (search: Record<string, unknown>): { checkin?: string } =>
+    typeof search.checkin === 'string' && /^[0-9a-f-]{36}$/i.test(search.checkin) ? { checkin: search.checkin } : {},
   component: lazyRouteComponent(
     () => import('@/features/reservations/components/ReservationsPage'),
     'ReservationsPage',

@@ -15,6 +15,7 @@
     "title": "Réservation annulée"
   },
   "checkin_prompt": {
+    "action": "S’enregistrer",
     "body": "{{resource}} est à vous ({{time}}). Touchez pour vous enregistrer.",
     "subject": "C'est le moment de vous enregistrer",
     "title": "Enregistrez-vous"

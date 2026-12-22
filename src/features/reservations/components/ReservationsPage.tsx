@@ -1,6 +1,6 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { CircleCheck, CircleX, Clock } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SetupNotice } from '@/app/layout/SetupNotice';
 import { Button } from '@/components/ui/button';
@@ -9,12 +9,13 @@ import type { BookingSettings, OpeningHours } from '@/features/booking/model';
 import { useResourcesQuery } from '@/features/resources/api';
 import { ResourceIcon } from '@/features/resources/components/ResourceIcon';
 import { localizedText, type Resource } from '@/features/resources/model';
+import { rpcErrorKey } from '@/lib/rpc-errors';
 import { supabase } from '@/lib/supabase';
 import { useNow } from '@/lib/use-now';
 import { useMyWaitlistQuery } from '@/features/waitlist/api';
 import { OfferSection, WaitingSection } from '@/features/waitlist/components/WaitlistSections';
 import { splitWaitlist } from '@/features/waitlist/model';
-import { useMyReservationsQuery } from '../api';
+import { useCheckInMutation, useMyReservationsQuery } from '../api';
 import { pastState, splitReservations, type MyReservation } from '../model';
 import { CheckedIn } from './CheckedIn';
 import { ReservationActions } from './ReservationActions';
@@ -32,7 +33,7 @@ export function ReservationsPage() {
 }
 
 function Reservations() {
-  const { t } = useTranslation(['reservations', 'common']);
+  const { t, i18n } = useTranslation(['reservations', 'common', 'errors']);
   const now = useNow();
   const reservations = useMyReservationsQuery();
   const resources = useResourcesQuery();
@@ -40,6 +41,7 @@ function Reservations() {
   const settings = useBookingSettingsQuery();
   const waitlist = useMyWaitlistQuery();
   const [announcement, setAnnouncement] = useState('');
+  useCheckInFromNotification(reservations.data, resources.data, i18n.language, setAnnouncement);
   const queries = [reservations, resources, hours, settings, waitlist];
 
   if (queries.some((q) => q.isError)) {
@@ -200,4 +202,35 @@ function PastRow({
       </span>
     </li>
   );
+}
+
+/**
+ * "Check in" on the check-in push opens /reservations?checkin=<id> (FR-PWA-004, FR-CHK-002): check in
+ * that reservation if it is running and still booked, then drop the parameter.
+ */
+function useCheckInFromNotification(
+  reservations: readonly MyReservation[] | undefined,
+  resources: readonly Resource[] | undefined,
+  language: string,
+  announce: (message: string) => void,
+) {
+  const { t } = useTranslation(['reservations', 'errors']);
+  const navigate = useNavigate();
+  const checkIn = useCheckInMutation();
+  const id = useSearch({ strict: false, select: (search: { checkin?: string }) => search.checkin });
+  const handled = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!id || !reservations || !resources || handled.current === id) return;
+    handled.current = id;
+    void navigate({ to: '/reservations', search: {}, replace: true });
+    const reservation = reservations.find((r) => r.id === id);
+    const now = new Date();
+    if (reservation?.status !== 'booked' || reservation.start > now || reservation.end <= now) return;
+    const name = localizedText(resources.find((r) => r.id === reservation.resourceId)?.name, language);
+    checkIn.mutate(reservation.id, {
+      onSuccess: () => announce(t('reservations:checkIn.done', { resource: name })),
+      onError: (error) => announce(t(rpcErrorKey(error))),
+    });
+  }, [id, reservations, resources, language, navigate, checkIn, announce, t]);
 }
