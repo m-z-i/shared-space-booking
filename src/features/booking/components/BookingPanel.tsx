@@ -8,6 +8,7 @@ import { formatDate, formatTimeRange, localDay } from '@/lib/datetime';
 import { useNow } from '@/lib/use-now';
 import { cn } from '@/lib/utils';
 import { useBookingSettingsQuery, useOccupancyQuery, useOpeningHoursQuery } from '../api';
+import { completePrefill } from '../prefill';
 import { capacityOf, resourceDay, type OccupancyEntry, type Segment } from '../model';
 import { BookingForm } from './BookingForm';
 import { STATE_CLASS } from './availability-style';
@@ -77,6 +78,8 @@ export function BookingPanel() {
           </>
         ) : null}
         <BookingForm
+          key={`${day}|${search.start ?? ''}|${search.minutes ?? ''}|${search.guests ?? ''}|${String(search.private ?? '')}`}
+          prefill={completePrefill(search)}
           resource={resource}
           segments={state.segments}
           settings={settings.data}
