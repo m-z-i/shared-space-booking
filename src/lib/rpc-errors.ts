@@ -15,13 +15,11 @@ const KNOWN_CODES = new Set([
   'SSB09',
   'SSB10',
   'SSB11',
-  'SSB12',
   'SSB13',
   'SSB14',
   'SSB20',
   'SSB21',
   'SSB22',
-  'SSB23',
   'SSB24',
   'SSB30',
 ]);
@@ -34,10 +32,4 @@ export function rpcErrorKey(error: Pick<PostgrestError, 'code'> | null | undefin
   const code = error?.code;
   if (code && KNOWN_CODES.has(code)) return `errors:${code}` as RpcErrorKey;
   return 'errors:generic';
-}
-
-/** Interpolation values for error messages (e.g. distance for SSB23 from the error detail). */
-export function rpcErrorValues(error: Pick<PostgrestError, 'code' | 'details'> | null | undefined) {
-  if (error?.code === 'SSB23') return { distance: Number(error.details) || 0 };
-  return {};
 }

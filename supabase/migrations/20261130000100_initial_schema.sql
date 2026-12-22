@@ -18,8 +18,7 @@ alter default privileges for role postgres in schema public revoke execute on fu
 create type public.app_role as enum ('tenant', 'admin');
 create type public.resource_category as enum ('fitness', 'space', 'outdoor');
 create type public.booking_mode as enum ('exclusive', 'shared');
-create type public.reservation_status as enum ('booked', 'checked_in', 'completed', 'cancelled', 'no_show');
-create type public.checkin_method as enum ('geofence', 'manual');
+create type public.reservation_status as enum ('booked', 'checked_in', 'completed', 'cancelled');
 create type public.notification_channel as enum ('email', 'push');
 create type public.outbox_status as enum ('pending', 'sending', 'sent', 'failed', 'cancelled');
 
@@ -43,17 +42,9 @@ $$;
 create table public.settings (
   id                       boolean primary key default true check (id),
   timezone                 text not null default 'Europe/Budapest',
-  geofence_lat             double precision check (geofence_lat between -90 and 90),
-  geofence_lng             double precision check (geofence_lng between -180 and 180),
-  geofence_radius_m        integer not null default 150 check (geofence_radius_m between 50 and 500),
   max_future_bookings      integer not null default 3 check (max_future_bookings between 1 and 50),
   max_per_resource_per_day integer not null default 1 check (max_per_resource_per_day between 1 and 20),
   booking_grace_minutes    integer not null default 10 check (booking_grace_minutes between 0 and 60),
-  checkin_before_minutes   integer not null default 10 check (checkin_before_minutes between 0 and 60),
-  checkin_after_minutes    integer not null default 15 check (checkin_after_minutes between 5 and 60),
-  noshow_limit             integer not null default 3 check (noshow_limit between 1 and 20),
-  noshow_window_days       integer not null default 30 check (noshow_window_days between 1 and 365),
-  noshow_block_days        integer not null default 7 check (noshow_block_days between 0 and 90),
   email_daily_budget       integer not null default 280 check (email_daily_budget between 0 and 10000),
   updated_at               timestamptz not null default now()
 );
@@ -186,7 +177,6 @@ create table public.resources (
   min_minutes            integer not null,
   max_minutes            integer not null,
   advance_days           integer not null default 7 check (advance_days between 1 and 90),
-  requires_checkin       boolean not null default true,
   allow_parallel_booking boolean not null default false,
   active                 boolean not null default true,
   sort_order             integer not null default 0,
@@ -231,7 +221,8 @@ create index maintenance_windows_resource_period_idx
   on public.maintenance_windows using gist (resource_id, period);
 
 -- ---------------------------------------------------------------------------
--- Reservations                                    FR-BOOK-*, FR-CHK-*, ADR-0006
+-- Reservations                          FR-BOOK-*, FR-CHK-*, ADR-0006, ADR-0011
+-- Check-in is optional and stores only whether/when; no location data (NFR-PRIV-002).
 -- ---------------------------------------------------------------------------
 create table public.reservations (
   id                 uuid primary key default gen_random_uuid(),
@@ -241,10 +232,6 @@ create table public.reservations (
   exclusive          boolean not null,
   status             public.reservation_status not null default 'booked',
   checked_in_at      timestamptz,
-  checkin_method     public.checkin_method,
-  checkin_inside     boolean,
-  checkin_distance_m integer,
-  checkin_accuracy_m integer,
   ended_at           timestamptz,
   cancelled_at       timestamptz,
   cancelled_by       uuid references public.profiles (id) on delete set null,

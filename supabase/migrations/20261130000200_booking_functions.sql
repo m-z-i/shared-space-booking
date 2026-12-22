@@ -1,34 +1,15 @@
 -- Booking RPCs: occupancy, create/cancel, check-in/out, lifecycle job.
--- Requirements: FR-BOOK-001..004, FR-CHK-002..004, BR-001..014
--- ADRs: ADR-0006, ADR-0007, ADR-0009
+-- Requirements: FR-BOOK-001..004, FR-CHK-002, FR-CHK-004, BR-002..014
+-- ADRs: ADR-0006, ADR-0011, ADR-0013
 --
--- Error codes (map to i18n keys errors.SSBnn):
+-- Error codes (map to i18n keys errors.SSBnn; SSB12 and SSB23 are retired, never reuse them):
 --   SSB00 not_allowed            SSB01 resource_unavailable    SSB02 invalid_slot
 --   SSB03 invalid_duration       SSB04 in_past                 SSB05 outside_opening_hours
 --   SSB06 beyond_advance_window  SSB07 too_many_future_bookings SSB08 daily_limit_reached
 --   SSB09 maintenance            SSB10 slot_taken              SSB11 capacity_reached
---   SSB12 booking_blocked        SSB13 overlapping_own_booking SSB14 invalid_range
+--   SSB13 overlapping_own_booking SSB14 invalid_range
 --   SSB20 not_found              SSB21 invalid_state           SSB22 outside_checkin_window
---   SSB23 outside_geofence       SSB24 already_started         SSB30 last_admin
-
--- ---------------------------------------------------------------------------
--- Geometry helper: great-circle distance in metres (ADR-0007)
--- ---------------------------------------------------------------------------
-create or replace function public.distance_m(
-  lat1 double precision, lng1 double precision,
-  lat2 double precision, lng2 double precision
-)
-returns double precision
-language sql
-immutable
-parallel safe
-set search_path = ''
-as $$
-  select 2 * 6371008.8 * asin(sqrt(
-    power(sin(radians(lat2 - lat1) / 2), 2)
-    + cos(radians(lat1)) * cos(radians(lat2)) * power(sin(radians(lng2 - lng1) / 2), 2)
-  ));
-$$;
+--   SSB24 already_started        SSB30 last_admin
 
 -- ---------------------------------------------------------------------------
 -- Occupancy (availability without identities)                  FR-BOOK-001
@@ -67,7 +48,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Notification scheduling (internal)                              ADR-0009
+-- Notification scheduling (internal)                              ADR-0013
 -- ---------------------------------------------------------------------------
 create or replace function public.enqueue_reservation_notifications(p_reservation_id uuid)
 returns void
@@ -80,7 +61,6 @@ declare
   v_res      public.resources;
   v_p        public.profiles;
   v_start    timestamptz;
-  v_end      timestamptz;
   v_payload  jsonb;
 begin
   select * into v_r from public.reservations where id = p_reservation_id;
@@ -91,7 +71,6 @@ begin
   end if;
 
   v_start := lower(v_r.period);
-  v_end := upper(v_r.period);
   v_payload := jsonb_build_object('reservationId', v_r.id, 'resourceKey', v_res.key);
 
   if v_p.notify_email_confirmation then
@@ -115,19 +94,12 @@ begin
     end if;
   end if;
 
-  if v_res.requires_checkin and v_p.notify_push then
+  -- FR-NOTIF-003: optional check-in prompt at the start of every reservation (BR-010).
+  if v_p.notify_push then
     insert into public.notification_outbox (user_id, reservation_id, channel, template, payload, send_after, dedupe_key)
     values (v_p.id, v_r.id, 'push', 'checkin_prompt', v_payload, greatest(v_start, pg_catalog.now()),
             'checkin_prompt:' || v_r.id)
     on conflict (dedupe_key) do nothing;
-
-    -- FR-CHK-005: "Still there?" at mid-time for reservations longer than 60 minutes
-    if v_end - v_start > interval '60 minutes' then
-      insert into public.notification_outbox (user_id, reservation_id, channel, template, payload, send_after, dedupe_key)
-      values (v_p.id, v_r.id, 'push', 'still_there', v_payload, v_start + (v_end - v_start) / 2,
-              'still_there:' || v_r.id)
-      on conflict (dedupe_key) do nothing;
-    end if;
   end if;
 end;
 $$;
@@ -159,7 +131,6 @@ declare
   v_minutes      integer;
   v_slot         interval;
   v_count        integer;
-  v_last_noshow  timestamptz;
   v_row          public.reservations;
 begin
   if v_uid is null or not public.is_allowed() then
@@ -218,20 +189,6 @@ begin
   -- BR-005: advance window (calendar days, local)
   if v_day > (v_now at time zone v_set.timezone)::date + v_res.advance_days then
     raise exception using errcode = 'SSB06', message = 'beyond_advance_window';
-  end if;
-
-  -- BR-011: no-show penalty
-  select max(lower(r.period)) into v_last_noshow
-    from public.reservations r
-   where r.user_id = v_uid and r.status = 'no_show';
-  if v_last_noshow is not null
-     and v_last_noshow + make_interval(days => v_set.noshow_block_days) > v_now
-     and (select count(*) from public.reservations r
-           where r.user_id = v_uid and r.status = 'no_show'
-             and lower(r.period) > v_last_noshow - make_interval(days => v_set.noshow_window_days)
-         ) >= v_set.noshow_limit
-  then
-    raise exception using errcode = 'SSB12', message = 'booking_blocked';
   end if;
 
   -- BR-006: max future bookings
@@ -364,33 +321,23 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Check-in (location verified server-side, coordinates never stored)  FR-CHK-002
+-- Optional check-in (no location data, ADR-0011)          FR-CHK-002, BR-010
 -- ---------------------------------------------------------------------------
-create or replace function public.check_in(
-  p_reservation_id uuid,
-  p_lat double precision default null,
-  p_lng double precision default null,
-  p_accuracy double precision default null
-)
+create or replace function public.check_in(p_reservation_id uuid)
 returns public.reservations
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
-  v_uid      uuid := auth.uid();
-  v_now      timestamptz := pg_catalog.now();
-  v_set      public.settings;
-  v_row      public.reservations;
-  v_method   public.checkin_method;
-  v_inside   boolean;
-  v_distance double precision;
+  v_uid uuid := auth.uid();
+  v_now timestamptz := pg_catalog.now();
+  v_row public.reservations;
 begin
   if v_uid is null or not public.is_allowed() then
     raise exception using errcode = 'SSB00', message = 'not_allowed';
   end if;
 
-  select * into v_set from public.settings where id;
   select * into v_row from public.reservations where id = p_reservation_id and user_id = v_uid for update;
   if not found then
     raise exception using errcode = 'SSB20', message = 'not_found';
@@ -399,35 +346,13 @@ begin
     raise exception using errcode = 'SSB21', message = 'invalid_state';
   end if;
 
-  -- BR-010: check-in window
-  if v_now < lower(v_row.period) - make_interval(mins => v_set.checkin_before_minutes)
-     or v_now > lower(v_row.period) + make_interval(mins => v_set.checkin_after_minutes)
-  then
+  -- BR-010: check-in is available during the reservation
+  if not (v_row.period @> v_now) then
     raise exception using errcode = 'SSB22', message = 'outside_checkin_window';
   end if;
 
-  if p_lat is null or p_lng is null or v_set.geofence_lat is null or v_set.geofence_lng is null then
-    v_method := 'manual';
-  else
-    if p_lat not between -90 and 90 or p_lng not between -180 and 180 then
-      raise exception using errcode = 'SSB14', message = 'invalid_range';
-    end if;
-    v_method := 'geofence';
-    v_distance := public.distance_m(p_lat, p_lng, v_set.geofence_lat, v_set.geofence_lng);
-    v_inside := v_distance - least(greatest(coalesce(p_accuracy, 0), 0), 100) <= v_set.geofence_radius_m;
-    if not v_inside then
-      raise exception using errcode = 'SSB23', message = 'outside_geofence',
-        detail = (round(v_distance / 10) * 10)::integer::text;
-    end if;
-  end if;
-
   update public.reservations
-     set status = 'checked_in',
-         checked_in_at = v_now,
-         checkin_method = v_method,
-         checkin_inside = v_inside,
-         checkin_distance_m = case when v_distance is null then null else (round(v_distance / 10) * 10)::integer end,
-         checkin_accuracy_m = case when p_accuracy is null then null else least(round(p_accuracy), 10000)::integer end
+     set status = 'checked_in', checked_in_at = v_now
    where id = v_row.id
    returning * into v_row;
 
@@ -505,7 +430,8 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Lifecycle job (pg_cron, every minute)            FR-CHK-003, BR-010, BR-011
+-- Lifecycle job (pg_cron, every minute)                 BR-010, ADR-0011
+-- Reservations stay valid without check-in; they complete at their scheduled end.
 -- ---------------------------------------------------------------------------
 create or replace function public.process_reservation_lifecycle()
 returns integer
@@ -514,48 +440,13 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_set   public.settings;
-  v_count integer := 0;
-  v_n     integer;
+  v_count integer;
 begin
-  select * into v_set from public.settings where id;
-
-  -- No-shows: check-in window ended without check-in.
-  with released as (
-    update public.reservations r
-       set status = 'no_show', ended_at = pg_catalog.now()
-      from public.resources res
-     where res.id = r.resource_id
-       and res.requires_checkin
-       and r.status = 'booked'
-       and pg_catalog.now() > lower(r.period) + make_interval(mins => v_set.checkin_after_minutes)
-    returning r.id, r.user_id
-  ), cancelled as (
-    update public.notification_outbox o
-       set status = 'cancelled'
-      from released
-     where o.reservation_id = released.id and o.status = 'pending'
-    returning o.id
-  )
-  insert into public.notification_outbox (user_id, reservation_id, channel, template, payload, dedupe_key)
-  select released.user_id, released.id, 'push', 'no_show_released',
-         jsonb_build_object('reservationId', released.id), 'no_show:' || released.id
-    from released
-   where released.user_id is not null
-  on conflict (dedupe_key) do nothing;
-  get diagnostics v_n = row_count;
-  v_count := v_count + v_n;
-
-  -- Completed: end time reached.
   update public.reservations r
      set status = 'completed', ended_at = upper(r.period)
-    from public.resources res
-   where res.id = r.resource_id
-     and upper(r.period) <= pg_catalog.now()
-     and (r.status = 'checked_in' or (r.status = 'booked' and not res.requires_checkin));
-  get diagnostics v_n = row_count;
-  v_count := v_count + v_n;
-
+   where r.status in ('booked', 'checked_in')
+     and upper(r.period) <= pg_catalog.now();
+  get diagnostics v_count = row_count;
   return v_count;
 end;
 $$;
@@ -566,8 +457,7 @@ $$;
 grant execute on function public.get_occupancy(timestamptz, timestamptz, uuid) to authenticated;
 grant execute on function public.create_reservation(uuid, timestamptz, timestamptz) to authenticated;
 grant execute on function public.cancel_reservation(uuid, text) to authenticated;
-grant execute on function public.check_in(uuid, double precision, double precision, double precision) to authenticated;
+grant execute on function public.check_in(uuid) to authenticated;
 grant execute on function public.check_out(uuid) to authenticated;
 grant execute on function public.save_push_subscription(text, text, text, text) to authenticated;
-grant execute on function public.distance_m(double precision, double precision, double precision, double precision) to authenticated;
 -- enqueue_reservation_notifications and process_reservation_lifecycle stay internal (no grant).

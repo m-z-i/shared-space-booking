@@ -2,13 +2,6 @@
 -- Applied by `npm run db:reset`. Never run against production.
 
 -- ---------------------------------------------------------------------------
--- Settings: fake geofence (somewhere in Hungary, not the real complex)
--- ---------------------------------------------------------------------------
-update public.settings
-   set geofence_lat = 47.0, geofence_lng = 19.0, geofence_radius_m = 150
- where id;
-
--- ---------------------------------------------------------------------------
 -- Whitelist
 -- ---------------------------------------------------------------------------
 insert into public.allowed_emails (email, label, role, active) values
@@ -61,25 +54,25 @@ $$;
 -- ---------------------------------------------------------------------------
 insert into public.resources
   (key, category, booking_mode, capacity, slot_minutes, min_minutes, max_minutes, advance_days,
-   requires_checkin, allow_parallel_booking, sort_order, name)
+   allow_parallel_booking, sort_order, name)
 values
-  ('bike-1', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 10,
+  ('bike-1', 'fitness', 'exclusive', 1, 30, 30, 60, 7, false, 10,
    '{"hu":"Szobakerékpár 1","en":"Fitness bicycle 1","de":"Heimtrainer 1","fr":"Vélo d''appartement 1","es":"Bicicleta estática 1"}'),
-  ('bike-2', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 11,
+  ('bike-2', 'fitness', 'exclusive', 1, 30, 30, 60, 7, false, 11,
    '{"hu":"Szobakerékpár 2","en":"Fitness bicycle 2","de":"Heimtrainer 2","fr":"Vélo d''appartement 2","es":"Bicicleta estática 2"}'),
-  ('treadmill-1', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 20,
+  ('treadmill-1', 'fitness', 'exclusive', 1, 30, 30, 60, 7, false, 20,
    '{"hu":"Futópad 1","en":"Treadmill 1","de":"Laufband 1","fr":"Tapis de course 1","es":"Cinta de correr 1"}'),
-  ('treadmill-2', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 21,
+  ('treadmill-2', 'fitness', 'exclusive', 1, 30, 30, 60, 7, false, 21,
    '{"hu":"Futópad 2","en":"Treadmill 2","de":"Laufband 2","fr":"Tapis de course 2","es":"Cinta de correr 2"}'),
-  ('elliptical-1', 'fitness', 'exclusive', 1, 30, 30, 60, 7, true, false, 30,
+  ('elliptical-1', 'fitness', 'exclusive', 1, 30, 30, 60, 7, false, 30,
    '{"hu":"Elliptikus tréner","en":"Elliptical trainer","de":"Crosstrainer","fr":"Vélo elliptique","es":"Elíptica"}'),
-  ('gym', 'space', 'shared', 5, 30, 60, 90, 7, true, false, 40,
+  ('gym', 'space', 'shared', 5, 30, 60, 90, 7, false, 40,
    '{"hu":"Edzőterem","en":"Gym space","de":"Fitnessraum","fr":"Salle de sport","es":"Gimnasio"}'),
-  ('relax-room', 'space', 'exclusive', 1, 60, 60, 180, 14, true, true, 50,
+  ('relax-room', 'space', 'exclusive', 1, 60, 60, 180, 14, true, 50,
    '{"hu":"Közös pihenőszoba","en":"Common relax room","de":"Gemeinschaftsruheraum","fr":"Salle de détente","es":"Sala de relajación"}'),
-  ('sauna', 'space', 'exclusive', 1, 30, 90, 120, 7, true, false, 60,
+  ('sauna', 'space', 'exclusive', 1, 30, 90, 120, 7, false, 60,
    '{"hu":"Szauna","en":"Sauna","de":"Sauna","fr":"Sauna","es":"Sauna"}'),
-  ('bbq', 'outdoor', 'exclusive', 1, 60, 120, 240, 30, false, true, 70,
+  ('bbq', 'outdoor', 'exclusive', 1, 60, 120, 240, 30, true, 70,
    '{"hu":"Grillező (kert)","en":"BBQ space (garden)","de":"Grillplatz (Garten)","fr":"Espace barbecue (jardin)","es":"Zona de barbacoa (jardín)"}');
 
 -- Opening hours for all 7 weekdays

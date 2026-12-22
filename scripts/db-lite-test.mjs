@@ -157,11 +157,6 @@ if (!filter) {
       "select max_minutes from public.resources where key = 'bike-1'",
       [{ max_minutes: 45 }],
     );
-    await check(
-      '[BR-010] seed.prod.sql makes check-in optional (no no-show release)',
-      'select count(*)::int as n from public.resources where requires_checkin',
-      [{ n: 0 }],
-    );
     await check('[NFR-SEC-006] seed.prod.sql creates no auth users', 'select count(*)::int as n from auth.users', [
       { n: 0 },
     ]);

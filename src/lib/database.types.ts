@@ -271,10 +271,6 @@ export type Database = {
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
@@ -290,10 +286,6 @@ export type Database = {
           cancelled_at?: string | null;
           cancelled_by?: string | null;
           checked_in_at?: string | null;
-          checkin_accuracy_m?: number | null;
-          checkin_distance_m?: number | null;
-          checkin_inside?: boolean | null;
-          checkin_method?: Database['public']['Enums']['checkin_method'] | null;
           created_at?: string;
           ended_at?: string | null;
           exclusive: boolean;
@@ -308,10 +300,6 @@ export type Database = {
           cancelled_at?: string | null;
           cancelled_by?: string | null;
           checked_in_at?: string | null;
-          checkin_accuracy_m?: number | null;
-          checkin_distance_m?: number | null;
-          checkin_inside?: boolean | null;
-          checkin_method?: Database['public']['Enums']['checkin_method'] | null;
           created_at?: string;
           ended_at?: string | null;
           exclusive?: boolean;
@@ -390,7 +378,6 @@ export type Database = {
           max_minutes: number;
           min_minutes: number;
           name: NonNullable<Json>;
-          requires_checkin: boolean;
           slot_minutes: number;
           sort_order: number;
           updated_at: string;
@@ -410,7 +397,6 @@ export type Database = {
           max_minutes: number;
           min_minutes: number;
           name: NonNullable<Json>;
-          requires_checkin?: boolean;
           slot_minutes?: number;
           sort_order?: number;
           updated_at?: string;
@@ -429,7 +415,6 @@ export type Database = {
           max_minutes?: number;
           min_minutes?: number;
           name?: NonNullable<Json>;
-          requires_checkin?: boolean;
           slot_minutes?: number;
           sort_order?: number;
           updated_at?: string;
@@ -439,53 +424,29 @@ export type Database = {
       settings: {
         Row: {
           booking_grace_minutes: number;
-          checkin_after_minutes: number;
-          checkin_before_minutes: number;
           email_daily_budget: number;
-          geofence_lat: number | null;
-          geofence_lng: number | null;
-          geofence_radius_m: number;
           id: boolean;
           max_future_bookings: number;
           max_per_resource_per_day: number;
-          noshow_block_days: number;
-          noshow_limit: number;
-          noshow_window_days: number;
           timezone: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           booking_grace_minutes?: number;
-          checkin_after_minutes?: number;
-          checkin_before_minutes?: number;
           email_daily_budget?: number;
-          geofence_lat?: number | null;
-          geofence_lng?: number | null;
-          geofence_radius_m?: number;
           id?: boolean;
           max_future_bookings?: number;
           max_per_resource_per_day?: number;
-          noshow_block_days?: number;
-          noshow_limit?: number;
-          noshow_window_days?: number;
           timezone?: string;
           updated_at?: string;
         };
         Update: {
           booking_grace_minutes?: number;
-          checkin_after_minutes?: number;
-          checkin_before_minutes?: number;
           email_daily_budget?: number;
-          geofence_lat?: number | null;
-          geofence_lng?: number | null;
-          geofence_radius_m?: number;
           id?: boolean;
           max_future_bookings?: number;
           max_per_resource_per_day?: number;
-          noshow_block_days?: number;
-          noshow_limit?: number;
-          noshow_window_days?: number;
           timezone?: string;
           updated_at?: string;
         };
@@ -504,10 +465,6 @@ export type Database = {
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
@@ -525,16 +482,12 @@ export type Database = {
         };
       };
       check_in: {
-        Args: { p_accuracy?: number; p_lat?: number; p_lng?: number; p_reservation_id: string };
+        Args: { p_reservation_id: string };
         Returns: {
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
@@ -558,10 +511,6 @@ export type Database = {
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
@@ -611,10 +560,6 @@ export type Database = {
           cancelled_at: string | null;
           cancelled_by: string | null;
           checked_in_at: string | null;
-          checkin_accuracy_m: number | null;
-          checkin_distance_m: number | null;
-          checkin_inside: boolean | null;
-          checkin_method: Database['public']['Enums']['checkin_method'] | null;
           created_at: string;
           ended_at: string | null;
           exclusive: boolean;
@@ -634,7 +579,6 @@ export type Database = {
       current_email: { Args: Record<PropertyKey, never>; Returns: string };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
       dispatch_due_notifications: { Args: Record<PropertyKey, never>; Returns: boolean };
-      distance_m: { Args: { lat1: number; lat2: number; lng1: number; lng2: number }; Returns: number };
       emails_sent_today: { Args: Record<PropertyKey, never>; Returns: number };
       enqueue_reservation_notifications: { Args: { p_reservation_id: string }; Returns: undefined };
       get_occupancy: {
@@ -656,10 +600,9 @@ export type Database = {
     Enums: {
       app_role: 'tenant' | 'admin';
       booking_mode: 'exclusive' | 'shared';
-      checkin_method: 'geofence' | 'manual';
       notification_channel: 'email' | 'push';
       outbox_status: 'pending' | 'sending' | 'sent' | 'failed' | 'cancelled';
-      reservation_status: 'booked' | 'checked_in' | 'completed' | 'cancelled' | 'no_show';
+      reservation_status: 'booked' | 'checked_in' | 'completed' | 'cancelled';
       resource_category: 'fitness' | 'space' | 'outdoor';
     };
     CompositeTypes: {
@@ -770,10 +713,9 @@ export const Constants = {
     Enums: {
       app_role: ['tenant', 'admin'],
       booking_mode: ['exclusive', 'shared'],
-      checkin_method: ['geofence', 'manual'],
       notification_channel: ['email', 'push'],
       outbox_status: ['pending', 'sending', 'sent', 'failed', 'cancelled'],
-      reservation_status: ['booked', 'checked_in', 'completed', 'cancelled', 'no_show'],
+      reservation_status: ['booked', 'checked_in', 'completed', 'cancelled'],
       resource_category: ['fitness', 'space', 'outdoor'],
     },
   },

@@ -14,7 +14,6 @@ export type Resource = Pick<
   | 'min_minutes'
   | 'max_minutes'
   | 'advance_days'
-  | 'requires_checkin'
   | 'sort_order'
 >;
 

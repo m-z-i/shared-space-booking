@@ -13,7 +13,6 @@ const resource = (overrides: Partial<Resource>): Resource => ({
   min_minutes: 30,
   max_minutes: 60,
   advance_days: 7,
-  requires_checkin: true,
   sort_order: 0,
   ...overrides,
 });

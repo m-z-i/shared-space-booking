@@ -1,5 +1,5 @@
 -- Production bootstrap data: first administrator + initial resource catalog.
--- Requirements: FR-WL-001, FR-RES-001, BR-002, BR-004, BR-005, BR-010, BR-013, BR-014
+-- Requirements: FR-WL-001, FR-RES-001, BR-002, BR-004, BR-005, BR-013, BR-014
 --
 -- Run ONLY through the `seed` GitHub Actions workflow (manual dispatch, environment approval):
 --   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -v superadmin_email="$SUPERADMIN_EMAIL" -f supabase/seed.prod.sql
@@ -15,8 +15,6 @@
 --   * sauna is exclusive / 1 place, approved is exclusive_or_shared / 4 places (BR-014, BR-017)
 --   * sauna lead time 60 min (BR-019) is not stored
 --   * pool (unlimited, shared, season 1 May – 30 Sep, BR-020) is not seeded
--- Check-in is optional (BR-010, ADR-0011), so requires_checkin = false: no no-show release (BR-011).
--- Never put real coordinates of the complex here; admins set the geofence in the app.
 
 begin;
 
@@ -45,25 +43,25 @@ $$;
 -- ---------------------------------------------------------------------------
 insert into public.resources
   (key, category, booking_mode, capacity, slot_minutes, min_minutes, max_minutes, advance_days,
-   requires_checkin, allow_parallel_booking, sort_order, name)
+   allow_parallel_booking, sort_order, name)
 values
-  ('bike-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 10,
+  ('bike-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 10,
    '{"hu":"Szobakerékpár (bal)","en":"Fitness bicycle (left)","de":"Heimtrainer (links)","fr":"Vélo d''appartement (gauche)","es":"Bicicleta estática (izquierda)"}'),
-  ('bike-2', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 11,
+  ('bike-2', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 11,
    '{"hu":"Szobakerékpár (jobb)","en":"Fitness bicycle (right)","de":"Heimtrainer (rechts)","fr":"Vélo d''appartement (droite)","es":"Bicicleta estática (derecha)"}'),
-  ('treadmill-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 20,
+  ('treadmill-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 20,
    '{"hu":"Futópad (bal)","en":"Treadmill (left)","de":"Laufband (links)","fr":"Tapis de course (gauche)","es":"Cinta de correr (izquierda)"}'),
-  ('treadmill-2', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 21,
+  ('treadmill-2', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 21,
    '{"hu":"Futópad (jobb)","en":"Treadmill (right)","de":"Laufband (rechts)","fr":"Tapis de course (droite)","es":"Cinta de correr (derecha)"}'),
-  ('elliptical-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, false, 30,
+  ('elliptical-1', 'fitness', 'exclusive', 1, 15, 15, 60, 30, false, 30,
    '{"hu":"Elliptikus tréner","en":"Elliptical trainer","de":"Crosstrainer","fr":"Vélo elliptique","es":"Elíptica"}'),
-  ('gym', 'space', 'shared', 5, 15, 15, 90, 30, false, false, 40,
+  ('gym', 'space', 'shared', 5, 15, 15, 90, 30, false, 40,
    '{"hu":"Edzőterem","en":"Gym space","de":"Fitnessraum","fr":"Salle de sport","es":"Gimnasio"}'),
-  ('relax-room', 'space', 'exclusive', 1, 15, 15, 180, 30, false, true, 50,
+  ('relax-room', 'space', 'exclusive', 1, 15, 15, 180, 30, true, 50,
    '{"hu":"Közös pihenőszoba","en":"Common relax room","de":"Gemeinschaftsruheraum","fr":"Salle de détente","es":"Sala de relajación"}'),
-  ('sauna', 'space', 'exclusive', 1, 15, 15, 120, 30, false, false, 60,
+  ('sauna', 'space', 'exclusive', 1, 15, 15, 120, 30, false, 60,
    '{"hu":"Szauna","en":"Sauna","de":"Sauna","fr":"Sauna","es":"Sauna"}'),
-  ('bbq', 'outdoor', 'exclusive', 1, 15, 15, 240, 30, false, true, 70,
+  ('bbq', 'outdoor', 'exclusive', 1, 15, 15, 240, 30, true, 70,
    '{"hu":"Grillező (kert)","en":"BBQ space (garden)","de":"Grillplatz (Garten)","fr":"Espace barbecue (jardin)","es":"Zona de barbacoa (jardín)"}')
 on conflict (key) do nothing;
 
