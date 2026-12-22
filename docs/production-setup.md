@@ -24,7 +24,7 @@ from time to time; if a label differs, look for the nearest match or use the das
 | **Local**               | You, while coding       | –                        | `http://localhost:5173`                                  | `ssb-dev`           | any feature branch |
 | **PR preview**          | You, to test one change | `<staging>`              | `https://<branch>.<staging>.pages.dev`                   | `ssb-dev`           | the feature branch |
 | **Staging** (`dev`)     | You and test admins     | `<staging>`              | `https://<staging>.pages.dev`                            | `ssb-dev`           | `main`             |
-| **Production** (`prod`) | Residents and admins    | `<prod>`                 | `https://<prod>.pages.dev` or `https://booking.<domain>` | `ssb-prod`          | `production`       |
+| **Production** (`prod`) | Residents and admins    | `<prod>`                 | `https://<prod>.pages.dev` or `https://booking.<domain>` | `ssb-prod`          | `prod`             |
 
 ```mermaid
 flowchart LR
@@ -35,14 +35,14 @@ flowchart LR
 How it works:
 
 - There are **two Cloudflare Pages projects** built from the same repository: `<staging>` builds
-  `main` and every pull request, `<prod>` builds only the `production` branch. Each project has its
+  `main` and every pull request, `<prod>` builds only the `prod` branch. Each project has its
   own variables, so staging can never use the production database and the other way round. (A
   single project cannot hold separate preview values in every dashboard, and the `VITE_*` values are
   baked into the app at build time.)
 - Every pull request gets its own preview site and runs all automatic checks (CI).
 - Merging into `main` updates **staging** automatically: the site is rebuilt and new database
   migrations are applied to `ssb-dev`.
-- Nothing reaches residents until you open a **release pull request** from `main` into `production`
+- Nothing reaches residents until you open a **release pull request** from `main` into `prod`
   and run the production migration. Production is never changed by accident.
 
 **Cost:** everything is free except the optional domain (about €10 per year). Cloudflare R2
@@ -106,16 +106,18 @@ Facebook and Microsoft login and push notifications work without one. Decided (O
 
 ### Step 3. Cloudflare Pages: two projects and two branches
 
-We use two long-lived branches, `main` (staging) and `production` (what residents see), and one
+We use two long-lived branches, `main` (staging) and `prod` (what residents see), and one
 Cloudflare Pages project for each. In Cloudflare's words, each project has a "production branch":
-for `<staging>` that is `main`, for `<prod>` it is `production`. Each project has exactly one set of
-variables, which is all we need.
+for `<staging>` that is `main`, for `<prod>` it is `prod`. Each project has exactly one set of
+variables, which is all we need. Note the three different things called "prod": the Git branch `prod`,
+the Cloudflare project `<prod>` and the GitHub environment `prod` (step 4).
 
-1. Create the `production` branch from the current `main`. In the repository folder run:
+1. Create the `prod` branch from the current `main` (skip this if it already exists). In the
+   repository folder run:
 
    ```powershell
    git fetch origin
-   git push origin origin/main:refs/heads/production
+   git push origin origin/main:refs/heads/prod
    ```
 
 2. **Production project.** If the app is not online yet, follow
@@ -123,11 +125,11 @@ variables, which is all we need.
    its name. In Cloudflare open **Workers & Pages** (left menu, under **Compute**) → `<prod>` →
    **Settings → Build → Branch control**, click **Edit** (pencil icon) and set:
 
-   | Field                                          | Value        |
-   | ---------------------------------------------- | ------------ |
-   | Production branch                              | `production` |
-   | Enable automatic production branch deployments | on           |
-   | Preview branch                                 | **None**     |
+   | Field                                          | Value    |
+   | ---------------------------------------------- | -------- |
+   | Production branch                              | `prod`   |
+   | Enable automatic production branch deployments | on       |
+   | Preview branch                                 | **None** |
 
    Click **Save**. Pull requests no longer build in this project, so production values can never
    reach a preview.
@@ -147,7 +149,7 @@ variables, which is all we need.
 4. From now on:
    - `https://<staging>.pages.dev` always shows the newest `main`: this is the **staging** `<app>`.
    - Every other branch gets `https://<branch>.<staging>.pages.dev` (lower case; `/` becomes `-`).
-   - `https://<prod>.pages.dev` shows the `production` branch.
+   - `https://<prod>.pages.dev` shows the `prod` branch.
 
 5. Protect the staging project so only your team can open it. Previews are protected with one
    switch, the staging address needs an Access application:
@@ -171,14 +173,14 @@ login code, and `https://<prod>.pages.dev` opens the app directly.
    and tags** and add `main`. Click **Save protection rules**.
 2. Create a second environment `prod`:
    - Tick **Required reviewers** and add yourself (and a second admin if you have one).
-   - **Deployment branches and tags → Selected branches and tags:** add `main` and `production`.
+   - **Deployment branches and tags → Selected branches and tags:** add `main` and `prod`.
 3. Open **Settings → Rules → Rulesets → New ruleset → New branch ruleset**:
 
    | Field                                 | Value                                                                                                           |
    | ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-   | Ruleset name                          | `protect main and production`                                                                                   |
+   | Ruleset name                          | `protect main and prod`                                                                                         |
    | Enforcement status                    | **Active**                                                                                                      |
-   | Target branches → **Add target**      | **Include default branch**, and **Include by pattern** `production`                                             |
+   | Target branches → **Add target**      | **Include default branch**, and **Include by pattern** `prod`                                                   |
    | Restrict deletions                    | on                                                                                                              |
    | Block force pushes                    | on                                                                                                              |
    | Require a pull request before merging | on; required approvals `0` if you work alone, `1` with a second developer                                       |
@@ -461,17 +463,17 @@ Do not continue until every item is ticked:
 Repeat steps 5–13 with **new** keys and passwords, saved in the `– prod` password entry. Do the
 **differences** below; everything else is the same.
 
-| Repeat  | What is different for production                                                                                                                                                                                                                                                                     |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Step 5  | Project name `ssb-prod`.                                                                                                                                                                                                                                                                             |
-| Step 6  | Add the secrets to the environment **`prod`**. Run **migrate** with branch `main`, target `prod`, then open the run and click **Review deployments → Approve and deploy**.                                                                                                                           |
-| Step 7  | New `CRON_SECRET` and new VAPID keys. **Never regenerate the production VAPID keys later**: every existing push subscription would stop working.                                                                                                                                                     |
-| Step 8  | Only item 4: a new API key named `ssb-prod`. Sender and domain are shared.                                                                                                                                                                                                                           |
-| Step 9  | File `ssb-prod-functions.env`; change the file name in the command too. `APP_URL` = production `<app>`, `MAIL_FROM_NAME` = `Shared Space Booking`.                                                                                                                                                   |
-| Step 10 | Production `<ref>` and the new `CRON_SECRET`. Run **seed** with target `prod` and approve it. **Never run `seed.sql` on production.**                                                                                                                                                                |
-| Step 11 | Site URL = production `<app>`. Redirect URL `<app>/auth/callback` **only**: no wildcard, no localhost.                                                                                                                                                                                               |
-| Step 12 | Google project `ssb-prod`, app name without "(staging)". Under **Branding** also add the home page `<app>`, the privacy policy `<app>/privacy`, the terms page if any, and the app's domain under **Authorized domains** (`<domain>`, or `<prod>.pages.dev`).                                        |
-| Step 13 | Add the variables with the production values to the **`<prod>`** project (both environments if a selector is shown). Then `<prod>` → **Deployments** → latest `production` deployment → `…` → **Retry deployment**. This turns on login on the public site, so do this repeat **last**. Skip item 3. |
+| Repeat  | What is different for production                                                                                                                                                                                                                                                               |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Step 5  | Project name `ssb-prod`.                                                                                                                                                                                                                                                                       |
+| Step 6  | Add the secrets to the environment **`prod`**. Run **migrate** with branch `main`, target `prod`, then open the run and click **Review deployments → Approve and deploy**.                                                                                                                     |
+| Step 7  | New `CRON_SECRET` and new VAPID keys. **Never regenerate the production VAPID keys later**: every existing push subscription would stop working.                                                                                                                                               |
+| Step 8  | Only item 4: a new API key named `ssb-prod`. Sender and domain are shared.                                                                                                                                                                                                                     |
+| Step 9  | File `ssb-prod-functions.env`; change the file name in the command too. `APP_URL` = production `<app>`, `MAIL_FROM_NAME` = `Shared Space Booking`.                                                                                                                                             |
+| Step 10 | Production `<ref>` and the new `CRON_SECRET`. Run **seed** with target `prod` and approve it. **Never run `seed.sql` on production.**                                                                                                                                                          |
+| Step 11 | Site URL = production `<app>`. Redirect URL `<app>/auth/callback` **only**: no wildcard, no localhost.                                                                                                                                                                                         |
+| Step 12 | Google project `ssb-prod`, app name without "(staging)". Under **Branding** also add the home page `<app>`, the privacy policy `<app>/privacy`, the terms page if any, and the app's domain under **Authorized domains** (`<domain>`, or `<prod>.pages.dev`).                                  |
+| Step 13 | Add the variables with the production values to the **`<prod>`** project (both environments if a selector is shown). Then `<prod>` → **Deployments** → latest `prod` deployment → `…` → **Retry deployment**. This turns on login on the public site, so do this repeat **last**. Skip item 3. |
 
 When finished, delete `ssb-dev-functions.env` and `ssb-prod-functions.env` from your computer, or
 keep them only in encrypted storage. The password manager holds every value.
@@ -481,7 +483,7 @@ residents yet.
 
 ### Step 18. Release `main` to production for the first time
 
-The `production` branch was created in step 3 and may be behind `main`. Follow
+The `prod` branch was created in step 3 and may be behind `main`. Follow
 [Workflow 5: release](#workflow-5-release-to-production) once so that production runs the same code
 as staging.
 
@@ -647,7 +649,7 @@ new migration.
 
 | Branch                | Purpose                                 | Deploys to                          | Lifetime     |
 | --------------------- | --------------------------------------- | ----------------------------------- | ------------ |
-| `production`          | What residents use                      | `<prod>` project                    | Permanent    |
+| `prod`                | What residents use                      | `<prod>` project                    | Permanent    |
 | `main`                | Next release, always in a working state | Staging site + `ssb-dev` migrations | Permanent    |
 | `feat/<short-name>`   | New feature                             | Its own preview site in `<staging>` | Until merged |
 | `fix/<short-name>`    | Bug fix for the next release            | Its own preview site in `<staging>` | Until merged |
@@ -656,22 +658,22 @@ new migration.
 
 Rules of thumb:
 
-- Never commit directly to `main` or `production`; the ruleset forbids it anyway.
+- Never commit directly to `main` or `prod`; the ruleset forbids it anyway.
 - One branch = one topic. Keep it small and merge within a few days.
 - Commit messages follow Conventional Commits and name the requirement:
   `feat(booking): add waitlist badge [FR-BOOK-006]`.
 - Merge feature and fix pull requests with **Squash and merge**. Merge release and hotfix pull
-  requests with **Create a merge commit**, so `main` and `production` share history.
+  requests with **Create a merge commit**, so `main` and `prod` share history.
 
 ### What deploys where, and how
 
-| Part of the system     | Staging (`ssb-dev`)                                               | Production (`ssb-prod`)                              |
-| ---------------------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
-| Web app (Pages)        | `<staging>` project, automatic on merge to `main`                 | `<prod>` project, automatic on merge to `production` |
-| Database migrations    | Automatic on merge to `main` (workflow **migrate**)               | Manual: **migrate**, target `prod`, approval         |
-| Edge Functions         | Manual: `npx supabase functions deploy … --project-ref <dev ref>` | Manual: same command with `<prod ref>`               |
-| Secrets, Auth settings | Manual in the Supabase dashboard                                  | Manual in the Supabase dashboard                     |
-| Seed data              | Manual: **seed**, target `dev`                                    | Manual: **seed**, target `prod` (once, at setup)     |
+| Part of the system     | Staging (`ssb-dev`)                                               | Production (`ssb-prod`)                          |
+| ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------ |
+| Web app (Pages)        | `<staging>` project, automatic on merge to `main`                 | `<prod>` project, automatic on merge to `prod`   |
+| Database migrations    | Automatic on merge to `main` (workflow **migrate**)               | Manual: **migrate**, target `prod`, approval     |
+| Edge Functions         | Manual: `npx supabase functions deploy … --project-ref <dev ref>` | Manual: same command with `<prod ref>`           |
+| Secrets, Auth settings | Manual in the Supabase dashboard                                  | Manual in the Supabase dashboard                 |
+| Seed data              | Manual: **seed**, target `dev`                                    | Manual: **seed**, target `prod` (once, at setup) |
 
 ### Workflow 1: new feature
 
@@ -741,22 +743,22 @@ rewritten, reset the `ssb-dev` database yourself before the migrate run, then ru
 Use this only when residents are blocked and `main` already contains unreleased changes you do not
 want to release yet. Otherwise, fix on `main` and release normally.
 
-1. Branch from `production`, not from `main`:
+1. Branch from `prod`, not from `main`:
 
    ```powershell
    git fetch origin
-   git switch -c hotfix/login-loop origin/production
+   git switch -c hotfix/login-loop origin/prod
    ```
 
-2. Make the smallest possible fix with a test. Push and open a pull request into **`production`**
+2. Make the smallest possible fix with a test. Push and open a pull request into **`prod`**
    (change the **base** branch on GitHub).
 3. Test on the hotfix preview. Previews use the staging database, which may already be ahead of
    production; keep that in mind for database-related fixes.
-4. If the fix contains a migration, run **migrate** with branch `production`, target `prod`, and
+4. If the fix contains a migration, run **migrate** with branch `prod`, target `prod`, and
    approve it, before merging.
 5. Merge with **Create a merge commit**. Cloudflare deploys production within a few minutes.
 6. Bring the fix back into `main` so it is not lost in the next release: open a pull request from
-   `production` into `main` and merge it with **Create a merge commit**.
+   `prod` into `main` and merge it with **Create a merge commit**.
 7. If the hotfix changed an Edge Function, deploy it to production (workflow 6).
 
 ### Workflow 5: release to production
@@ -772,17 +774,17 @@ quiet time (not on a Friday evening).
    and approve. Wait for green. Skip this if the release has no new migration.
 5. **Edge Functions:** if `supabase/functions/` changed since the last release, deploy them to
    production (workflow 6).
-6. **Release pull request:** on GitHub, **Pull requests → New pull request**, base `production`,
+6. **Release pull request:** on GitHub, **Pull requests → New pull request**, base `prod`,
    compare `main`. Title `release: 1.1.0`. Review the list of commits, wait for green checks, and
    merge with **Create a merge commit**.
-7. **Watch:** Cloudflare builds the `production` branch (`<prod>` → **Deployments** tab, 2–5 minutes). Open
+7. **Watch:** Cloudflare builds the `prod` branch (`<prod>` → **Deployments** tab, 2–5 minutes). Open
    `<app>` in a private window and do a short smoke test: login, book, cancel. Open apps show "A new
    version is available."
 8. **Tag** the release so you can find it later:
 
    ```powershell
    git fetch origin
-   git tag v1.1.0 origin/production
+   git tag v1.1.0 origin/prod
    git push origin v1.1.0
    ```
 
@@ -812,8 +814,8 @@ quiet time (not on a Friday evening).
 | E-mails stopped                   | Supabase **Edge Functions → auth-send-email → Logs**, and Brevo **Transactional → Logs**. Often an expired key or IP blocking (step 8).                  |
 | Login fails with a redirect error | Supabase **URL Configuration** (step 11) and the provider's redirect URI.                                                                                |
 
-After a rollback, the `production` branch still contains the broken code. The next merge into
-`production` deploys again, so make sure it contains the fix.
+After a rollback, the `prod` branch still contains the broken code. The next merge into
+`prod` deploys again, so make sure it contains the fix.
 
 ### Best practice summary
 
