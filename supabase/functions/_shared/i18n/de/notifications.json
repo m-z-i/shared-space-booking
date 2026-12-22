@@ -34,6 +34,11 @@
     "subject": "Erinnerung: {{resource}}",
     "title": "Beginnt bald"
   },
+  "reservations_transferred": {
+    "body": "Die Verwaltung hat dir {{count}} Buchung(en) übertragen. Du findest sie unter Meine Buchungen.",
+    "subject": "Buchungen wurden dir übertragen",
+    "title": "Buchungen übertragen"
+  },
   "still_there": {
     "body": "Nutzt du {{resource}} noch? Tippe zum Bestätigen oder zum vorzeitigen Auschecken.",
     "subject": "Noch da?",

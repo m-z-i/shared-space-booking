@@ -34,6 +34,11 @@
     "subject": "Rappel : {{resource}}",
     "title": "Bientôt l'heure"
   },
+  "reservations_transferred": {
+    "body": "Un administrateur vous a transféré {{count}} réservation(s). Vous les trouverez dans Mes réservations.",
+    "subject": "Des réservations vous ont été transférées",
+    "title": "Réservations transférées"
+  },
   "still_there": {
     "body": "Vous utilisez toujours {{resource}} ? Touchez pour confirmer ou partir plus tôt.",
     "subject": "Toujours là ?",

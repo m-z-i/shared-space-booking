@@ -34,6 +34,11 @@
     "subject": "Emlékeztető: {{resource}}",
     "title": "Hamarosan kezdődik"
   },
+  "reservations_transferred": {
+    "body": "A kezelő {{count}} foglalást adott át neked. A Foglalásaim között találod őket.",
+    "subject": "Foglalásokat adtak át neked",
+    "title": "Foglalásokat kaptál"
+  },
   "still_there": {
     "body": "Még használod: {{resource}}? Koppints a megerősítéshez vagy a korábbi kijelentkezéshez.",
     "subject": "Még ott vagy?",

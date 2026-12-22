@@ -34,6 +34,11 @@
     "subject": "Reminder: {{resource}}",
     "title": "Starting soon"
   },
+  "reservations_transferred": {
+    "body": "An administrator transferred {{count}} reservation(s) to you. You can find them under My reservations.",
+    "subject": "Reservations transferred to you",
+    "title": "Reservations transferred to you"
+  },
   "still_there": {
     "body": "Still using {{resource}}? Tap to confirm or check out early.",
     "subject": "Still there?",
