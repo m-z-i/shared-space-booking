@@ -521,6 +521,30 @@ export type Database = {
     };
     Functions: {
       apply_retention: { Args: Record<PropertyKey, never>; Returns: undefined };
+      assert_booking_rules: {
+        Args: {
+          p_check_availability?: boolean;
+          p_check_limits?: boolean;
+          p_exclusive: boolean;
+          p_ignore_id?: string;
+          p_new_start?: boolean;
+          p_party_size: number;
+          p_range: unknown;
+          p_resource_id: string;
+          p_uid: string;
+        };
+        Returns: undefined;
+      };
+      availability_error: {
+        Args: {
+          p_exclusive: boolean;
+          p_ignore_id?: string;
+          p_party_size: number;
+          p_range: unknown;
+          p_resource_id: string;
+        };
+        Returns: string;
+      };
       cancel_reservation: {
         Args: { p_reason?: string; p_reservation_id: string };
         Returns: {
@@ -620,7 +644,13 @@ export type Database = {
       };
       cleanup_orphan_users: { Args: Record<PropertyKey, never>; Returns: number };
       create_reservation: {
-        Args: { p_ends_at: string; p_resource_id: string; p_starts_at: string };
+        Args: {
+          p_ends_at: string;
+          p_exclusive?: boolean;
+          p_party_size?: number;
+          p_resource_id: string;
+          p_starts_at: string;
+        };
         Returns: {
           cancel_reason: string | null;
           cancelled_at: string | null;
