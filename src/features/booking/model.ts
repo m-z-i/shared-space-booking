@@ -25,7 +25,8 @@ export type OccupancyEntry = {
 
 export type OpeningHours = { resourceId: string; isoWeekday: number; opensMinutes: number; closesMinutes: number };
 
-export type BookingSettings = { stepMinutes: number; graceMinutes: number };
+/** `maxFutureBookings` is the BR-006 limit, also the most open waitlist entries (BR-018). */
+export type BookingSettings = { stepMinutes: number; graceMinutes: number; maxFutureBookings: number };
 
 export type BookingResource = Pick<
   Resource,

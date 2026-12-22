@@ -27,7 +27,7 @@ const at = (time: string, day = DAY) => {
   const [h = 0, m = 0] = time.split(':').map(Number);
   return zonedDate(day, h * 60 + m);
 };
-const settings = { stepMinutes: 5, graceMinutes: 10 };
+const settings = { stepMinutes: 5, graceMinutes: 10, maxFutureBookings: 3 };
 
 const gym: BookingResource = {
   id: 'gym',

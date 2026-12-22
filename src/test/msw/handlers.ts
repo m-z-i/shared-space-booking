@@ -18,9 +18,12 @@ export const accountFixture = {
 export const handlers = [
   http.get('*/rest/v1/resources', () => HttpResponse.json(resourcesFixture)),
   http.get('*/rest/v1/resource_opening_hours', () => HttpResponse.json(openingHoursFixture)),
-  http.get('*/rest/v1/settings', () => HttpResponse.json({ time_step_minutes: 5, booking_grace_minutes: 10 })),
+  http.get('*/rest/v1/settings', () =>
+    HttpResponse.json({ time_step_minutes: 5, booking_grace_minutes: 10, max_future_bookings: 3 }),
+  ),
   http.post('*/rest/v1/rpc/get_occupancy', () => HttpResponse.json([])),
   http.get('*/rest/v1/reservations', () => HttpResponse.json([])),
+  http.get('*/rest/v1/waitlist_entries', () => HttpResponse.json([])),
   http.post('*/rest/v1/rpc/email_password_enabled', () => HttpResponse.json(false)),
   http.post('*/rest/v1/rpc/get_my_account', () => HttpResponse.json([accountFixture])),
   http.post('*/auth/v1/logout', () => new HttpResponse(null, { status: 204 })),
