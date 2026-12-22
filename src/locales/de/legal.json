@@ -1,0 +1,42 @@
+{
+  "controller": {
+    "email": "E-Mail",
+    "missing": "Die Angaben zum Betreiber sind noch nicht eingerichtet.",
+    "title": "Verantwortlicher"
+  },
+  "dataDeletion": {
+    "byEmail": "Wenn du dich nicht mehr anmelden kannst, schreibe dem Verantwortlichen von der Adresse, die du verwendet hast. Deine Daten werden innerhalb eines Monats gelöscht.",
+    "inApp": "In der App: Profil → Mein Konto löschen. Dein Profil, deine Push-Abonnements und Anmeldekonten werden gelöscht, frühere Buchungen werden anonymisiert.",
+    "intro": "Du kannst dein Konto und deine Daten jederzeit löschen.",
+    "provider": "Wenn du dich mit Facebook, Google oder Microsoft angemeldet hast, kannst du die App auch in den Einstellungen dieses Kontos entfernen. Das beendet nur die Anmeldung; lösche deine Daten wie oben beschrieben.",
+    "title": "Deine Daten löschen"
+  },
+  "imprint": {
+    "hosting": "Hosting: Cloudflare Pages; Datenbank: Supabase (EU).",
+    "intro": "Ein nicht kommerzieller Dienst für die Bewohner der Wohnanlage.",
+    "operator": "Betreiber",
+    "title": "Impressum"
+  },
+  "privacy": {
+    "data": {
+      "account": "E-Mail-Adresse, Wohnungscode und Rolle, von der Verwaltung der Wohnanlage festgelegt, um zu prüfen, dass du hier wohnst.",
+      "identity": "Das Konto, mit dem du dich anmeldest (Google, Facebook, Microsoft oder Passwort), nur zur Anmeldung.",
+      "logs": "Ein Protokoll administrativer Änderungen und Fehlerberichte ohne personenbezogene Daten.",
+      "profile": "Deinen Namen, deine optionale Telefonnummer, Sprache und Einstellungen.",
+      "push": "Die Push-Abonnements deiner Geräte, wenn du Benachrichtigungen einschaltest.",
+      "reservations": "Deine Buchungen, Wartelisteneinträge und Check-ins.",
+      "visibility": "Ob andere Bewohner deinen Namen, deine Telefonnummer und E-Mail-Adresse sehen dürfen. Standardmäßig sehen sie nur deinen Wohnungscode."
+    },
+    "dataTitle": "Welche Daten wir verarbeiten",
+    "deletionLink": "So löschst du deine Daten",
+    "intro": "Mit dieser App buchen die Bewohner der Wohnanlage die Gemeinschaftsräume. Sie wird von der Bewohnergemeinschaft betrieben, die für deine Daten verantwortlich ist.",
+    "location": "Die App fragt nie nach deinem Standort und speichert ihn nicht.",
+    "processors": "Supabase (Datenbank und Anmeldung, EU – Frankfurt), Cloudflare (Hosting und verschlüsselte Sicherungen), Brevo (E-Mail, EU), Sentry (Fehlerberichte, EU) und der Push-Dienst deines Browsers. Google, Facebook und Microsoft erhalten nur, was für die Anmeldung nötig ist, und nur wenn du dich damit anmeldest.",
+    "processorsTitle": "Dienstleister",
+    "retention": "Buchungen werden nach 12 Monaten anonymisiert, Wartelisteneinträge werden gelöscht, sobald ihre Startzeit vorbei ist, und das Protokoll administrativer Änderungen wird 12 Monate aufbewahrt. Alles andere bleibt gespeichert, bis dein Konto gelöscht wird oder die Verwaltung deine Adresse entfernt.",
+    "retentionTitle": "Wie lange wir Daten speichern",
+    "rights": "Du kannst deine Daten im Profil einsehen und berichtigen, sie herunterladen und dein Konto löschen. Du kannst dich auch an den Verantwortlichen oder die Datenschutzbehörde wenden.",
+    "rightsTitle": "Deine Rechte",
+    "title": "Datenschutzerklärung"
+  }
+}

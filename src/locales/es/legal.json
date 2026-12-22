@@ -1,0 +1,42 @@
+{
+  "controller": {
+    "email": "Correo electrónico",
+    "missing": "Los datos del operador aún no se han configurado.",
+    "title": "Responsable del tratamiento"
+  },
+  "dataDeletion": {
+    "byEmail": "Si ya no puedes iniciar sesión, escribe al responsable del tratamiento desde la dirección que usaste. Tus datos se eliminan en el plazo de un mes.",
+    "inApp": "En la aplicación: Perfil → Eliminar mi cuenta. Se eliminan tu perfil, tus suscripciones push y tus cuentas de inicio de sesión, y las reservas anteriores se anonimizan.",
+    "intro": "Puedes eliminar tu cuenta y tus datos en cualquier momento.",
+    "provider": "Si iniciaste sesión con Facebook, Google o Microsoft, también puedes quitar la aplicación en los ajustes de esa cuenta. Eso solo detiene el inicio de sesión; elimina tus datos como se describe arriba.",
+    "title": "Eliminar tus datos"
+  },
+  "imprint": {
+    "hosting": "Alojamiento: Cloudflare Pages; base de datos: Supabase (UE).",
+    "intro": "Un servicio no comercial para los residentes del complejo.",
+    "operator": "Operador",
+    "title": "Aviso legal"
+  },
+  "privacy": {
+    "data": {
+      "account": "Correo electrónico, código del apartamento y rol, establecidos por la administración del complejo, para comprobar que vives aquí.",
+      "identity": "La cuenta con la que inicias sesión (Google, Facebook, Microsoft o contraseña), solo para iniciar sesión.",
+      "logs": "Un registro de cambios administrativos e informes de errores sin datos personales.",
+      "profile": "Tu nombre, tu número de teléfono opcional, el idioma y tus ajustes.",
+      "push": "Las suscripciones push de tus dispositivos, si activas las notificaciones.",
+      "reservations": "Tus reservas, inscripciones en la lista de espera y check-ins.",
+      "visibility": "Si los demás residentes pueden ver tu nombre, tu teléfono y tu correo electrónico. Por defecto solo ven el código de tu apartamento."
+    },
+    "dataTitle": "Qué datos tratamos",
+    "deletionLink": "Cómo eliminar tus datos",
+    "intro": "Esta aplicación permite a los residentes reservar los espacios comunes del complejo. La gestiona la asociación de residentes, que es responsable de tus datos.",
+    "location": "La aplicación nunca pide ni guarda tu ubicación.",
+    "processors": "Supabase (base de datos e inicio de sesión, UE – Fráncfort), Cloudflare (alojamiento y copias de seguridad cifradas), Brevo (correo electrónico, UE), Sentry (informes de errores, UE) y el servicio push de tu navegador. Google, Facebook y Microsoft solo reciben lo necesario para iniciar sesión, y solo si inicias sesión con ellos.",
+    "processorsTitle": "Proveedores de servicios",
+    "retention": "Las reservas se anonimizan a los 12 meses, las inscripciones en la lista de espera se eliminan cuando pasa su hora de inicio y el registro de cambios administrativos se guarda 12 meses. Todo lo demás se guarda hasta que se elimine tu cuenta o la administración retire tu dirección.",
+    "retentionTitle": "Cuánto tiempo guardamos los datos",
+    "rights": "Puedes ver y corregir tus datos en tu perfil, descargarlos y eliminar tu cuenta. También puedes dirigirte al responsable del tratamiento o a la autoridad de protección de datos.",
+    "rightsTitle": "Tus derechos",
+    "title": "Política de privacidad"
+  }
+}

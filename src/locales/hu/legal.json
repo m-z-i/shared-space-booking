@@ -1,0 +1,42 @@
+{
+  "controller": {
+    "email": "E-mail",
+    "missing": "Az üzemeltető adatai még nincsenek beállítva.",
+    "title": "Adatkezelő"
+  },
+  "dataDeletion": {
+    "byEmail": "Ha már nem tudsz belépni, írj az adatkezelőnek arról a címről, amellyel beléptél. Az adataidat egy hónapon belül töröljük.",
+    "inApp": "Az alkalmazásban: Profil → Fiók törlése. Töröljük a profilodat, a push-feliratkozásaidat és a belépési fiókjaidat, a korábbi foglalásaidat anonimizáljuk.",
+    "intro": "A fiókodat és az adataidat bármikor törölheted.",
+    "provider": "Ha Facebookkal, Google-lel vagy Microsofttal léptél be, az alkalmazást annak a fióknak a beállításaiban is eltávolíthatod. Ez csak a belépést szünteti meg; az adataidat a fent leírt módon töröld.",
+    "title": "Az adataid törlése"
+  },
+  "imprint": {
+    "hosting": "Tárhely: Cloudflare Pages; adatbázis: Supabase (EU).",
+    "intro": "Nem kereskedelmi szolgáltatás a lakópark lakói számára.",
+    "operator": "Üzemeltető",
+    "title": "Impresszum"
+  },
+  "privacy": {
+    "data": {
+      "account": "Az e-mail-címedet, a lakáskódodat és a szerepköröd, amelyeket a lakópark kezelője ad meg, hogy ellenőrizzük, itt laksz.",
+      "identity": "A fiókot, amellyel belépsz (Google, Facebook, Microsoft vagy jelszó), csak a belépéshez.",
+      "logs": "Az adminisztratív változások naplóját és a személyes adatot nem tartalmazó hibajelentéseket.",
+      "profile": "A neved, a nem kötelező telefonszámod, a nyelvet és a beállításaidat.",
+      "push": "Az eszközeid push-feliratkozásait, ha bekapcsolod az értesítéseket.",
+      "reservations": "A foglalásaidat, a várólista-jelentkezéseidet és a bejelentkezéseidet.",
+      "visibility": "Azt, hogy a többi lakó láthatja-e a neved, a telefonszámod és az e-mail-címed. Alapból csak a lakáskódodat látják."
+    },
+    "dataTitle": "Milyen adatokat kezelünk",
+    "deletionLink": "Hogyan törölheted az adataidat",
+    "intro": "Ezzel az alkalmazással a lakópark lakói lefoglalhatják a közös tereket. A lakóközösség üzemelteti, és ő felel az adataidért.",
+    "location": "Az alkalmazás soha nem kéri és nem tárolja a tartózkodási helyedet.",
+    "processors": "Supabase (adatbázis és belépés, EU – Frankfurt), Cloudflare (tárhely és titkosított mentések), Brevo (e-mail, EU), Sentry (hibajelentések, EU) és a böngésződ push-szolgáltatása. A Google, a Facebook és a Microsoft csak azt kapja meg, ami a belépéshez kell, és csak akkor, ha azzal lépsz be.",
+    "processorsTitle": "Szolgáltatók",
+    "retention": "A foglalásokat 12 hónap után anonimizáljuk, a várólista-jelentkezéseket a kezdési idő elmúltával töröljük, az adminisztratív változások naplóját 12 hónapig őrizzük. Minden mást addig tárolunk, amíg törlöd a fiókodat, vagy a lakópark kezelője eltávolítja a címedet.",
+    "retentionTitle": "Meddig őrizzük az adatokat",
+    "rights": "A profilodban megnézheted és javíthatod az adataidat, letöltheted őket, és törölheted a fiókodat. Az adatkezelőhöz vagy az adatvédelmi hatósághoz is fordulhatsz.",
+    "rightsTitle": "Jogaid",
+    "title": "Adatvédelmi tájékoztató"
+  }
+}

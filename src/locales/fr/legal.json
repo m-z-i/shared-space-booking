@@ -1,0 +1,42 @@
+{
+  "controller": {
+    "email": "E-mail",
+    "missing": "Les coordonnées de l’exploitant ne sont pas encore configurées.",
+    "title": "Responsable du traitement"
+  },
+  "dataDeletion": {
+    "byEmail": "Si vous ne pouvez plus vous connecter, écrivez au responsable du traitement depuis l’adresse utilisée. Vos données sont supprimées dans un délai d’un mois.",
+    "inApp": "Dans l’application : Profil → Supprimer mon compte. Votre profil, vos abonnements push et vos comptes de connexion sont supprimés, et vos réservations passées sont anonymisées.",
+    "intro": "Vous pouvez supprimer votre compte et vos données à tout moment.",
+    "provider": "Si vous vous êtes connecté avec Facebook, Google ou Microsoft, vous pouvez aussi retirer l’application dans les réglages de ce compte. Cela arrête seulement la connexion ; supprimez vos données comme décrit ci-dessus.",
+    "title": "Supprimer vos données"
+  },
+  "imprint": {
+    "hosting": "Hébergement : Cloudflare Pages ; base de données : Supabase (UE).",
+    "intro": "Un service non commercial pour les résidents de la résidence.",
+    "operator": "Exploitant",
+    "title": "Mentions légales"
+  },
+  "privacy": {
+    "data": {
+      "account": "Adresse e-mail, code de l’appartement et rôle, définis par le gestionnaire de la résidence, pour vérifier que vous habitez ici.",
+      "identity": "Le compte avec lequel vous vous connectez (Google, Facebook, Microsoft ou mot de passe), uniquement pour la connexion.",
+      "logs": "Un journal des modifications administratives et des rapports d’erreur sans données personnelles.",
+      "profile": "Votre nom, votre numéro de téléphone facultatif, votre langue et vos réglages.",
+      "push": "Les abonnements push de vos appareils, si vous activez les notifications.",
+      "reservations": "Vos réservations, inscriptions sur liste d’attente et check-ins.",
+      "visibility": "Si les autres résidents peuvent voir votre nom, votre numéro de téléphone et votre adresse e-mail. Par défaut, ils ne voient que le code de votre appartement."
+    },
+    "dataTitle": "Données traitées",
+    "deletionLink": "Comment supprimer vos données",
+    "intro": "Cette application permet aux résidents de réserver les espaces communs de la résidence. Elle est exploitée par l’association des résidents, responsable de vos données.",
+    "location": "L’application ne demande ni n’enregistre jamais votre position.",
+    "processors": "Supabase (base de données et connexion, UE – Francfort), Cloudflare (hébergement et sauvegardes chiffrées), Brevo (e-mail, UE), Sentry (rapports d’erreur, UE) et le service push de votre navigateur. Google, Facebook et Microsoft ne reçoivent que ce qui est nécessaire à la connexion, et seulement si vous vous connectez avec eux.",
+    "processorsTitle": "Prestataires",
+    "retention": "Les réservations sont anonymisées après 12 mois, les inscriptions sur liste d’attente sont supprimées une fois leur heure de début passée, et le journal des modifications administratives est conservé 12 mois. Tout le reste est conservé jusqu’à la suppression de votre compte ou le retrait de votre adresse par le gestionnaire.",
+    "retentionTitle": "Durée de conservation",
+    "rights": "Vous pouvez consulter et corriger vos données dans votre profil, les télécharger et supprimer votre compte. Vous pouvez aussi contacter le responsable du traitement ou l’autorité de protection des données.",
+    "rightsTitle": "Vos droits",
+    "title": "Politique de confidentialité"
+  }
+}
