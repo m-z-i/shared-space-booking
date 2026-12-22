@@ -275,6 +275,7 @@ export type Database = {
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];
@@ -290,6 +291,7 @@ export type Database = {
           ended_at?: string | null;
           exclusive: boolean;
           id?: string;
+          party_size?: number;
           period: unknown;
           resource_id: string;
           status?: Database['public']['Enums']['reservation_status'];
@@ -304,6 +306,7 @@ export type Database = {
           ended_at?: string | null;
           exclusive?: boolean;
           id?: string;
+          party_size?: number;
           period?: unknown;
           resource_id?: string;
           status?: Database['public']['Enums']['reservation_status'];
@@ -481,6 +484,7 @@ export type Database = {
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];
@@ -504,6 +508,7 @@ export type Database = {
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];
@@ -527,6 +532,7 @@ export type Database = {
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];
@@ -576,6 +582,7 @@ export type Database = {
           ended_at: string | null;
           exclusive: boolean;
           id: string;
+          party_size: number;
           period: unknown;
           resource_id: string;
           status: Database['public']['Enums']['reservation_status'];

@@ -1,7 +1,7 @@
 -- Resource model: booking modes, capacity, lead time, season, overlap flags
--- Requirements: FR-RES-001, FR-RES-003, BR-013, BR-014, BR-019, BR-020
+-- Requirements: FR-RES-001, FR-RES-003, BR-013, BR-014, BR-017, BR-019, BR-020
 begin;
-select plan(14);
+select plan(17);
 
 -- BR-014 capacity per booking mode -------------------------------------------
 select throws_ok(
@@ -66,8 +66,33 @@ select results_eq(
   '[BR-019] sauna: 4 places, exclusive or shared, 60 min lead time'
 );
 
--- BR-013 overlap exceptions --------------------------------------------------------
+-- BR-017 party size ----------------------------------------------------------------
+select throws_ok(
+  $$ insert into public.reservations (resource_id, user_id, period, exclusive, party_size)
+     values (tests.resource_id('bike-1'), tests.user_id('tenant1@example.com'),
+             tstzrange(tests.local_ts(6, '10:00'), tests.local_ts(6, '10:30')), true, 2) $$,
+  '23514', null, '[BR-017] exclusive bookings record no guests'
+);
+
+insert into public.reservations (resource_id, user_id, period, exclusive, party_size)
+values (tests.resource_id('gym'), tests.user_id('admin@example.com'),
+        tstzrange(tests.local_ts(6, '18:00'), tests.local_ts(6, '19:00')), false, 4);
+
 update public.settings set max_future_bookings = 10 where id;
+select tests.authenticate_as('tenant1@example.com');
+select lives_ok(
+  $$ select public.create_reservation(tests.resource_id('gym'), tests.local_ts(6, '18:30'), tests.local_ts(6, '19:00')) $$,
+  '[BR-017] a booking fits while the party sizes stay within capacity (4 + 1 = 5)'
+);
+select tests.clear_authentication();
+select tests.authenticate_as('tenant2@example.com');
+select throws_ok(
+  $$ select public.create_reservation(tests.resource_id('gym'), tests.local_ts(6, '18:00'), tests.local_ts(6, '18:45')) $$,
+  'SSB11', null, '[BR-017] party sizes count as places for the capacity check'
+);
+select tests.clear_authentication();
+
+-- BR-013 overlap exceptions --------------------------------------------------------
 update public.resources set season_start = null, season_end = null where key = 'pool';
 select tests.authenticate_as('tenant1@example.com');
 select public.create_reservation(tests.resource_id('bbq'), tests.local_ts(2, '18:00'), tests.local_ts(2, '20:00'));

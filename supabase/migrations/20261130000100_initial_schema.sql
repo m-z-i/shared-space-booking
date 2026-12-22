@@ -258,6 +258,8 @@ create table public.reservations (
   user_id            uuid references public.profiles (id) on delete set null,
   period             tstzrange not null,
   exclusive          boolean not null,
+  -- BR-017: places used = 1 + guests; exclusive bookings record no guests.
+  party_size         integer not null default 1 check (party_size between 1 and 100),
   status             public.reservation_status not null default 'booked',
   checked_in_at      timestamptz,
   ended_at           timestamptz,
@@ -269,6 +271,7 @@ create table public.reservations (
     not isempty(period) and lower_inc(period) and not upper_inc(period)
     and not lower_inf(period) and not upper_inf(period)
   ),
+  constraint reservations_party_size_chk check (not exclusive or party_size = 1),
   -- BR-014: exclusive resources can never have overlapping active reservations.
   constraint reservations_no_overlap_excl exclude using gist (resource_id with =, period with &&)
     where (exclusive and status in ('booked', 'checked_in'))

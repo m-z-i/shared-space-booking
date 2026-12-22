@@ -234,13 +234,13 @@ begin
     raise exception using errcode = 'SSB09', message = 'maintenance';
   end if;
 
-  -- BR-014: capacity of shared resources (max concurrent reservations in any time step);
+  -- BR-014/BR-017: places of shared resources (max sum of party sizes in any time step);
   -- unlimited capacity (null) skips the check. exclusive_or_shared books exclusively until
   -- the shared choice and party size arrive with the booking RPC rework.
   if v_res.booking_mode = 'shared' and v_res.capacity is not null then
     select coalesce(max(x.cnt), 0) into v_count
       from (
-        select count(r.id) as cnt
+        select coalesce(sum(r.party_size), 0) as cnt
           from generate_series(p_starts_at, p_ends_at - v_step, v_step) as s(step_start)
           left join public.reservations r
             on r.resource_id = v_res.id
