@@ -84,3 +84,13 @@ jobs:
       - name: Clean up
         if: always()
         run: rm -rf dump
+
+      # FR-ADM-001: the admin overview shows the last result. Runs after failures too.
+      - name: Record result
+        if: always()
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUCCESS: ${{ job.status == 'success' }}
+        run: |
+          command -v psql || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -c "insert into public.backup_runs (success) values ($SUCCESS)"
