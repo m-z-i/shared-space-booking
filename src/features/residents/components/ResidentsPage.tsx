@@ -1,0 +1,175 @@
+import { CircleCheck, CircleSlash, Plus, Upload } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { FormAlert } from '@/components/ui/form-alert';
+import { SelectField } from '@/components/ui/select-field';
+import { TextField } from '@/components/ui/text-field';
+import { useResidentsQuery } from '../api';
+import { EMPTY_FILTER, filterResidents, type Resident, type ResidentFilter } from '../model';
+import { ImportDialog } from './ImportDialog';
+import { ResidentDialog } from './ResidentDialog';
+
+type Editing = { resident: Resident | null } | null;
+
+/** Admin list of allowed e-mails: search, filter, add, edit, import (FR-WL-001…004, FR-WL-006). */
+export function ResidentsPage() {
+  const { t } = useTranslation(['admin', 'common']);
+  const residents = useResidentsQuery();
+  const [filter, setFilter] = useState<ResidentFilter>(EMPTY_FILTER);
+  const [editing, setEditing] = useState<Editing>(null);
+  const [importing, setImporting] = useState(false);
+  const [added, setAdded] = useState<number | null>(null);
+  const list = residents.data ?? [];
+  const shown = filterResidents(list, filter);
+  const set = <K extends keyof ResidentFilter>(key: K, value: ResidentFilter[K]) =>
+    setFilter((current) => ({ ...current, [key]: value }));
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('admin:residents.title')}</h1>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" onClick={() => setImporting(true)}>
+            <Upload aria-hidden />
+            {t('admin:residents.import.open')}
+          </Button>
+          <Button type="button" onClick={() => setEditing({ resident: null })}>
+            <Plus aria-hidden />
+            {t('admin:residents.new')}
+          </Button>
+        </div>
+      </div>
+
+      <p role="status" className="empty:hidden">
+        {added !== null ? t('admin:residents.import.added', { count: added }) : ''}
+      </p>
+
+      <Card>
+        <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <TextField
+            label={t('admin:residents.search')}
+            type="search"
+            value={filter.query}
+            onChange={(event) => set('query', event.target.value)}
+          />
+          <SelectField
+            label={t('admin:residents.role')}
+            value={filter.role}
+            onChange={(event) => set('role', event.target.value as ResidentFilter['role'])}
+          >
+            <option value="all">{t('admin:residents.filters.all')}</option>
+            <option value="tenant">{t('admin:residents.roles.tenant')}</option>
+            <option value="admin">{t('admin:residents.roles.admin')}</option>
+          </SelectField>
+          <SelectField
+            label={t('admin:residents.state')}
+            value={filter.state}
+            onChange={(event) => set('state', event.target.value as ResidentFilter['state'])}
+          >
+            <option value="all">{t('admin:residents.filters.all')}</option>
+            <option value="active">{t('admin:residents.states.active')}</option>
+            <option value="inactive">{t('admin:residents.states.inactive')}</option>
+          </SelectField>
+          <SelectField
+            label={t('admin:residents.signedIn')}
+            value={filter.signedIn}
+            onChange={(event) => set('signedIn', event.target.value as ResidentFilter['signedIn'])}
+          >
+            <option value="all">{t('admin:residents.filters.all')}</option>
+            <option value="yes">{t('admin:residents.filters.yes')}</option>
+            <option value="no">{t('admin:residents.filters.no')}</option>
+          </SelectField>
+        </div>
+      </Card>
+
+      {residents.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
+      {residents.isPending ? <p className="text-muted-foreground">{t('common:states.loading')}</p> : null}
+
+      {residents.isSuccess ? (
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">{t('admin:residents.caption', { count: shown.length })}</caption>
+            <thead className="border-b text-muted-foreground">
+              <tr>
+                <th scope="col" className="p-3 font-medium">
+                  {t('admin:residents.email')}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  {t('admin:residents.apartmentCode')}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  {t('admin:residents.role')}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  {t('admin:residents.signedIn')}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  {t('admin:residents.state')}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  <span className="sr-only">{t('admin:residents.actions')}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.email} className="border-b last:border-0">
+                  <th scope="row" className="p-3 font-medium break-all">
+                    {r.email}
+                    {r.fullName || r.label ? (
+                      <span className="block font-normal text-muted-foreground">
+                        {[r.fullName, r.label].filter(Boolean).join(' · ')}
+                      </span>
+                    ) : null}
+                  </th>
+                  <td className="p-3">{r.apartmentCode ?? '–'}</td>
+                  <td className="p-3">{t(`admin:residents.roles.${r.role}`)}</td>
+                  <td className="p-3">
+                    {r.userId ? t('admin:residents.filters.yes') : t('admin:residents.filters.no')}
+                  </td>
+                  <td className="p-3">
+                    <span className="inline-flex items-center gap-1.5">
+                      {r.active ? (
+                        <CircleCheck aria-hidden className="size-4 text-primary" />
+                      ) : (
+                        <CircleSlash aria-hidden className="size-4 text-muted-foreground" />
+                      )}
+                      {r.active ? t('admin:residents.states.active') : t('admin:residents.states.inactive')}
+                    </span>
+                  </td>
+                  <td className="p-3 text-right">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={t('admin:residents.editOne', { email: r.email })}
+                      onClick={() => setEditing({ resident: r })}
+                    >
+                      {t('admin:actions.edit')}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {shown.length === 0 ? <p className="p-4 text-muted-foreground">{t('admin:residents.empty')}</p> : null}
+        </div>
+      ) : null}
+
+      {editing ? (
+        <ResidentDialog resident={editing.resident} residents={list} onClose={() => setEditing(null)} />
+      ) : null}
+      {importing ? (
+        <ImportDialog
+          residents={list}
+          onClose={(count) => {
+            setImporting(false);
+            if (count !== undefined) setAdded(count);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}

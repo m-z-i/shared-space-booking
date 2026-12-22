@@ -15,7 +15,6 @@ import { AppShell } from './layout/AppShell';
 import { PublicLayout } from './layout/PublicLayout';
 import { RootFrame } from './layout/RootFrame';
 import { PendingPage } from './pages/PendingPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
 
 export type RouterContext = {
   queryClient: QueryClient;
@@ -181,7 +180,21 @@ const adminRoute = createRoute({
     // UI guard only; every admin action is authorised again in Postgres (NFR-SEC-002).
     if (context.account?.role !== 'admin') throw redirect({ to: '/' });
   },
-  component: () => <PlaceholderPage titleKey="nav.admin" />,
+  component: lazyRouteComponent(() => import('@/features/admin/components/AdminLayout'), 'AdminLayout'),
+});
+
+const adminIndexRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/',
+  beforeLoad: () => {
+    throw redirect({ to: '/admin/residents', replace: true });
+  },
+});
+
+const adminResidentsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'residents',
+  component: lazyRouteComponent(() => import('@/features/residents/components/ResidentsPage'), 'ResidentsPage'),
 });
 
 /* eslint-enable @typescript-eslint/only-throw-error */
@@ -201,7 +214,7 @@ const routeTree = rootRoute.addChildren([
     confirmationRoute,
     reservationsRoute,
     profileRoute,
-    adminRoute,
+    adminRoute.addChildren([adminIndexRoute, adminResidentsRoute]),
   ]),
 ]);
 
