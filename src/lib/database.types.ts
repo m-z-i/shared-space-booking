@@ -8,6 +8,7 @@ export type Database = {
       allowed_emails: {
         Row: {
           active: boolean;
+          apartment_code: string | null;
           created_at: string;
           email: string;
           label: string | null;
@@ -18,6 +19,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           active?: boolean;
+          apartment_code?: string | null;
           created_at?: string;
           email: string;
           label?: string | null;
@@ -27,6 +29,7 @@ export type Database = {
         };
         Update: {
           active?: boolean;
+          apartment_code?: string | null;
           created_at?: string;
           email?: string;
           label?: string | null;
@@ -183,13 +186,14 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string;
-          display_name: string | null;
           email: string;
+          full_name: string | null;
           id: string;
           locale: string;
           notify_email_confirmation: boolean;
-          notify_email_reminder: boolean;
           notify_push: boolean;
+          phone: string | null;
+          profile_public: boolean;
           reminder_minutes: number;
           theme: string;
           updated_at: string;
@@ -197,26 +201,28 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
-          display_name?: string | null;
           email: string;
+          full_name?: string | null;
           id: string;
           locale?: string;
           notify_email_confirmation?: boolean;
-          notify_email_reminder?: boolean;
           notify_push?: boolean;
+          phone?: string | null;
+          profile_public?: boolean;
           reminder_minutes?: number;
           theme?: string;
           updated_at?: string;
         };
         Update: {
           created_at?: string;
-          display_name?: string | null;
           email?: string;
+          full_name?: string | null;
           id?: string;
           locale?: string;
           notify_email_confirmation?: boolean;
-          notify_email_reminder?: boolean;
           notify_push?: boolean;
+          phone?: string | null;
+          profile_public?: boolean;
           reminder_minutes?: number;
           theme?: string;
           updated_at?: string;

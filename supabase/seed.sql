@@ -4,11 +4,11 @@
 -- ---------------------------------------------------------------------------
 -- Whitelist
 -- ---------------------------------------------------------------------------
-insert into public.allowed_emails (email, label, role, active) values
-  ('admin@example.com',    'Committee',          'admin',  true),
-  ('tenant1@example.com',  'Building A / 1st',   'tenant', true),
-  ('tenant2@example.com',  'Building B / 3rd',   'tenant', true),
-  ('inactive@example.com', 'Moved out',          'tenant', false);
+insert into public.allowed_emails (email, apartment_code, label, role, active) values
+  ('admin@example.com',    null,   'Committee',          'admin',  true),
+  ('tenant1@example.com',  'A12',  'Building A / 1st',   'tenant', true),
+  ('tenant2@example.com',  'B34',  'Building B / 3rd',   'tenant', true),
+  ('inactive@example.com', 'C56',  'Moved out',          'tenant', false);
 
 -- ---------------------------------------------------------------------------
 -- Local password users for e2e tests (password: password123). OAuth is never automated.

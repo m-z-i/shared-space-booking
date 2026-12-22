@@ -60,14 +60,18 @@ create trigger settings_set_updated_at
 -- Whitelist                                                 FR-WL-*, FR-AUTH-003
 -- ---------------------------------------------------------------------------
 create table public.allowed_emails (
-  email      text primary key
-             check (email = lower(btrim(email)) and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
-  label      text check (char_length(label) <= 120),
-  role       public.app_role not null default 'tenant',
-  active     boolean not null default true,
-  note       text check (char_length(note) <= 500),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  email          text primary key
+                 check (email = lower(btrim(email)) and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  -- <building_letter><floor><apartment_no>, e.g. E23; set by admins before the first sign-in.
+  apartment_code text check (apartment_code ~ '^[A-Z][0-9]{2,4}$'),
+  label          text check (char_length(label) <= 120),
+  role           public.app_role not null default 'tenant',
+  active         boolean not null default true,
+  note           text check (char_length(note) <= 500),
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now(),
+  -- FR-WL-001 / OQ-015: mandatory for tenants, optional for admins.
+  constraint allowed_emails_apartment_code_chk check (role = 'admin' or apartment_code is not null)
 );
 
 create trigger allowed_emails_set_updated_at
@@ -117,17 +121,19 @@ grant execute on function public.is_allowed() to authenticated;
 grant execute on function public.is_admin() to authenticated;
 
 -- ---------------------------------------------------------------------------
--- Profiles                                                   FR-PROF-001, FR-NOTIF-006
+-- Profiles                                FR-PROF-001, FR-PROF-005, FR-NOTIF-006
+-- Full name is required before using the app (enforced by the first sign-in flow).
 -- ---------------------------------------------------------------------------
 create table public.profiles (
   id                        uuid primary key references auth.users (id) on delete cascade,
   email                     text not null unique check (email = lower(email)),
-  display_name              text check (char_length(display_name) <= 80),
+  full_name                 text check (char_length(btrim(full_name)) between 1 and 80),
+  phone                     text check (phone ~ '^\+?[0-9][0-9 ()/-]{5,24}$'),
+  profile_public            boolean not null default false,
   locale                    text not null default 'hu' check (locale in ('hu', 'en', 'de', 'fr', 'es')),
   theme                     text not null default 'system' check (theme in ('light', 'dark', 'system')),
   notify_push               boolean not null default true,
   notify_email_confirmation boolean not null default true,
-  notify_email_reminder     boolean not null default false,
   reminder_minutes          integer not null default 30 check (reminder_minutes in (15, 30, 60)),
   created_at                timestamptz not null default now(),
   updated_at                timestamptz not null default now()
@@ -147,11 +153,11 @@ as $$
 declare
   v_locale text := new.raw_user_meta_data ->> 'locale';
 begin
-  insert into public.profiles (id, email, display_name, locale)
+  insert into public.profiles (id, email, full_name, locale)
   values (
     new.id,
     lower(btrim(new.email)),
-    left(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'), 80),
+    nullif(btrim(left(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'), 80)), ''),
     case when v_locale in ('hu', 'en', 'de', 'fr', 'es') then v_locale else 'hu' end
   )
   on conflict (id) do nothing;
@@ -499,8 +505,8 @@ create policy allowed_emails_admin_all on public.allowed_emails for all to authe
 
 -- profiles: own row (limited columns) or admin read
 grant select on public.profiles to authenticated;
-grant update (display_name, locale, theme, notify_push, notify_email_confirmation,
-              notify_email_reminder, reminder_minutes) on public.profiles to authenticated;
+grant update (full_name, phone, profile_public, locale, theme, notify_push,
+              notify_email_confirmation, reminder_minutes) on public.profiles to authenticated;
 create policy profiles_select on public.profiles for select to authenticated
   using (public.is_allowed() and (id = (select auth.uid()) or public.is_admin()));
 create policy profiles_update_own on public.profiles for update to authenticated

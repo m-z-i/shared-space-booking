@@ -79,7 +79,7 @@ select is(
   '[FR-WL-001] admin can read the whitelist'
 );
 select lives_ok(
-  $$ insert into public.allowed_emails (email, label) values ('new@example.com', 'New tenant') $$,
+  $$ insert into public.allowed_emails (email, apartment_code, label) values ('new@example.com', 'D11', 'New tenant') $$,
   '[FR-WL-001] admin can add a whitelist entry'
 );
 

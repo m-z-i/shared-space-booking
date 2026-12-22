@@ -55,7 +55,8 @@ as $$
 declare
   v_id uuid := gen_random_uuid();
 begin
-  insert into public.allowed_emails (email, role) values (lower(p_email), p_role)
+  insert into public.allowed_emails (email, role, apartment_code)
+  values (lower(p_email), p_role, case when p_role = 'tenant' then 'T' || lpad((abs(hashtext(lower(p_email))) % 10000)::text, 4, '0') end)
   on conflict (email) do nothing;
   insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
   values ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', lower(p_email),

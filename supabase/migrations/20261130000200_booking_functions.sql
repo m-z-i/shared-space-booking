@@ -79,19 +79,12 @@ begin
     on conflict (dedupe_key) do nothing;
   end if;
 
-  if v_start - make_interval(mins => v_p.reminder_minutes) > pg_catalog.now() then
-    if v_p.notify_push then
-      insert into public.notification_outbox (user_id, reservation_id, channel, template, payload, send_after, dedupe_key)
-      values (v_p.id, v_r.id, 'push', 'reminder', v_payload,
-              v_start - make_interval(mins => v_p.reminder_minutes), 'reminder_push:' || v_r.id)
-      on conflict (dedupe_key) do nothing;
-    end if;
-    if v_p.notify_email_reminder then
-      insert into public.notification_outbox (user_id, reservation_id, channel, template, payload, send_after, dedupe_key)
-      values (v_p.id, v_r.id, 'email', 'reminder', v_payload,
-              v_start - make_interval(mins => v_p.reminder_minutes), 'reminder_email:' || v_r.id)
-      on conflict (dedupe_key) do nothing;
-    end if;
+  -- FR-NOTIF-002: reminders are push-only (ADR-0013)
+  if v_p.notify_push and v_start - make_interval(mins => v_p.reminder_minutes) > pg_catalog.now() then
+    insert into public.notification_outbox (user_id, reservation_id, channel, template, payload, send_after, dedupe_key)
+    values (v_p.id, v_r.id, 'push', 'reminder', v_payload,
+            v_start - make_interval(mins => v_p.reminder_minutes), 'reminder_push:' || v_r.id)
+    on conflict (dedupe_key) do nothing;
   end if;
 
   -- FR-NOTIF-003: optional check-in prompt at the start of every reservation (BR-010).
