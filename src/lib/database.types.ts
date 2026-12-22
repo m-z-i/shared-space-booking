@@ -532,6 +532,7 @@ export type Database = {
           status: Database['public']['Enums']['waitlist_status'];
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           decline_reason?: string | null;
@@ -541,6 +542,7 @@ export type Database = {
           offered_at?: string | null;
           party_size?: number;
           period: unknown;
+          queue_no?: never;
           reservation_id?: string | null;
           resource_id: string;
           responded_at?: string | null;
@@ -556,6 +558,7 @@ export type Database = {
           offered_at?: string | null;
           party_size?: number;
           period?: unknown;
+          queue_no?: never;
           reservation_id?: string | null;
           resource_id?: string;
           responded_at?: string | null;
@@ -978,12 +981,7 @@ export type Database = {
       process_reservation_lifecycle: { Args: Record<PropertyKey, never>; Returns: number };
       process_waitlist: { Args: Record<PropertyKey, never>; Returns: number };
       quick_start: {
-        Args: {
-          p_exclusive?: boolean;
-          p_minutes: number;
-          p_party_size?: number;
-          p_resource_id: string;
-        };
+        Args: { p_exclusive?: boolean; p_minutes: number; p_party_size?: number; p_resource_id: string };
         Returns: {
           cancel_reason: string | null;
           cancelled_at: string | null;
