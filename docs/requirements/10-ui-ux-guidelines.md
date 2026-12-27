@@ -48,7 +48,7 @@ Confirmed by the owner (OQ-011).
 
 Availability colours: free = green (plain); every unavailable state has the same soft 45° diagonal
 stripes in its own soft colour: partially booked = orange, booked = grey, cleaning = light blue,
-maintenance = red; closed = pale grey (plain), own booking = solid teal rectangle with a light rim. The day bar is 20 px high. "Free" green is separate from the teal brand colour. Reference values are in
+maintenance = red; closed = pale grey (plain), own booking = solid teal rectangle (no rim or border). The day bar is 20 px high. "Free" green is separate from the teal brand colour. Reference values are in
 the [sample page](../mockups/sample-page.html).
 
 Every resource type has its own icon: bike, treadmill (footprints), elliptical (activity), gym

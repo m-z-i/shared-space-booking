@@ -24,6 +24,13 @@ describe('availability fills', () => {
     expect(gradients[0]).toMatch(/45deg$/);
   });
 
+  it('[FR-BOOK-001] the own booking is plain solid teal without a rim, on the bar and in the legend', () => {
+    expect(STATE_CLASS.own).toBe('bg-avail-own');
+    const body = utility(STATE_CLASS.own);
+    expect(body).toMatch(/background:\s*var\(--primary\);/);
+    expect(body).not.toMatch(/box-shadow|border|outline/);
+  });
+
   it('[FR-BOOK-001] free and closed stay plain', () => {
     expect(STATE_CLASS.free).toBe('bg-avail-free');
     expect(STATE_CLASS.closed).toBe('bg-avail-closed');

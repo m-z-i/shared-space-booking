@@ -55,8 +55,9 @@ Reported by the owner; branch `mzi/bugfix-calendar-season-axis`. Source of truth
 - Expected: plain solid teal, no border, like the other states; legend swatch same size and corners
   as the others.
 - Actual: inset 2 px light ring from `bg-avail-own`.
-- Area: `bg-avail-own` in `src/index.css` (DayBar and AvailabilityLegend); guidelines; mockup CSS.
-- Status: open
+- Area: `bg-avail-own` in `src/index.css` (DayBar and AvailabilityLegend); guidelines (the mockups
+  have no own-booking style).
+- Status: fixed
 
 ## 5. Out-of-season details do not show the season
 
