@@ -295,6 +295,18 @@ export function dayAxis(windows: readonly (Window | null)[], day: string): { fro
   return { from: Math.floor(from / 60) * 60, to: Math.ceil(to / 60) * 60 };
 }
 
+/**
+ * Hour labels for the day bars, in minutes from midnight: every 4 hours on long days (2 on short
+ * ones) plus the end. A regular tick within half a step to the end is dropped so the end label
+ * has room.
+ */
+export function axisTicks(axis: { from: number; to: number }): number[] {
+  const step = axis.to - axis.from > 12 * 60 ? 4 * 60 : 2 * 60;
+  const ticks: number[] = [];
+  for (let minutes = axis.from; axis.to - minutes > step / 2; minutes += step) ticks.push(minutes);
+  return [...ticks, axis.to];
+}
+
 // --- Quick start (FR-BOOK-009) and extend (FR-BOOK-010) -----------------------------------------
 
 /**

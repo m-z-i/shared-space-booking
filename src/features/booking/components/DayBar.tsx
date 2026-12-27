@@ -1,8 +1,8 @@
 import { useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatTimeRange, minutesIntoDay } from '@/lib/datetime';
+import { formatTime, formatTimeRange, minutesIntoDay, zonedDate } from '@/lib/datetime';
 import { cn } from '@/lib/utils';
-import { barReservations, type OccupancyEntry, type Segment } from '../model';
+import { axisTicks, barReservations, type OccupancyEntry, type Segment } from '../model';
 import { STATE_CLASS, type LegendState } from './availability-style';
 
 type Props = {
@@ -90,22 +90,36 @@ export function DayBar({ segments, day, axis, now }: Props) {
           ))}
         </div>
       ) : null}
-      <HourAxis axis={axis} />
+      <HourAxis axis={axis} day={day} />
     </div>
   );
 }
 
-function HourAxis({ axis }: { axis: { from: number; to: number } }) {
+/** Hour labels under the bar; a midnight end reads 23:59 (BR-004). Every other label hides on phones. */
+function HourAxis({ axis, day }: { axis: { from: number; to: number }; day: string }) {
   const { i18n } = useTranslation();
-  const hours: number[] = [];
-  const step = axis.to - axis.from > 12 * 60 ? 4 * 60 : 2 * 60;
-  for (let minutes = axis.from; minutes <= axis.to; minutes += step) hours.push(minutes / 60);
-  const format = new Intl.NumberFormat(i18n.language);
+  const ticks = axisTicks(axis);
+  const span = axis.to - axis.from;
   return (
-    <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
-      {hours.map((hour) => (
-        <span key={hour}>{format.format(hour)}</span>
-      ))}
+    <div className="relative h-4 text-xs text-muted-foreground tabular-nums">
+      {ticks.map((minutes, index) => {
+        const last = index === ticks.length - 1;
+        return (
+          <span
+            key={minutes}
+            data-axis-tick
+            className={cn(
+              'absolute top-0 whitespace-nowrap',
+              index > 0 && !last && '-translate-x-1/2',
+              last && '-translate-x-full',
+              index % 2 === 1 && !last && 'max-sm:hidden',
+            )}
+            style={{ left: `${((minutes - axis.from) / span) * 100}%` }}
+          >
+            {formatTime(zonedDate(day, Math.min(minutes, 24 * 60 - 1)), i18n.language)}
+          </span>
+        );
+      })}
     </div>
   );
 }
