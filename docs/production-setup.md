@@ -549,7 +549,9 @@ in the `ssb-dev` project.
    age-keygen -o "$env:USERPROFILE\ssb-backup-key.txt"
    ```
 
-2. The command prints `Public key: age1…`. Save it as `AGE_RECIPIENT`. Store the key file 🔑 in your
+2. The command prints `Public key: age1…`. Save only the part from `age1` as `AGE_RECIPIENT`: one
+   lowercase line of 62 characters, copied, not retyped. To print it again later, run
+   `age-keygen -y <key file>`. Never put the `AGE-SECRET-KEY-1…` line into GitHub. Store the key file 🔑 in your
    password manager (as an attachment) **and** on an offline medium (USB stick in a safe place), then
    delete it from your computer. **Without it, backups cannot be restored.**
 3. In Cloudflare, left menu **Storage & databases → R2 Object Storage**. Activate R2 if asked (the
