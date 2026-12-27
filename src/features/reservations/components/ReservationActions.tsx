@@ -79,7 +79,7 @@ export function ReservationActions({ reservation, resource, name, hours, setting
       type="button"
       variant={variant}
       disabled={kind !== 'calendar' && !online}
-      className={cn(compact ? 'flex-1 basis-24' : 'w-full px-3 sm:w-auto sm:px-4')}
+      className={cn(compact ? 'flex-1 basis-24' : 'w-full px-3 sm:px-4')}
       aria-label={compact ? undefined : t('reservations:actionFor', { action: label, resource: name })}
       onClick={() => setDialog(kind)}
     >
@@ -89,28 +89,14 @@ export function ReservationActions({ reservation, resource, name, hours, setting
 
   return (
     <>
-      {isRunning || compact ? null : (
-        // Icon button in the card's top-left corner (FR-BOOK-006); the negative margin keeps the
-        // 44 px target while the icon lines up with the amenity name.
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="col-start-1 row-start-1 -m-2 text-primary"
-          aria-label={t('reservations:actionFor', { action: t('reservations:actions.calendar'), resource: name })}
-          title={t('reservations:actions.calendar')}
-          onClick={() => setDialog('calendar')}
-        >
-          <CalendarPlus aria-hidden className="size-5" />
-        </Button>
-      )}
       <div
         ref={actions}
         className={cn(
           'flex gap-2',
           compact
             ? 'w-full flex-wrap'
-            : 'col-start-3 row-start-1 flex-col gap-1.5 sm:col-span-full sm:col-start-1 sm:row-start-2 sm:flex-row sm:flex-wrap sm:gap-2',
+            : // Stacked on the right at every width (mockup my-reservations).
+              'col-start-2 row-span-2 row-start-1 min-w-24 flex-col gap-1.5 sm:min-w-36',
         )}
       >
         {isRunning ? (
@@ -119,7 +105,7 @@ export function ReservationActions({ reservation, resource, name, hours, setting
               <Button
                 type="button"
                 data-check-in
-                className={cn(compact ? 'flex-1 basis-24' : 'w-full px-3 sm:w-auto sm:px-4')}
+                className={cn(compact ? 'flex-1 basis-24' : 'w-full px-3 sm:px-4')}
                 aria-label={
                   compact
                     ? undefined
@@ -149,8 +135,23 @@ export function ReservationActions({ reservation, resource, name, hours, setting
           </>
         )}
       </div>
+      {isRunning || compact ? null : (
+        // Icon button in the card's bottom-left corner (FR-BOOK-006), after the actions in focus order;
+        // the negative margins keep the 44 px target while the icon lines up with the details.
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="col-start-1 row-start-2 mt-1 -mb-2 -ml-2.5 self-end text-primary"
+          aria-label={t('reservations:actionFor', { action: t('reservations:actions.calendar'), resource: name })}
+          title={t('reservations:actions.calendar')}
+          onClick={() => setDialog('calendar')}
+        >
+          <CalendarPlus aria-hidden className="size-5" />
+        </Button>
+      )}
       {checkIn.isError ? (
-        <div className="col-span-full">
+        <div className="col-span-full mt-2">
           <FormAlert>{t(rpcErrorKey(checkIn.error))}</FormAlert>
         </div>
       ) : null}

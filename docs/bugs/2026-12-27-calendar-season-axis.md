@@ -44,7 +44,7 @@ Reported by the owner; branch `mzi/bugfix-calendar-season-axis`. Source of truth
   from 640 px the actions go in a row below the details.
 - Area: `ReservationCard` in `ReservationsPage.tsx`, `ReservationActions.tsx`; my-reservations
   mockup; UI guidelines row.
-- Status: open
+- Status: fixed
 
 ## 4. Own booking on the day bar and in the legend has a light rim
 

@@ -81,11 +81,12 @@
         <h2 class="group">Aktuális és közelgő <span class="count">(legfeljebb 3-ból 2)</span></h2>
         <p class="sub" role="status" id="ended"></p>
         <ul class="cards">
-          <li class="card" data-active>
+          <li class="card res" data-active>
             <div class="head">
-              <svg aria-hidden="true"><use href="#gym" /></svg>
               <div>
-                <h3>Futópad (bal)</h3>
+                <h3>
+                  <svg aria-hidden="true" class="inline"><use href="#gym" /></svg>Futópad (bal)
+                </h3>
                 <p class="when" data-until="Most tart, {t}-ig">Most tart, 15:45-ig</p>
                 <small data-state role="status">Itt vagy? Jelentkezz be, ha szeretnél.</small>
               </div>
@@ -104,18 +105,8 @@
               </button>
             </div>
           </li>
-          <li class="card">
+          <li class="card res">
             <div class="head">
-              <button
-                class="btn ghost icon"
-                type="button"
-                data-dialog="cal-d"
-                data-what="Edzőterem, Ma 17:00–18:00"
-                aria-label="Naptárba: Edzőterem"
-                title="Naptárba"
-              >
-                <svg aria-hidden="true"><use href="#cal" /></svg>
-              </button>
               <div>
                 <h3>
                   <svg aria-hidden="true" class="inline"><use href="#gym" /></svg>Edzőterem
@@ -143,6 +134,16 @@
                 Lemondás
               </button>
             </div>
+            <button
+              class="btn ghost icon cal"
+              type="button"
+              data-dialog="cal-d"
+              data-what="Edzőterem, Ma 17:00–18:00"
+              aria-label="Naptárba: Edzőterem"
+              title="Naptárba"
+            >
+              <svg aria-hidden="true"><use href="#cal" /></svg>
+            </button>
           </li>
         </ul>
         <h2 class="group">Várólista</h2>
