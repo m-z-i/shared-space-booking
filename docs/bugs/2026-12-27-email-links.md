@@ -38,4 +38,4 @@ Reported by the owner; branch `mzi/bugfix-email-links`. Source of truth for this
   place in the wide table and widen the document. `position: relative` on the box fixes it (measured).
 - Area: table wrappers in `ReservationsAdminPage.tsx`, `ResidentsPage.tsx`, `OverviewPage.tsx`,
   `AuditLog.tsx` → shared `TableScroll` in `src/components/ui/`.
-- Status: open
+- Status: fixed
