@@ -62,7 +62,7 @@ export function DayBar({ segments, day, axis, now }: Props) {
           <i
             key={`own-${entry.reservationId ?? entry.start.getTime()}`}
             data-own
-            className={cn('absolute inset-y-0 rounded-sm', STATE_CLASS.own)}
+            className={cn('absolute inset-y-0', STATE_CLASS.own)}
             style={place(entry.start, entry.end)}
             {...hoverProps([entry], entry.start, entry.end)}
           />
