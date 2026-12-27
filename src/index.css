@@ -28,11 +28,11 @@
   --ring: oklch(0.6 0.104 184.7);
   /* Availability (FR-BOOK-001): never the only signal – always paired with text or a pattern. */
   --avail-free: #a7e3bd;
-  --avail-partial: #f7c65b;
-  --avail-busy: #8390a0;
-  --avail-cleaning: #b9d9f2;
+  --avail-partial: #f5c08a;
+  --avail-busy: #b3bcc7;
+  --avail-cleaning: #a9d1ee;
   --avail-closed: #e9edf0;
-  --avail-maintenance: #e0607e;
+  --avail-maintenance: #eea4a4;
 }
 
 .dark {
@@ -58,11 +58,11 @@
   --input: oklch(1 0 0 / 16%);
   --ring: oklch(0.785 0.133 181.9);
   --avail-free: #23734a;
-  --avail-partial: #b7791f;
-  --avail-busy: #7b8798;
-  --avail-cleaning: #37688f;
+  --avail-partial: #a87443;
+  --avail-busy: #667283;
+  --avail-cleaning: #44708f;
   --avail-closed: #232b3a;
-  --avail-maintenance: #c2416a;
+  --avail-maintenance: #a45d5d;
 }
 
 @theme inline {
@@ -123,43 +123,40 @@
 }
 
 /*
- * Every unavailable state is striped, each with its own colour and stripe direction, so the states
- * differ without relying on colour alone (FR-BOOK-001, NFR-A11Y-001). Free and closed stay plain.
+ * Every unavailable state has the same soft 45° diagonal stripes in its own colour (FR-BOOK-001);
+ * the legend and the text name the state, so colour is never the only cue (NFR-A11Y-001).
+ * Free and closed stay plain.
  */
-
-/* Partly booked: amber, diagonal stripes rising to the right. */
 @utility bg-hatched-partial {
   background: repeating-linear-gradient(
     45deg,
     var(--avail-partial) 0 5px,
-    color-mix(in srgb, var(--avail-partial) 40%, var(--card)) 5px 8px
+    color-mix(in srgb, var(--avail-partial) 45%, var(--card)) 5px 9px
   );
 }
 
-/* Booked: grey, diagonal stripes falling to the right. */
 @utility bg-hatched-busy {
   background: repeating-linear-gradient(
-    135deg,
+    45deg,
     var(--avail-busy) 0 5px,
-    color-mix(in srgb, var(--avail-busy) 55%, var(--card)) 5px 8px
+    color-mix(in srgb, var(--avail-busy) 45%, var(--card)) 5px 9px
   );
 }
 
-/* Cleaning: light blue, vertical stripes. */
 @utility bg-hatched-cleaning {
   background: repeating-linear-gradient(
-    90deg,
-    var(--avail-cleaning) 0 4px,
-    color-mix(in srgb, var(--avail-cleaning) 35%, var(--card)) 4px 7px
+    45deg,
+    var(--avail-cleaning) 0 5px,
+    color-mix(in srgb, var(--avail-cleaning) 45%, var(--card)) 5px 9px
   );
 }
 
-/* Maintenance: rose cross-hatch. */
 @utility bg-hatched-maintenance {
-  background:
-    repeating-linear-gradient(45deg, var(--avail-maintenance) 0 2px, transparent 2px 6px),
-    repeating-linear-gradient(135deg, var(--avail-maintenance) 0 2px, transparent 2px 6px),
-    color-mix(in srgb, var(--avail-maintenance) 30%, var(--card));
+  background: repeating-linear-gradient(
+    45deg,
+    var(--avail-maintenance) 0 5px,
+    color-mix(in srgb, var(--avail-maintenance) 45%, var(--card)) 5px 9px
+  );
 }
 
 /* Your own booking: solid brand colour with a light inner rim, drawn over the other states. */

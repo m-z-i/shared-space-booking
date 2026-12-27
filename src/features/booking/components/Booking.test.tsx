@@ -78,6 +78,28 @@ describe('home and booking', () => {
     expect(screen.getByRole('list', { name: 'Legend' })).toHaveTextContent('Partly booked');
   });
 
+  it('[BR-020] an out-of-season amenity is dimmed but still opens the booking panel', async () => {
+    renderApp('/');
+
+    const pool = await screen.findByRole('link', { name: /Swimming pool/ });
+    expect(pool).toHaveAttribute('data-dimmed');
+    expect(pool).toHaveAttribute('href', expect.stringMatching(/^\/book\//) as string);
+    expect(screen.getByRole('link', { name: /Treadmill 1/ })).not.toHaveAttribute('data-dimmed');
+  });
+
+  it('[FR-BOOK-001] the legend comes after the last amenity', async () => {
+    renderApp('/');
+
+    await screen.findByRole('link', { name: /Treadmill 1/ });
+    const legend = screen.getByRole('list', { name: 'Legend' });
+    const lastCard = screen
+      .getAllByRole('link', { name: /./ })
+      .filter((link) => link.closest('section'))
+      .at(-1);
+    expect(lastCard).toBeDefined();
+    expect(lastCard?.compareDocumentPosition(legend)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('[BR-005] the day picker covers the advance window', async () => {
     renderApp('/');
 

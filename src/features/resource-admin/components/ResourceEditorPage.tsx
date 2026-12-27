@@ -28,6 +28,7 @@ import {
 import { daysInMonth, formFromResource, newResourceForm, WEEKDAYS, type ResourceFormValues } from '../model';
 import { resourceSchema } from '../schemas';
 import { CleaningSection, MaintenanceSection } from './ResourceWindows';
+import { Spinner } from '@/components/ui/spinner';
 
 /** Create or edit a resource with its rules, hours, season, cleaning and maintenance (FR-RES-001…006). */
 export function ResourceEditorPage() {
@@ -47,7 +48,7 @@ export function ResourceEditorPage() {
       </Link>
       {isNew ? <ResourceForm key="new" detail={null} /> : null}
       {detail.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
-      {!isNew && detail.isPending ? <p className="text-muted-foreground">{t('common:states.loading')}</p> : null}
+      {!isNew && detail.isPending ? <Spinner /> : null}
       {detail.data ? (
         <>
           <ResourceForm key={resourceId} detail={detail.data} />

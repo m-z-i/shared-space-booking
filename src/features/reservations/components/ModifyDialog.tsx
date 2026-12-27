@@ -23,6 +23,7 @@ import { rpcErrorKey } from '@/lib/rpc-errors';
 import { useModifyReservationMutation } from '../api';
 import type { MyReservation } from '../model';
 import { whenText } from './when-text';
+import { SpinnerMark } from '@/components/ui/spinner';
 
 type Props = {
   reservation: MyReservation;
@@ -64,11 +65,19 @@ export function ModifyDialog({ reservation, resource, resourceName, hours, setti
 
   const opening = openingWindow(resource.id, hours, day);
   let fields: ReactNode = null;
-  let summary: string;
+  let summary: ReactNode;
   let change: { start: Date; end: Date } | null = null;
 
   if (!occupancy.data) {
-    summary = occupancy.isError ? t('common:states.error') : t('common:states.loading');
+    summary = occupancy.isError ? (
+      t('common:states.error')
+    ) : (
+      // Inside the dialog's status line, which stays in place for the messages that follow.
+      <span className="flex items-center gap-2">
+        <SpinnerMark />
+        <span className="sr-only">{t('common:states.loading')}</span>
+      </span>
+    );
   } else {
     const entries = occupancy.data.filter((entry) => entry.reservationId !== reservation.id);
     const segments = opening ? daySegments(resource, opening, entries) : [];

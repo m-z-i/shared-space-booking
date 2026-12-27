@@ -8,6 +8,7 @@ import { capacityLabel, localizedText } from '@/features/resources/model';
 import { rpcErrorKey } from '@/lib/rpc-errors';
 import { reorderResources, useAdminResourcesQuery, useResourceAdminMutation } from '../api';
 import { hoursSummary, moveInOrder } from '../model';
+import { Spinner } from '@/components/ui/spinner';
 
 /** All resources, also inactive ones, with order controls (FR-RES-001, FR-RES-002). */
 export function ResourcesAdminPage() {
@@ -31,7 +32,7 @@ export function ResourcesAdminPage() {
 
       {resources.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
       {reorder.isError ? <FormAlert>{t(rpcErrorKey(reorder.error))}</FormAlert> : null}
-      {resources.isPending ? <p className="text-muted-foreground">{t('common:states.loading')}</p> : null}
+      {resources.isPending ? <Spinner /> : null}
 
       <ul className="flex flex-col gap-2">
         {list.map((resource, index) => {

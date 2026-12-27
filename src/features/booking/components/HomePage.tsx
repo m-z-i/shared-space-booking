@@ -16,6 +16,7 @@ import { dayAxis, lastBookableDay, resourceDay } from '../model';
 import { AvailabilityLegend } from './DayBar';
 import { DayPicker } from './DayPicker';
 import { ResourceDayCard } from './ResourceDayCard';
+import { Spinner } from '@/components/ui/spinner';
 
 /** Home: day picker and every resource with its day bar; the booking panel opens beside it (FR-BOOK-001). */
 export function HomePage() {
@@ -63,11 +64,7 @@ function Availability({ now, selectedResourceId }: { now: Date; selectedResource
     );
   }
   if (!resources.data || !hours.data || !settings.data || !occupancy.data) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        {t('common:states.loading')}
-      </p>
-    );
+    return <Spinner />;
   }
 
   const groups = groupByCategory(resources.data);
@@ -103,7 +100,6 @@ function Availability({ now, selectedResourceId }: { now: Date; selectedResource
       <NowBanner resources={resources.data} hours={hours.data} settings={settings.data} now={now} />
       <BookAgain resources={resources.data} hours={hours.data} entries={occupancy.data} day={day} now={now} />
       <DayPicker today={today} selected={day} lastDay={lastDay} resourceId={selectedResourceId} />
-      <AvailabilityLegend />
       {groups.map((group) => (
         <section key={group.category} aria-labelledby={`category-${group.category}`} className="flex flex-col gap-2">
           <h2 id={`category-${group.category}`} className="text-lg font-semibold">
@@ -128,6 +124,8 @@ function Availability({ now, selectedResourceId }: { now: Date; selectedResource
           </ul>
         </section>
       ))}
+      {/* After the last amenity: explains the bars once the user has seen them (FR-BOOK-001). */}
+      <AvailabilityLegend />
     </>
   );
 }

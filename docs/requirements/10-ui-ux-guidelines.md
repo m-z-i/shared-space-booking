@@ -46,9 +46,9 @@ Confirmed by the owner (OQ-011).
 | `--warning`     | amber-500          | amber-400          | Partially booked, check-in due |
 | `--radius`      | 0.875rem           | 0.875rem           | Cards, dialogs                 |
 
-Availability colours: free = green (plain), partially booked = amber stripes (45°), booked = grey
-stripes (135°), cleaning = light-blue vertical stripes, maintenance = rose cross-hatch, closed = pale grey
-(plain), own booking = solid teal with a light rim. The day bar is 20 px high. "Free" green is separate from the teal brand colour. Reference values are in
+Availability colours: free = green (plain); every unavailable state has the same soft 45° diagonal
+stripes in its own soft colour: partially booked = orange, booked = grey, cleaning = light blue,
+maintenance = red; closed = pale grey (plain), own booking = solid teal rectangle with a light rim. The day bar is 20 px high. "Free" green is separate from the teal brand colour. Reference values are in
 the [sample page](../mockups/sample-page.html).
 
 Every resource type has its own icon: bike, treadmill (footprints), elliptical (activity), gym

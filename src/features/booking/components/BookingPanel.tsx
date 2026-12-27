@@ -13,6 +13,7 @@ import { capacityOf, resourceDay, type OccupancyEntry, type Segment } from '../m
 import { BookingForm } from './BookingForm';
 import { STATE_CLASS } from './availability-style';
 import { statusText } from './status-text';
+import { Spinner } from '@/components/ui/spinner';
 
 /**
  * Availability of one resource and the booking form: its own screen below 1024 px, a side panel
@@ -36,13 +37,14 @@ export function BookingPanel() {
 
   let body;
   if (!resources.data || !hours.data || !settings.data || !occupancy.data) {
-    body = (
-      <p role="status" className="text-muted-foreground">
-        {resources.isError || hours.isError || settings.isError || occupancy.isError
-          ? t('common:states.error')
-          : t('common:states.loading')}
-      </p>
-    );
+    body =
+      resources.isError || hours.isError || settings.isError || occupancy.isError ? (
+        <p role="status" className="text-muted-foreground">
+          {t('common:states.error')}
+        </p>
+      ) : (
+        <Spinner size="sm" />
+      );
   } else if (!resource) {
     body = <p role="alert">{t('booking:book.notFound')}</p>;
   } else {

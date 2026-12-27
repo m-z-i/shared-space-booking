@@ -1,3 +1,4 @@
+import { Spinner } from '@/components/ui/spinner';
 import { CalendarClock, CircleCheck, CircleSlash, CircleUserRound, Play } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -68,7 +69,8 @@ export function ReservationsAdminPage() {
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('admin:reservations.title')}</h1>
 
       <Card>
-        <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* items-end: inputs line up even when a label wraps to two lines. */}
+        <div role="search" className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <TextField
             label={t('admin:reservations.search')}
             type="search"
@@ -114,7 +116,7 @@ export function ReservationsAdminPage() {
       </Card>
 
       {reservations.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
-      {reservations.isPending ? <p className="text-muted-foreground">{t('common:states.loading')}</p> : null}
+      {reservations.isPending ? <Spinner /> : null}
 
       {reservations.isSuccess ? (
         <div className="overflow-x-auto rounded-xl border bg-card">
