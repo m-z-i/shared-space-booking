@@ -90,4 +90,4 @@ Reported by the owner; branch `mzi/bugfix-calendar-season-axis`. Source of truth
   position, all shown on phones too; same in every locale.
 - Actual: `06:00 10:00 14:00 18:00 22:00 23:59`, every 4 h plus the end, every other hidden on phones.
 - Area: `axisTicks()` in `src/features/booking/model.ts`, `HourAxis` in `DayBar.tsx`; tests.
-- Status: open
+- Status: fixed

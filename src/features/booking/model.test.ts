@@ -248,10 +248,12 @@ describe('resource status for a day', () => {
     expect(dayAxis([window, relax], DAY)).toEqual({ from: 360, to: 1440 });
   });
 
-  it('[FR-BOOK-001] axis ticks every 4 hours and at the end, without crowding the end', () => {
-    expect(axisTicks({ from: 360, to: 1320 })).toEqual([360, 600, 840, 1080, 1320]);
-    expect(axisTicks({ from: 360, to: 1440 })).toEqual([360, 600, 840, 1080, 1440]);
-    expect(axisTicks({ from: 480, to: 1200 })).toEqual([480, 600, 720, 840, 960, 1080, 1200]);
+  it('[FR-BOOK-001] axis ticks at every even full hour strictly inside the axis', () => {
+    const hours = (axis: { from: number; to: number }) => axisTicks(axis).map((m) => m / 60);
+    expect(hours({ from: 360, to: 1440 })).toEqual([8, 10, 12, 14, 16, 18, 20, 22]);
+    expect(hours({ from: 360, to: 1320 })).toEqual([8, 10, 12, 14, 16, 18, 20]);
+    expect(hours({ from: 420, to: 1260 })).toEqual([8, 10, 12, 14, 16, 18, 20]);
+    expect(hours({ from: 0, to: 1440 })).toEqual([2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]);
   });
 });
 

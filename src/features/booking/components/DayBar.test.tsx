@@ -27,9 +27,6 @@ const segments: Segment[] = [
   { start: at(11 * 60), end: at(24 * 60), state: 'free', used: 0, free: 1, reservations: [], reason: null },
 ];
 
-const labels = (container: HTMLElement) =>
-  [...container.querySelectorAll('[data-axis-tick]')].map((tick) => tick.textContent);
-
 describe('DayBar', () => {
   it('[FR-BOOK-001] draws the own booking as a rectangle', () => {
     const { container } = render(<DayBar segments={segments} day={DAY} axis={{ from: 360, to: 1440 }} />);
@@ -51,18 +48,19 @@ describe('DayBar', () => {
     expect(swatch).not.toBeNull();
   });
 
-  it('[BR-004] labels a midnight end of the axis as 23:59, in the app time format', () => {
+  it('[FR-BOOK-001] labels 8 10 … 22 as bare hours, without the start and end of the axis', () => {
     const { container } = render(<DayBar segments={segments} day={DAY} axis={{ from: 360, to: 1440 }} />);
-    expect(labels(container)).toEqual(['06:00 AM', '10:00 AM', '02:00 PM', '06:00 PM', '11:59 PM']);
+    const ticks = [...container.querySelectorAll<HTMLElement>('[data-axis-tick]')];
+    expect(ticks.map((tick) => tick.textContent)).toEqual(['8', '10', '12', '14', '16', '18', '20', '22']);
+    // Centred on its hour, e.g. 8 is 2 of 18 hours in.
+    expect(parseFloat(ticks[0]?.style.left ?? '')).toBeCloseTo((120 / 1080) * 100, 3);
+    expect(ticks.every((tick) => tick.className.includes('-translate-x-1/2'))).toBe(true);
   });
 
-  it('[FR-BOOK-001] shows fewer hour labels on narrow screens', () => {
+  it('[FR-BOOK-001] shows every hour label on phones too', () => {
     const { container } = render(<DayBar segments={segments} day={DAY} axis={{ from: 360, to: 1320 }} />);
     const ticks = [...container.querySelectorAll<HTMLElement>('[data-axis-tick]')];
-    expect(ticks.map((tick) => tick.textContent)).toEqual(['06:00 AM', '10:00 AM', '02:00 PM', '06:00 PM', '10:00 PM']);
-    expect(ticks.filter((tick) => tick.className.includes('max-sm:hidden')).map((tick) => tick.textContent)).toEqual([
-      '10:00 AM',
-      '06:00 PM',
-    ]);
+    expect(ticks.map((tick) => tick.textContent)).toEqual(['8', '10', '12', '14', '16', '18', '20']);
+    expect(ticks.some((tick) => tick.className.includes('hidden'))).toBe(false);
   });
 });
