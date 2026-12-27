@@ -60,7 +60,7 @@ No application runtime depends on an AI subscription.
 | Always-on rules      | [AGENTS.md](AGENTS.md)                         | Copilot reads it; [CLAUDE.md](CLAUDE.md) imports it for Claude                      |
 | Scoped rules         | [.github/instructions/](.github/instructions/) | Generated Claude `paths` rules in [.claude/rules/](.claude/rules/)                  |
 | Six specialist roles | [.github/agents/](.github/agents/)             | Generated native agents in [.claude/agents/](.claude/agents/)                       |
-| Eight workflows      | [.github/prompts/](.github/prompts/)           | Generated, explicitly invoked workflow skills in [.claude/skills/](.claude/skills/) |
+| Nine workflows       | [.github/prompts/](.github/prompts/)           | Generated, explicitly invoked workflow skills in [.claude/skills/](.claude/skills/) |
 | Seven domain skills  | [.claude/skills/](.claude/skills/)             | One shared copy, discovered by both clients, including SQL template assets          |
 | Hooks                | [.claude/settings.json](.claude/settings.json) | One shared configuration using [scripts/hooks/](scripts/hooks/)                     |
 | MCP                  | [.mcp.json](.mcp.json)                         | Playwright (isolated), Context7 and read-only dev Supabase                          |
@@ -114,13 +114,13 @@ release workflows.
 
 ### Compatibility and verification
 
-| Capability                           | Copilot VS Code / CLI                            | Claude Code VS Code / CLI                                  |
-| ------------------------------------ | ------------------------------------------------ | ---------------------------------------------------------- |
-| Root rules, scoped rules, six roles  | Native Copilot definitions                       | Root import and generated native definitions               |
-| Eight workflows, seven domain skills | Shared skills; editor prompt files also retained | Shared skills                                              |
-| Agent handoffs                       | Buttons where supported                          | Suggested next steps; caller dispatches after approval     |
-| Guard, format-on-edit, stop gate     | Shared settings; documented top-level responses  | Same settings; documented Claude response envelopes        |
-| MCP                                  | Portable root configuration                      | Same root configuration; separate approvals/authentication |
+| Capability                          | Copilot VS Code / CLI                            | Claude Code VS Code / CLI                                  |
+| ----------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| Root rules, scoped rules, six roles | Native Copilot definitions                       | Root import and generated native definitions               |
+| Nine workflows, seven domain skills | Shared skills; editor prompt files also retained | Shared skills                                              |
+| Agent handoffs                      | Buttons where supported                          | Suggested next steps; caller dispatches after approval     |
+| Guard, format-on-edit, stop gate    | Shared settings; documented top-level responses  | Same settings; documented Claude response envelopes        |
+| MCP                                 | Portable root configuration                      | Same root configuration; separate approvals/authentication |
 
 Both clients can discover `.claude/settings.json`; **do not add duplicate hook registrations** in
 `.github/hooks/` or Copilot settings. Hook scripts emit one JSON object containing the documented
@@ -149,7 +149,7 @@ They do not prove a client's loader executed a hook.
 Before relying on a new client/version, smoke-test a fresh session:
 
 - Confirm the root/scoped instructions and all six agents are discoverable.
-- Confirm the eight workflows and seven domain skills, with no duplicate domain skills.
+- Confirm the nine workflows and seven domain skills, with no duplicate domain skills.
 - Ask for an architect plan and confirm no implementation starts without approval.
 - In a disposable checkout, make a harmless Markdown edit and verify one formatter execution.
 - Test a forbidden operation using hook JSON fixtures, **never by performing a real destructive command**.
