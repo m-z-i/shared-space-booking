@@ -20,8 +20,8 @@ window as a timeline – there are no predefined time blocks (BR-015). Free, par
 - Past times and times outside opening hours or season (BR-020), within the lead time (BR-019), inside maintenance windows or inside cleaning windows are not selectable.
 - A period in a maintenance window is visibly marked as under maintenance; show its reason when provided.
 - Cleaning windows (BR-016) are shown as information ("Cleaning") on the timeline.
-- On the day bar every unavailable state (partly booked, booked, cleaning, maintenance) is striped,
-  each with its own colour and stripe direction; free and closed are plain, and the resident's own
+- On the day bar every unavailable state (partly booked, booked, cleaning, maintenance) has the same
+  soft diagonal stripes, each in its own colour; free and closed are plain, and the resident's own
   bookings have their own look. A legend names every state.
 - On today's date the time pickers offer no start before the current time, although the database
   still accepts the BR-003 grace (used by quick start, BR-022).
