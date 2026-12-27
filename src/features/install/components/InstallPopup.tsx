@@ -9,26 +9,27 @@ import type { InstallKind } from '../model';
 /**
  * "Add to home screen" bottom sheet on phones (FR-PWA-005, mockup sample-page). Android opens the
  * browser's install dialog; iPhone shows the Share → Add to Home Screen → Add steps.
- * Closing in any way counts as a dismissal (BR-025).
+ * Closing in any way counts as a dismissal (BR-025), unless it was opened from the profile page,
+ * which passes its own `onClose`.
  */
-export function InstallPopup({ kind }: { kind: InstallKind }) {
+export function InstallPopup({ kind, onClose = recordDismissal }: { kind: InstallKind; onClose?: () => void }) {
   const { t } = useTranslation();
   const notNow = useRef<HTMLButtonElement>(null);
 
   const install = async () => {
     const event = installPromptEvent();
     if (!event) {
-      recordDismissal();
+      onClose();
       return;
     }
     await event.prompt();
     const { outcome } = await event.userChoice;
     if (outcome === 'accepted') recordInstalled();
-    else recordDismissal();
+    else onClose();
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && recordDismissal()}>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -58,11 +59,11 @@ export function InstallPopup({ kind }: { kind: InstallKind }) {
           </ol>
         ) : null}
         <DialogFooter>
-          <Button ref={notNow} type="button" variant="outline" onClick={() => recordDismissal()}>
+          <Button ref={notNow} type="button" variant="outline" onClick={() => onClose()}>
             {t('install.notNow')}
           </Button>
           {kind === 'ios' ? (
-            <Button type="button" onClick={() => recordDismissal()}>
+            <Button type="button" onClick={() => onClose()}>
               {t('install.gotIt')}
             </Button>
           ) : (

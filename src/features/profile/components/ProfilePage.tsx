@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Download, LogOut, Trash2 } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { Download, LogOut, Smartphone, Trash2 } from 'lucide-react';
+import { lazy, Suspense, useId, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { SetupNotice } from '@/app/layout/SetupNotice';
@@ -22,6 +22,7 @@ import { TextField } from '@/components/ui/text-field';
 import { signOut, useAccount } from '@/features/auth/api';
 import type { Account } from '@/features/auth/model';
 import { welcomeSchema, type WelcomeValues } from '@/features/auth/schemas';
+import { promptInstall, useInstallKind } from '@/features/install/install-state';
 import { NotificationSettings } from '@/features/notifications/components/NotificationSettings';
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES, isSupportedLanguage } from '@/i18n';
 import { applyTheme, isTheme, storedTheme, type Theme } from '@/lib/theme';
@@ -198,6 +199,40 @@ function AppearanceSection({ account }: { account: Account }) {
   );
 }
 
+// Loaded only when the iPhone steps are opened (NFR-PERF-002).
+const InstallPopup = lazy(() =>
+  import('@/features/install/components/InstallPopup').then((m) => ({ default: m.InstallPopup })),
+);
+
+/**
+ * "Install app" on phones that can install it (FR-PWA-005): Android opens the browser's dialog,
+ * iPhone Safari shows the Add to Home Screen steps. Not limited by BR-025.
+ */
+function InstallButton() {
+  const { t } = useTranslation('profile');
+  const kind = useInstallKind();
+  const [steps, setSteps] = useState(false);
+  if (!kind) return null;
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        onClick={() => (kind === 'ios' ? setSteps(true) : void promptInstall())}
+      >
+        <Smartphone aria-hidden />
+        {t('account.install')}
+      </Button>
+      {steps ? (
+        <Suspense fallback={null}>
+          <InstallPopup kind="ios" onClose={() => setSteps(false)} />
+        </Suspense>
+      ) : null}
+    </>
+  );
+}
+
 /** Privacy policy, data download, sign-out and account deletion (FR-PROF-004, FR-AUTH-004). */
 function AccountSection() {
   const { t } = useTranslation(['profile', 'common']);
@@ -223,6 +258,7 @@ function AccountSection() {
   return (
     <Section id="profile-account" title={t('profile:account.title')}>
       <div className="flex flex-col gap-2 sm:items-start">
+        <InstallButton />
         <Button asChild variant="outline" size="lg">
           <Link to="/privacy">{t('profile:account.privacy')}</Link>
         </Button>

@@ -80,4 +80,4 @@ Owner decisions that span several bugs:
 - Actual: no install option on the profile page; only the popup (from the second visit, BR-025 limits).
 - Area: `ProfilePage.tsx`, reuse `installKind()` / `InstallPopup` from `src/features/install/`,
   i18n (5 locales), FR-PWA-005, component tests.
-- Status: open
+- Status: fixed

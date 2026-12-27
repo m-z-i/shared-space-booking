@@ -2,6 +2,7 @@
   "account": {
     "delete": "Fiók törlése",
     "download": "Adataim letöltése",
+    "install": "Alkalmazás telepítése",
     "privacy": "Adatvédelmi tájékoztató",
     "terms": "Felhasználási feltételek",
     "title": "Fiók és adatok"

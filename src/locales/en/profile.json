@@ -2,6 +2,7 @@
   "account": {
     "delete": "Delete account",
     "download": "Download my data",
+    "install": "Install app",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
     "title": "Account and data"

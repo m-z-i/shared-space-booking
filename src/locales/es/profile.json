@@ -2,6 +2,7 @@
   "account": {
     "delete": "Eliminar cuenta",
     "download": "Descargar mis datos",
+    "install": "Instalar la app",
     "privacy": "Política de privacidad",
     "terms": "Condiciones de uso",
     "title": "Cuenta y datos"
