@@ -106,9 +106,20 @@
           </li>
           <li class="card">
             <div class="head">
-              <svg aria-hidden="true"><use href="#gym" /></svg>
+              <button
+                class="btn ghost icon"
+                type="button"
+                data-dialog="cal-d"
+                data-what="Edzőterem, Ma 17:00–18:00"
+                aria-label="Naptárba: Edzőterem"
+                title="Naptárba"
+              >
+                <svg aria-hidden="true"><use href="#cal" /></svg>
+              </button>
               <div>
-                <h3>Edzőterem</h3>
+                <h3>
+                  <svg aria-hidden="true" class="inline"><use href="#gym" /></svg>Edzőterem
+                </h3>
                 <p class="when" data-until="Ma 17:00–{t}">Ma 17:00–18:00</p>
                 <small>2 hely: te és 1 vendég</small>
               </div>
@@ -130,14 +141,6 @@
                 aria-label="Hosszabbítás: Edzőterem"
               >
                 Hosszabbítás</button
-              ><button
-                class="btn"
-                type="button"
-                data-dialog="cal-d"
-                data-what="Edzőterem, Ma 17:00–18:00"
-                aria-label="Naptárba: Edzőterem"
-              >
-                Naptárba</button
               ><button
                 class="btn danger"
                 type="button"

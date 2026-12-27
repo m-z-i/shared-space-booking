@@ -223,6 +223,22 @@ describe('my reservations', () => {
     expect(ends.at(-1)).toBe('06:00 PM');
   });
 
+  it('[FR-BOOK-006] the calendar button comes first on an upcoming card, before the stacked actions', async () => {
+    mockReservations();
+    renderApp('/reservations');
+
+    const calendar = await screen.findByRole('button', { name: 'Add to calendar: Gym space' });
+    const card = calendar.closest('article');
+    if (!card) throw new Error('reservation card not found');
+    const buttons = within(card).getAllByRole('button');
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Add to calendar: Gym space',
+      'Change: Gym space',
+      'Extend: Gym space',
+      'Cancel: Gym space',
+    ]);
+  });
+
   it('[FR-BOOK-006] each upcoming reservation can be added to Google or Apple Calendar', async () => {
     mockReservations();
     renderApp('/reservations');
