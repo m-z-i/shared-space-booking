@@ -1,15 +1,14 @@
 import { Link } from '@tanstack/react-router';
-import { CircleCheck, CircleSlash } from 'lucide-react';
+import { ChevronDown, CircleCheck, CircleSlash } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   daySegments,
-  earliestStart,
   fits,
   inSeason,
   lastBookableDay,
   openingWindow,
+  pickerEarliestStart,
   placesNeeded,
-  type BookingSettings,
   type OccupancyEntry,
   type OpeningHours,
 } from '@/features/booking/model';
@@ -23,7 +22,6 @@ import { durationText } from './when-text';
 type Props = {
   resources: readonly Resource[];
   hours: readonly OpeningHours[];
-  settings: BookingSettings;
   entries: readonly OccupancyEntry[];
   day: string;
   now: Date;
@@ -33,7 +31,7 @@ type Props = {
  * "Book again": the tenant's own most frequent bookings, collapsed by default, each with its state
  * on the selected day. Tapping one opens the pre-filled booking form (FR-BOOK-007).
  */
-export function BookAgain({ resources, hours, settings, entries, day, now }: Props) {
+export function BookAgain({ resources, hours, entries, day, now }: Props) {
   const { t, i18n } = useTranslation(['reservations', 'booking']);
   const reservations = useMyReservationsQuery();
   if (!reservations.data) return null;
@@ -43,9 +41,13 @@ export function BookAgain({ resources, hours, settings, entries, day, now }: Pro
   if (shortcuts.length === 0) return null;
 
   return (
-    <details className="rounded-xl border bg-card">
-      <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
+    <details className="group rounded-xl border bg-card">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 font-semibold hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
         {t('reservations:rebook.title')}
+        <ChevronDown
+          aria-hidden
+          className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+        />
       </summary>
       <ul className="divide-y border-t">
         {shortcuts.map((shortcut) => {
@@ -53,7 +55,7 @@ export function BookAgain({ resources, hours, settings, entries, day, now }: Pro
           if (!resource) return null;
           const start = zonedDate(day, shortcut.startMinutes);
           const end = new Date(start.getTime() + shortcut.durationMinutes * 60_000);
-          const state = shortcutState(resource, shortcut, { hours, settings, entries, day, now, start, end });
+          const state = shortcutState(resource, shortcut, { hours, entries, day, now, start, end });
           const party =
             shortcut.exclusive && resource.booking_mode !== 'exclusive'
               ? t('reservations:private')
@@ -74,7 +76,7 @@ export function BookAgain({ resources, hours, settings, entries, day, now }: Pro
                 }}
                 className="flex min-h-11 items-start gap-3 px-4 py-3 hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                <ResourceIcon category={resource.category} className="mt-0.5 size-5 shrink-0 text-primary" />
+                <ResourceIcon resource={resource} className="mt-0.5 size-5 shrink-0 text-primary" />
                 <span className="flex min-w-0 flex-col">
                   <b>{localizedText(resource.name, i18n.language)}</b>
                   <small>
@@ -108,7 +110,6 @@ function shortcutState(
   shortcut: RebookShortcut,
   input: {
     hours: readonly OpeningHours[];
-    settings: BookingSettings;
     entries: readonly OccupancyEntry[];
     day: string;
     now: Date;
@@ -116,12 +117,11 @@ function shortcutState(
     end: Date;
   },
 ): 'free' | 'notFree' | 'closed' {
-  const { hours, settings, entries, day, now, start, end } = input;
+  const { hours, entries, day, now, start, end } = input;
   const opening = openingWindow(resource.id, hours, day);
   if (!opening || !inSeason(resource, day) || day > lastBookableDay(resource, localDay(now))) return 'closed';
   const needed = placesNeeded(resource, shortcut.exclusive, shortcut.partySize);
   const free =
-    start >= earliestStart(resource, settings, now) &&
-    fits(daySegments(resource, opening, entries), start, end, needed);
+    start >= pickerEarliestStart(resource, now) && fits(daySegments(resource, opening, entries), start, end, needed);
   return free ? 'free' : 'notFree';
 }

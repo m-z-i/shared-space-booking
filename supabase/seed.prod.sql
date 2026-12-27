@@ -73,10 +73,10 @@ select r.id, d.iso_weekday, h.opens_at, h.closes_at
     ('treadmill-2', '06:00', '22:00'),
     ('elliptical-1', '06:00', '22:00'),
     ('gym', '06:00', '22:00'),
-    ('relax-room', '08:00', '22:00'),
-    ('sauna', '14:00', '22:00'),
-    ('bbq', '10:00', '22:00'),
-    ('pool', '08:00', '20:00')
+    ('relax-room', '06:00', '24:00'),
+    ('sauna', '06:00', '22:00'),
+    ('bbq', '06:00', '22:00'),
+    ('pool', '06:00', '22:00')
   ) as h(key, opens_at, closes_at) on h.key = r.key
   cross join generate_series(1, 7) as d(iso_weekday)
 on conflict (resource_id, iso_weekday) do nothing;

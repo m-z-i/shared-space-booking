@@ -38,5 +38,33 @@
     "rights": "A profilodban megnézheted és javíthatod az adataidat, letöltheted őket, és törölheted a fiókodat. Az adatkezelőhöz vagy az adatvédelmi hatósághoz is fordulhatsz.",
     "rightsTitle": "Jogaid",
     "title": "Adatvédelmi tájékoztató"
+  },
+  "terms": {
+    "intro": "Ezek a feltételek a lakópark közös helyiségeinek foglalására szolgáló alkalmazás használatára vonatkoznak. A lakópark házirendjét kiegészítik, nem helyettesítik.",
+    "title": "Felhasználási feltételek",
+    "access": {
+      "text": "Csak azok a lakók jelentkezhetnek be, akiknek az e-mail-címét a lakópark kezelője engedélyezte. A fiókod személyes: ne add át másnak, és ne foglalj más lakó helyett.",
+      "title": "Ki használhatja"
+    },
+    "booking": {
+      "text": "Saját használatra foglalj; ahol az alkalmazás engedi, vendégeket is hozhatsz, akikért te felelsz. A foglalásokra a nyitvatartás, a takarítási és karbantartási idők, valamint a kezelő által beállított korlátok vonatkoznak, ezeket az alkalmazás mutatja. Csak a foglalt időben használd a helyiséget, és hagyd tisztán.",
+      "title": "Foglalás"
+    },
+    "fair": {
+      "text": "Ha mégsem tudsz menni, mondd le a foglalást minél előbb, hogy más használhassa. Ha várólistáról kapsz ajánlatot, az csak korlátozott ideig érvényes; ha nem kell, utasítsd el, hogy a következő sorra kerüljön.",
+      "title": "Méltányos használat"
+    },
+    "admin": {
+      "text": "A kezelő módosíthatja a helyiségeket, a nyitvatartást és a szabályokat, karbantartás vagy más ok miatt lemondhat foglalásokat – erről értesítést kapsz –, és visszaélés esetén megszüntetheti a hozzáférést.",
+      "title": "A kezelő jogai"
+    },
+    "liability": {
+      "text": "A helyiségeket és eszközöket saját felelősségedre használod; tartsd be a helyszínen kifüggesztett biztonsági szabályokat (például a szaunában és a medencénél). Az okozott károkért a jogszabályok szerint felelsz. Az alkalmazás ingyenes szolgáltatás, ezért előfordulhat, hogy átmenetileg nem érhető el.",
+      "title": "Felelősség"
+    },
+    "changes": {
+      "text": "Ezek a feltételek változhatnak; a mindenkori változat ezen az oldalon olvasható. Kérdéseiddel fordulj a lent megadott üzemeltetőhöz.",
+      "title": "Változások"
+    }
   }
 }

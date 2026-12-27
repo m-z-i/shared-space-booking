@@ -246,6 +246,7 @@ function ResourceForm({ detail }: { detail: ResourceDetail | null }) {
             checked={sameHours}
             onCheckedChange={(value) => form.setValue('sameHours', value, { shouldDirty: true })}
           />
+          <p className="text-sm text-muted-foreground">{t('admin:resources.midnightHint')}</p>
           {(sameHours ? [0] : WEEKDAYS.map((d) => d - 1)).map((index) => {
             const dayName = sameHours ? t('admin:resources.everyDay') : formatWeekday(index + 1, i18n.language);
             const day = hours[index];

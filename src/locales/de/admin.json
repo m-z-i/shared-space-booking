@@ -239,6 +239,7 @@
     "leadHint": "Buchungen beginnen frühestens so viele Minuten später, z. B. zum Aufheizen der Sauna.",
     "leadMinutes": "Vorlaufzeit (Minuten)",
     "maxMinutes": "Längste Buchung (Minuten)",
+    "midnightHint": "Eine Schließzeit von 00:00 bedeutet Mitternacht (Ende des Tages).",
     "minMinutes": "Kürzeste Buchung (Minuten)",
     "modes": {
       "exclusive": "Eine Buchung gleichzeitig",
@@ -255,13 +256,13 @@
     "otherLanguages": "Weitere Sprachen und Beschreibungen",
     "sameHours": "Jeden Tag gleich",
     "saved": "Gespeichert. Neue Regeln gelten nur für neue Buchungen.",
+    "seasonal": "Saisonal",
     "seasonEndDay": "Letzter Tag",
     "seasonEndMonth": "Letzter Monat",
     "seasonHint": "Beide Tage inklusive, jedes Jahr.",
     "seasonOn": "Nur in der Saison buchbar",
     "seasonStartDay": "Erster Tag",
     "seasonStartMonth": "Erster Monat",
-    "seasonal": "Saisonal",
     "sections": {
       "basics": "Grunddaten",
       "hours": "Öffnungszeiten",

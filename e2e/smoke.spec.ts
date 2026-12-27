@@ -20,12 +20,13 @@ test('[NFR-RESP-001] no horizontal scrolling on any device', async ({ page }) =>
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('[FR-PROF-002] language can be switched to Hungarian', async ({ page }) => {
-  await page.goto('/');
+// Signed in, the language is changed on the profile page; the login screen keeps a selector.
+test('[FR-PROF-002] language can be switched to Hungarian on the login screen', async ({ page }) => {
+  await page.goto('/login');
 
   await page.getByLabel('Language').selectOption('hu');
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mit szeretnél lefoglalni?');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Üdv!');
   await expect(page.locator('html')).toHaveAttribute('lang', 'hu');
 });
 
@@ -37,4 +38,13 @@ test('[FR-AUTH-001] login page offers the three providers @a11y', async ({ page,
   }
   await expect(page.getByRole('textbox')).toHaveCount(0);
   expect(await seriousViolations(axe)).toEqual([]);
+});
+
+// The legal texts are a lazily loaded i18n namespace (NFR-PERF-002); they must load per language.
+test('[FR-AUTH-008] terms of use load on demand and follow the language', async ({ page }) => {
+  await page.goto('/terms');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms of use');
+
+  await page.getByLabel('Language').selectOption('hu');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Felhasználási feltételek');
 });

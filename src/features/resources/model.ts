@@ -62,3 +62,15 @@ export function groupByCategory(resources: readonly Resource[]) {
     items: resources.filter((r) => r.category === category).sort((a, b) => a.sort_order - b.sort_order),
   })).filter((group) => group.items.length > 0);
 }
+
+const TYPE_ICONS = ['bike', 'treadmill', 'elliptical', 'gym', 'relax', 'sauna', 'bbq', 'pool'] as const;
+export type ResourceIconName = (typeof TYPE_ICONS)[number] | ResourceCategory;
+
+/**
+ * Icon for a resource: by the type part of its key (`bike-1` → bike, `relax-room` → relax), so every
+ * resource type has its own icon; unknown keys fall back to the category icon.
+ */
+export function resourceIconName(resource: { key: string; category: ResourceCategory }): ResourceIconName {
+  const type = resource.key.toLowerCase().split('-')[0];
+  return TYPE_ICONS.find((name) => name === type) ?? resource.category;
+}

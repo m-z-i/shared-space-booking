@@ -40,7 +40,7 @@ export function ResourcesAdminPage() {
           const hours = hoursSummary(resource.hours);
           return (
             <li key={resource.id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
-              <ResourceIcon category={resource.category} className="size-6 shrink-0 text-primary" />
+              <ResourceIcon resource={resource} className="size-6 shrink-0 text-primary" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <Link
                   to="/admin/resources/$resourceId"

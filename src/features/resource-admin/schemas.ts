@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SUPPORTED_LANGUAGES } from '@/i18n';
-import { daysInMonth } from './model';
+import { closesSortKey, daysInMonth } from './model';
 
 // Kept apart from model.ts so zod loads only with the admin pages (NFR-PERF-002).
 // Same rules as the `resources` check constraints (FR-RES-001, FR-RES-003, BR-002, BR-014, BR-020).
@@ -64,10 +64,10 @@ export const resourceSchema = z
     if (Number(values.maxMinutes) < Number(values.minMinutes))
       ctx.addIssue({ code: 'custom', path: ['maxMinutes'], message: v('maxBelowMin') });
 
-    // BR-004: closing after opening on open days.
+    // BR-004: closing after opening on open days; 00:00 closes at midnight.
     const days = values.sameHours ? values.hours.slice(0, 1) : values.hours;
     days.forEach((day, index) => {
-      if (day.open && day.closes <= day.opens)
+      if (day.open && closesSortKey(day.closes) <= day.opens)
         ctx.addIssue({ code: 'custom', path: ['hours', index, 'closes'], message: v('closesBeforeOpens') });
     });
   });

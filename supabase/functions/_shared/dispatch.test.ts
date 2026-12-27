@@ -43,10 +43,14 @@ describe('notification dispatcher', () => {
     expect(waitlistOfferVars({ startsAt: 'x' }, 'Sauna', 'en', 'Europe/Budapest')).toBeNull();
   });
 
-  it('[FR-NOTIF-003] notifications open My reservations', () => {
-    expect(pushUrl('checkin_prompt')).toBe('/reservations');
+  it('[FR-PWA-004] [FR-NOTIF-008] a tap opens the reservation or the waitlist offer on My reservations', () => {
+    const id = '20000000-0000-4000-8000-000000000001';
+    expect(pushUrl('reminder', { reservationId: id })).toBe('/reservations?highlight=' + id);
+    expect(pushUrl('checkin_prompt', { reservationId: id })).toBe('/reservations?highlight=' + id);
+    expect(pushUrl('waitlist_offer', { reservationId: null, entryId: id })).toBe('/reservations?offer=' + id);
+    expect(pushUrl('reminder', { reservationId: '../admin' })).toBe('/reservations');
     expect(pushUrl('waitlist_offer')).toBe('/reservations');
-    expect(pushUrl('access_removed')).toBe('/');
+    expect(pushUrl('access_removed', { reservationId: id })).toBe('/');
   });
 
   it('[FR-NOTIF-001] reads reservation periods from Postgres', () => {
@@ -65,7 +69,7 @@ describe('notification dispatcher', () => {
       { rowId: 7, reservationId: id },
     );
     expect(prompt).toMatchObject({
-      url: '/reservations',
+      url: `/reservations?highlight=${id}`,
       tag: `checkin_prompt:${id}`,
       reservationId: id,
       actions: [{ action: 'checkin', title: 'Einchecken' }],

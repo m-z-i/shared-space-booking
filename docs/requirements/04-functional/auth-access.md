@@ -66,7 +66,26 @@ identity linking for verified e-mails).
 | Implemented | Must     | MVP     |
 
 Publicly reachable pages: privacy policy, data-deletion instructions, imprint – required by Meta
-(Facebook) and Microsoft app registration.
+(Facebook) and Microsoft app registration. The data controller's name can be configured per language
+(`VITE_CONTROLLER_NAME_<LANG>`, falling back to `VITE_CONTROLLER_NAME`).
+
+### FR-AUTH-008 – Terms of use
+
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
+
+A public terms-of-use page explains who may use the app and the rules for booking fairly, in all
+five languages. The text is a draft derived from the booking rules; the residents' association
+approves the wording before go-live (OQ-024).
+
+**Acceptance criteria**
+
+- Given anyone, when they open `/terms`, then the terms are shown without signing in.
+- The page is linked from the footer of the sign-in and registration screens and from the profile.
+- No acceptance step is required (owner decision 2026-12-27).
+
+**Notes / links:** FR-AUTH-006, OQ-007, OQ-024.
 
 ### FR-AUTH-007 – E-mail + password (optional)
 

@@ -3,8 +3,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseController } from '../model';
 
-const controller = parseController(import.meta.env);
-
 const DATA_ITEMS = ['account', 'profile', 'visibility', 'identity', 'reservations', 'push', 'logs'] as const;
 
 /** Publicly reachable pages required by the identity providers (FR-AUTH-006). */
@@ -53,6 +51,27 @@ export function DataDeletionPage() {
   );
 }
 
+const TERMS_SECTIONS = ['access', 'booking', 'fair', 'admin', 'liability', 'changes'] as const;
+
+/**
+ * Terms of use (FR-AUTH-008). Draft text derived from the booking rules; the residents' association
+ * reviews the wording before go-live.
+ */
+export function TermsPage() {
+  const { t } = useTranslation('legal');
+  return (
+    <LegalArticle title={t('terms.title')}>
+      <p>{t('terms.intro')}</p>
+      {TERMS_SECTIONS.map((section) => (
+        <Section key={section} title={t(`terms.${section}.title`)}>
+          <p>{t(`terms.${section}.text`)}</p>
+        </Section>
+      ))}
+      <ControllerSection title={t('imprint.operator')} />
+    </LegalArticle>
+  );
+}
+
 export function ImprintPage() {
   const { t } = useTranslation('legal');
   return (
@@ -65,7 +84,8 @@ export function ImprintPage() {
 }
 
 function ControllerSection({ title }: { title?: string }) {
-  const { t } = useTranslation('legal');
+  const { t, i18n } = useTranslation('legal');
+  const controller = parseController(import.meta.env, i18n.language);
   return (
     <Section title={title ?? t('controller.title')}>
       {controller ? (

@@ -4,7 +4,7 @@ import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex min-w-0 items-center justify-center gap-2 rounded-md text-center text-sm leading-tight font-medium break-words hyphens-auto transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -16,11 +16,11 @@ const buttonVariants = cva(
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
-        // 44 px minimum touch target (NFR-A11Y-002)
-        default: 'h-11 px-4 py-2',
-        sm: 'h-11 px-3',
-        lg: 'h-12 px-6 text-base',
-        icon: 'size-11',
+        // 44 px minimum touch target (NFR-A11Y-002); labels may wrap so long translations never overflow.
+        default: 'min-h-11 px-4 py-2',
+        sm: 'min-h-11 px-3 py-1.5',
+        lg: 'min-h-12 px-6 py-2 text-base',
+        icon: 'size-11 shrink-0',
       },
     },
     defaultVariants: {

@@ -38,5 +38,33 @@
     "rights": "Vous pouvez consulter et corriger vos données dans votre profil, les télécharger et supprimer votre compte. Vous pouvez aussi contacter le responsable du traitement ou l’autorité de protection des données.",
     "rightsTitle": "Vos droits",
     "title": "Politique de confidentialité"
+  },
+  "terms": {
+    "intro": "Ces conditions s’appliquent à l’utilisation de l’application de réservation des espaces communs de la résidence. Elles complètent le règlement intérieur de la résidence sans le remplacer.",
+    "title": "Conditions d’utilisation",
+    "access": {
+      "text": "Seuls les résidents dont l’adresse e-mail a été approuvée par le gestionnaire de la résidence peuvent se connecter. Votre compte est personnel : ne le partagez pas et ne réservez pas pour d’autres résidents.",
+      "title": "Qui peut utiliser l’application"
+    },
+    "booking": {
+      "text": "Réservez pour votre propre usage ; lorsque l’application le permet, vous pouvez venir avec des invités, dont vous êtes responsable. Les réservations respectent les horaires d’ouverture, les périodes de nettoyage et de maintenance ainsi que les limites fixées par le gestionnaire, telles que l’application les affiche. N’utilisez l’espace que pendant votre créneau réservé et laissez-le propre.",
+      "title": "Réservations"
+    },
+    "fair": {
+      "text": "Si vous ne pouvez pas venir, annulez votre réservation le plus tôt possible pour que d’autres puissent profiter de l’espace. Une offre de la liste d’attente n’est valable que pour une durée limitée ; si vous n’en avez pas besoin, refusez-la pour que la personne suivante en profite.",
+      "title": "Utilisation équitable"
+    },
+    "admin": {
+      "text": "Le gestionnaire peut modifier les espaces, les horaires et les règles, annuler des réservations pour maintenance ou pour d’autres raisons – vous en êtes alors informé – et retirer l’accès en cas d’abus.",
+      "title": "Ce que le gestionnaire peut faire"
+    },
+    "liability": {
+      "text": "Vous utilisez les espaces et les équipements sous votre propre responsabilité ; respectez les consignes de sécurité affichées sur place (par exemple au sauna et à la piscine). Vous êtes responsable des dommages que vous causez, conformément à la loi. L’application est un service gratuit et peut être temporairement indisponible.",
+      "title": "Responsabilité"
+    },
+    "changes": {
+      "text": "Ces conditions peuvent évoluer ; la version en vigueur figure toujours sur cette page. Pour toute question, contactez l’exploitant indiqué ci-dessous.",
+      "title": "Modifications"
+    }
   }
 }

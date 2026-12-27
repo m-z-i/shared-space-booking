@@ -37,7 +37,9 @@ mixing versions.
 
 The service worker displays push notifications with localized title/body, an icon and action
 buttons where supported (e.g. "Check in", "Check out"); clicking opens/focuses the app at the
-relevant reservation.
+relevant reservation: "My reservations" scrolled to it and highlighted (`/reservations?highlight=<id>`),
+or for a waitlist offer to the offer with Accept / Decline (`/reservations?offer=<entry id>`).
+Links of the form `/reservations/<id>` lead to the same place.
 
 ### FR-PWA-005 – Install popup on phones
 

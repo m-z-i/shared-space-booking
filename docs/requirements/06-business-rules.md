@@ -14,15 +14,18 @@ There are no predefined time blocks: start and end are chosen freely in 5-minute
 | Treadmills (L/R)         |                 10 / 60 min | 06:00–22:00 daily      | set by admin              |                 30 days |
 | Elliptical               |                 10 / 60 min | 06:00–22:00 daily      | set by admin              |                 30 days |
 | Gym space (5 places)     |                 10 / 90 min | 06:00–22:00 daily      | set by admin              |                 30 days |
-| Relax room               |                10 / 180 min | 08:00–22:00 daily      | set by admin              |                 30 days |
-| Sauna (4 places)         |                10 / 120 min | 14:00–22:00 daily      | set by admin              |                 30 days |
-| BBQ space                |                10 / 240 min | 10:00–22:00 daily      | set by admin              |                 30 days |
-| Pool (unlimited, shared) |                10 / 120 min | 08:00–20:00 daily      | set by admin              |                 30 days |
+| Relax room               |                10 / 180 min | 06:00–24:00 daily      | set by admin              |                 30 days |
+| Sauna (4 places)         |                10 / 120 min | 06:00–22:00 daily      | set by admin              |                 30 days |
+| BBQ space                |                10 / 240 min | 06:00–22:00 daily      | set by admin              |                 30 days |
+| Pool (unlimited, shared) |                10 / 120 min | 06:00–22:00 daily      | set by admin              |                 30 days |
 
 The **minimum duration is 10 minutes for every resource** by default (owner decision). Admins can
 adjust per-resource duration limits, opening hours, cleaning windows and advance windows, and the
 global/per-resource booking limits below, without a code change. The listed values remain initial
 defaults, not hard-coded ceilings.
+
+Opening hours as listed are an owner decision (2026-12-27). A closing time of 24:00 means midnight, the
+end of the day: a booking may end at 00:00 of the next day. In the admin form it is entered as 00:00.
 
 The sauna has a 60 min lead time (BR-019). Only the pool has a season (BR-020); every other resource is
 bookable all year.

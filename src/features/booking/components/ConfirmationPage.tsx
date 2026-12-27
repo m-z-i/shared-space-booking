@@ -38,7 +38,7 @@ export function ConfirmationPage() {
       <CircleCheck aria-hidden className="size-14 text-primary" />
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('booking:confirmation.title')}</h1>
       <Card className="w-full flex-row items-start gap-4 text-left">
-        <ResourceIcon category={resource.category} className="mt-1 size-6 shrink-0 text-primary" />
+        <ResourceIcon resource={resource} className="mt-1 size-6 shrink-0 text-primary" />
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">{name}</h2>
           <p className="text-xl font-bold">

@@ -11,7 +11,7 @@ export function pushPayload(
     type: template,
     title: message.title,
     body: message.body,
-    url: pushUrl(template),
+    url: pushUrl(template, ids),
     tag: `${template}:${ids.reservationId ?? (typeof ids.entryId === 'string' ? ids.entryId : ids.rowId)}`,
     reservationId: ids.reservationId,
     ...(template === 'checkin_prompt' && message.action && ids.reservationId
@@ -45,9 +45,22 @@ export function chooseDelivery(row: {
   return row.pushDevices > 0 ? 'push' : 'drop';
 }
 
-/** Where tapping a push notification leads: reservations and offers are on "My reservations". */
-export function pushUrl(template: Template): string {
-  return template === 'access_removed' ? '/' : '/reservations';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Where tapping a push notification leads (FR-PWA-004): "My reservations" with the reservation
+ * highlighted, or for a waitlist offer the offer with Accept / Decline (FR-NOTIF-008).
+ */
+export function pushUrl(template: Template, ids: { reservationId?: string | null; entryId?: unknown } = {}): string {
+  if (template === 'access_removed') return '/';
+  if (template === 'waitlist_offer') {
+    return typeof ids.entryId === 'string' && UUID.test(ids.entryId)
+      ? `/reservations?offer=${ids.entryId}`
+      : '/reservations';
+  }
+  return ids.reservationId && UUID.test(ids.reservationId)
+    ? `/reservations?highlight=${ids.reservationId}`
+    : '/reservations';
 }
 
 /** Parse a Postgres tstzrange text such as `["2026-12-23 09:00:00+00","2026-12-23 10:00:00+00")`. */

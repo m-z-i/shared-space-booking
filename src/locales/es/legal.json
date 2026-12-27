@@ -38,5 +38,33 @@
     "rights": "Puedes ver y corregir tus datos en tu perfil, descargarlos y eliminar tu cuenta. También puedes dirigirte al responsable del tratamiento o a la autoridad de protección de datos.",
     "rightsTitle": "Tus derechos",
     "title": "Política de privacidad"
+  },
+  "terms": {
+    "intro": "Estas condiciones se aplican al uso de la aplicación para reservar los espacios comunes del complejo. Complementan las normas internas del complejo y no las sustituyen.",
+    "title": "Condiciones de uso",
+    "access": {
+      "text": "Solo pueden iniciar sesión los residentes cuya dirección de correo haya aprobado la administración del complejo. Tu cuenta es personal: no la compartas ni reserves en nombre de otros residentes.",
+      "title": "Quién puede usar la aplicación"
+    },
+    "booking": {
+      "text": "Reserva para tu propio uso; cuando la aplicación lo permita, puedes traer invitados, de quienes eres responsable. Las reservas siguen el horario de apertura, los periodos de limpieza y mantenimiento y los límites fijados por la administración, tal como los muestra la aplicación. Usa el espacio solo durante tu horario reservado y déjalo limpio.",
+      "title": "Reservas"
+    },
+    "fair": {
+      "text": "Si no puedes venir, cancela tu reserva lo antes posible para que otros puedan usar el espacio. Una oferta de la lista de espera solo es válida durante un tiempo limitado; si no la necesitas, recházala para que le llegue a la siguiente persona.",
+      "title": "Uso justo"
+    },
+    "admin": {
+      "text": "La administración puede cambiar los espacios, los horarios y las normas, cancelar reservas por mantenimiento u otros motivos –en ese caso recibes un aviso– y retirar el acceso en caso de uso indebido.",
+      "title": "Lo que puede hacer la administración"
+    },
+    "liability": {
+      "text": "Usas los espacios y el equipamiento bajo tu propia responsabilidad; respeta las normas de seguridad expuestas en cada lugar (por ejemplo, en la sauna y la piscina). Respondes de los daños que causes según la ley. La aplicación es un servicio gratuito y puede no estar disponible en algunos momentos.",
+      "title": "Responsabilidad"
+    },
+    "changes": {
+      "text": "Estas condiciones pueden cambiar; la versión vigente está siempre en esta página. Si tienes preguntas, contacta con el operador indicado abajo.",
+      "title": "Cambios"
+    }
   }
 }

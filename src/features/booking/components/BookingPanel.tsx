@@ -98,7 +98,7 @@ export function BookingPanel() {
   return (
     <section
       aria-labelledby="booking-title"
-      className="flex flex-col gap-4 lg:sticky lg:top-24 lg:rounded-xl lg:border lg:bg-card lg:p-5 lg:shadow-sm"
+      className="flex flex-col gap-4 lg:sticky lg:top-17 lg:rounded-xl lg:border lg:bg-card lg:p-5 lg:shadow-sm"
     >
       <Button asChild variant="link" className="self-start px-0 lg:hidden">
         <Link to="/" search={{ day }}>

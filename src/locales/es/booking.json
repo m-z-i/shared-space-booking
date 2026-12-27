@@ -91,6 +91,7 @@
     "full": "Reservado",
     "label": "Leyenda",
     "maintenance": "Mantenimiento",
+    "own": "Tu reserva",
     "partial": "Parcialmente reservado"
   },
   "resources": {
@@ -111,5 +112,9 @@
     "openNow_other": "Abierto, ahora {{count}} personas",
     "outOfSeason": "Fuera de temporada",
     "placesNow": "Ahora {{free}} / {{capacity}} plazas libres"
+  },
+  "bar": {
+    "persons_one": "{{count}} persona",
+    "persons_other": "{{count}} personas"
   }
 }

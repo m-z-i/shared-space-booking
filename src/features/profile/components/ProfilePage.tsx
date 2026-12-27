@@ -226,6 +226,9 @@ function AccountSection() {
         <Button asChild variant="outline" size="lg">
           <Link to="/privacy">{t('profile:account.privacy')}</Link>
         </Button>
+        <Button asChild variant="outline" size="lg">
+          <Link to="/terms">{t('profile:account.terms')}</Link>
+        </Button>
         <Button
           type="button"
           variant="outline"

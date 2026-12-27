@@ -172,3 +172,19 @@ export function rebookShortcuts(
       count,
     }));
 }
+
+export type ReservationsSearch = { checkin?: string; highlight?: string; offer?: string };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuidOrUndefined = (value: unknown) => (typeof value === 'string' && UUID.test(value) ? value : undefined);
+
+/**
+ * Search of "My reservations" (FR-PWA-004): `checkin` from the "Check in" action, `highlight` for the
+ * reservation and `offer` for the waitlist offer a tapped notification is about. Only UUIDs pass.
+ */
+export function parseReservationsSearch(search: Record<string, unknown>): ReservationsSearch {
+  const checkin = uuidOrUndefined(search.checkin);
+  const highlight = uuidOrUndefined(search.highlight);
+  const offer = uuidOrUndefined(search.offer);
+  return { ...(checkin ? { checkin } : {}), ...(highlight ? { highlight } : {}), ...(offer ? { offer } : {}) };
+}

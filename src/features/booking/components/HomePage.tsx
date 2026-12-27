@@ -101,14 +101,7 @@ function Availability({ now, selectedResourceId }: { now: Date; selectedResource
     <>
       <OfferBanner resources={resources.data} now={now} />
       <NowBanner resources={resources.data} hours={hours.data} settings={settings.data} now={now} />
-      <BookAgain
-        resources={resources.data}
-        hours={hours.data}
-        settings={settings.data}
-        entries={occupancy.data}
-        day={day}
-        now={now}
-      />
+      <BookAgain resources={resources.data} hours={hours.data} entries={occupancy.data} day={day} now={now} />
       <DayPicker today={today} selected={day} lastDay={lastDay} resourceId={selectedResourceId} />
       <AvailabilityLegend />
       {groups.map((group) => (

@@ -46,11 +46,14 @@ Confirmed by the owner (OQ-011).
 | `--warning`     | amber-500          | amber-400          | Partially booked, check-in due |
 | `--radius`      | 0.875rem           | 0.875rem           | Cards, dialogs                 |
 
-Availability colours: free = green, partially booked = amber, booked = hatched grey, cleaning = light
-blue, closed = pale grey. "Free" green is separate from the teal brand colour. Reference values are in
+Availability colours: free = green (plain), partially booked = amber stripes (45°), booked = grey
+stripes (135°), cleaning = light-blue vertical stripes, maintenance = rose cross-hatch, closed = pale grey
+(plain), own booking = solid teal with a light rim. The day bar is 20 px high. "Free" green is separate from the teal brand colour. Reference values are in
 the [sample page](../mockups/sample-page.html).
 
-Resource categories get an icon and a soft tint: fitness (dumbbell), space (sofa/sauna), outdoor (flame).
+Every resource type has its own icon: bike, treadmill (footprints), elliptical (activity), gym
+(dumbbell), relax room (sofa), sauna (thermometer-sun), BBQ (flame), pool (waves-ladder). A new type
+falls back to its category icon: fitness (dumbbell), space (sofa), outdoor (flame).
 
 ## Breakpoints (Tailwind defaults)
 
