@@ -21,12 +21,15 @@ export function DayPicker({ today, selected, lastDay, resourceId }: Props) {
   for (let day = today; day <= lastDay; day = addDays(day, 1)) days.push(day);
 
   useEffect(() => {
-    list.current?.querySelector('[aria-current="date"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    // Centre the selected day by scrolling the list only; scrollIntoView would also move the page.
+    const ul = list.current;
+    const item = ul?.querySelector<HTMLElement>('[data-selected="true"]');
+    if (ul && item) ul.scrollLeft = item.offsetLeft - (ul.clientWidth - item.offsetWidth) / 2;
   }, [selected]);
 
   const scroll = (direction: 1 | -1) => list.current?.scrollBy({ left: direction * 320, behavior: 'smooth' });
   const itemClass =
-    'flex min-h-14 min-w-12 flex-col items-center justify-center rounded-xl border bg-card px-2 text-xs text-muted-foreground aria-[current=date]:border-2 aria-[current=date]:border-primary aria-[current=date]:bg-secondary aria-[current=date]:font-semibold aria-[current=date]:text-foreground';
+    'flex min-h-14 min-w-12 flex-col items-center justify-center rounded-xl border bg-card px-2 text-xs text-muted-foreground data-[selected=true]:border-2 data-[selected=true]:border-primary data-[selected=true]:bg-secondary data-[selected=true]:font-semibold data-[selected=true]:text-foreground';
 
   return (
     <div className="flex items-center gap-2">
@@ -40,7 +43,9 @@ export function DayPicker({ today, selected, lastDay, resourceId }: Props) {
         <ChevronLeft aria-hidden />
       </Button>
       <nav aria-label={t('days.label')} className="min-w-0 flex-1">
-        <ul ref={list} className="flex snap-x gap-2 overflow-x-auto pb-2">
+        {/* `relative` keeps the absolutely positioned sr-only month labels inside the scroller; without
+            it they stretched the whole page sideways (phones and desktop). */}
+        <ul ref={list} className="relative flex snap-x gap-2 overflow-x-auto pb-2">
           {days.map((day, index) => {
             const parts = formatDayParts(day, i18n.language);
             const current = day === selected ? 'date' : undefined;
@@ -59,12 +64,19 @@ export function DayPicker({ today, selected, lastDay, resourceId }: Props) {
                     params={{ resourceId }}
                     search={{ day }}
                     aria-current={current}
+                    data-selected={current ? true : undefined}
                     className={itemClass}
                   >
                     {content}
                   </Link>
                 ) : (
-                  <Link to="/" search={{ day }} aria-current={current} className={itemClass}>
+                  <Link
+                    to="/"
+                    search={{ day }}
+                    aria-current={current}
+                    data-selected={current ? true : undefined}
+                    className={itemClass}
+                  >
                     {content}
                   </Link>
                 )}
