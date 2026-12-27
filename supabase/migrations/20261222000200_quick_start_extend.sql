@@ -61,7 +61,7 @@ $$;
 
 -- ---------------------------------------------------------------------------
 -- Extend reservation                                         FR-BOOK-010, BR-023
--- Moves the end later; resource, start, party size and mode stay the same.
+-- Moves the end of a running reservation later; resource, start, party size and mode stay the same.
 -- Not a new reservation for BR-006/BR-007; the total stays within BR-002.
 -- ---------------------------------------------------------------------------
 create or replace function public.extend_reservation(p_reservation_id uuid, p_minutes integer)
@@ -92,7 +92,10 @@ begin
   perform 1 from public.resources where id = v_resource_id for update;
   select * into v_row from public.reservations where id = p_reservation_id for update;
 
-  if v_row.status not in ('booked', 'checked_in') or upper(v_row.period) <= pg_catalog.now() then
+  -- BR-023: only a running reservation (started, not ended); an upcoming one is changed instead.
+  if v_row.status not in ('booked', 'checked_in')
+     or lower(v_row.period) > pg_catalog.now()
+     or upper(v_row.period) <= pg_catalog.now() then
     raise exception using errcode = 'SSB21', message = 'invalid_state';
   end if;
 

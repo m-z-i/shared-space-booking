@@ -29,7 +29,7 @@ Reported by the owner; branch `mzi/bugfix-calendar-season-axis`. Source of truth
 - Actual: Change and Extend are shown; the RPC accepts it.
 - Area: `ReservationActions.tsx`; `extend_reservation()` in
   `supabase/migrations/20261222000200_quick_start_extend.sql` (pre-go-live, edited in place); pgTAP.
-- Status: open
+- Status: fixed
 
 ## 3. Reservation card: same layout at every width
 

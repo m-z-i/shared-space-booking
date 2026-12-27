@@ -236,13 +236,13 @@ and confirm. The reservation starts now (BR-022) and ends after the chosen durat
 | ----------- | -------- | ------- |
 | Implemented | Must     | MVP     |
 
-A tenant can move the end of their own upcoming or running reservation later by a chosen duration,
+A tenant can move the end of their own running reservation (started, not yet ended) later by a chosen duration,
 e.g. when a workout takes longer than planned. Resource, start, party size and mode stay the same.
 The extension is applied atomically by a database function (RPC), like every reservation write.
 
 **Acceptance criteria**
 
-- Given the tenant's own `booked` or `checked_in` reservation that has not ended, when they extend it
+- Given the tenant's own `booked` or `checked_in` reservation that has started and not ended, when they extend it
   by 15 min and the added period is free, then its end moves 15 min later and the change is
   confirmed in-app.
 - Given the added period overlaps another reservation on an exclusive resource, or the shared
@@ -256,6 +256,8 @@ The extension is applied atomically by a database function (RPC), like every res
   rejected unless BR-013 allows that overlap.
 - An extension does not count as a new reservation for BR-006 and BR-007.
 - Given another tenant's reservation, a completed or cancelled reservation, then it cannot be extended.
+- Given the tenant's own reservation that has not started, then "Extend" is not offered and an
+  extension is rejected; the tenant uses "Change" (FR-BOOK-005) instead.
 - Given an extended reservation, then its calendar export (FR-BOOK-006) shows the new end with the
   same `UID` and a higher `SEQUENCE`, and reminders are unaffected.
 - Given an extended reservation and e-mail confirmations on (FR-NOTIF-006), then an e-mail with the

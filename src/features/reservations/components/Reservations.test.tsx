@@ -234,9 +234,18 @@ describe('my reservations', () => {
     expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
       'Add to calendar: Gym space',
       'Change: Gym space',
-      'Extend: Gym space',
       'Cancel: Gym space',
     ]);
+  });
+
+  it('[BR-023] an upcoming reservation offers Change but not Extend', async () => {
+    mockReservations();
+    renderApp('/reservations');
+
+    const change = await screen.findByRole('button', { name: 'Change: Gym space' });
+    const card = change.closest('article');
+    if (!card) throw new Error('reservation card not found');
+    expect(within(card).queryByRole('button', { name: /Extend/ })).not.toBeInTheDocument();
   });
 
   it('[FR-BOOK-006] each upcoming reservation can be added to Google or Apple Calendar', async () => {
@@ -332,19 +341,19 @@ describe('running reservation: check in, extend, end', () => {
   });
 
   it('[BR-023] an extension into a booked period is not offered', async () => {
-    mockReservations();
+    mockReservations([row('run-g', gym.id, '12-22 14:00', '12-22 15:00', { party_size: 2 })]);
     server.use(
       http.post('*/rest/v1/rpc/get_occupancy', () =>
         HttpResponse.json(
           [
-            { id: 'up-1', places: 2, from: '16:00', to: '17:00' },
-            { id: 'other', places: 4, from: '17:15', to: '18:00' },
+            { id: 'run-g', places: 2, from: '14:00', to: '15:00' },
+            { id: 'other', places: 4, from: '15:15', to: '16:00' },
           ].map((r) => ({
             kind: 'reservation',
             resource_id: gym.id,
             period: `["2026-12-22 ${r.from}:00+00","2026-12-22 ${r.to}:00+00")`,
             reservation_id: r.id,
-            is_own: r.id === 'up-1',
+            is_own: r.id === 'run-g',
             exclusive: false,
             party_size: r.places,
             checked_in: false,
@@ -361,10 +370,10 @@ describe('running reservation: check in, extend, end', () => {
 
     await user().click(await screen.findByRole('button', { name: 'Extend: Gym space' }));
     const dialog = screen.getByRole('dialog', { name: 'Extend it?' });
-    expect(await within(dialog).findByRole('radio', { name: '+15 min, until 06:15 PM' })).toBeChecked();
-    const plus30 = within(dialog).getByRole('radio', { name: '+30 min, until 06:30 PM' });
+    expect(await within(dialog).findByRole('radio', { name: '+15 min, until 04:15 PM' })).toBeChecked();
+    const plus30 = within(dialog).getByRole('radio', { name: '+30 min, until 04:30 PM' });
     expect(plus30).toBeDisabled();
-    expect(plus30).toHaveAccessibleDescription(/Booked from 06:15 PM\./);
+    expect(plus30).toHaveAccessibleDescription(/Booked from 04:15 PM\./);
   });
 
   it('[FR-CHK-002] a checked-in reservation shows when it was checked in', async () => {

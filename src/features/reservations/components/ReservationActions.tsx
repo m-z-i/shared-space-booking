@@ -57,8 +57,8 @@ type Props = {
 
 /**
  * Actions on one own reservation. Running: Check in (optional, FR-CHK-002), Extend (FR-BOOK-010),
- * End (FR-CHK-004). Upcoming: Change (FR-BOOK-005), Extend, Add to calendar (FR-BOOK-006),
- * Cancel (FR-BOOK-004). Ending and cancelling ask first.
+ * End (FR-CHK-004). Upcoming: Change (FR-BOOK-005), Add to calendar (FR-BOOK-006), Cancel
+ * (FR-BOOK-004); only a running reservation can be extended (BR-023). Ending and cancelling ask first.
  */
 export function ReservationActions({ reservation, resource, name, hours, settings, now, announce, compact }: Props) {
   const { t, i18n } = useTranslation(['reservations', 'errors']);
@@ -145,7 +145,6 @@ export function ReservationActions({ reservation, resource, name, hours, setting
         ) : (
           <>
             {resource ? action('modify', t('reservations:actions.modify')) : null}
-            {resource ? action('extend', t('reservations:actions.extend')) : null}
             {action('cancel', t('reservations:actions.cancel'), 'destructive')}
           </>
         )}

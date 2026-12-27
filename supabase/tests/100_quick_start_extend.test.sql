@@ -1,7 +1,7 @@
 -- Quick start and extend reservation
 -- Requirements: FR-BOOK-009, FR-BOOK-010, FR-BOOK-006, BR-021, BR-022, BR-023, BR-024
 begin;
-select plan(23);
+select plan(24);
 
 -- "Now" must be bookable whenever the suite runs: use a fixed-offset timezone in which the local
 -- time is between 12:00 and 13:00, and test resources that are open around the clock.
@@ -107,6 +107,13 @@ insert into public.reservations (resource_id, user_id, period, exclusive)
 values (tests.resource_id('x-now'), tests.user_id('qs5@example.com'),
         tstzrange(tests.step_now() + interval '50 minutes', tests.step_now() + interval '80 minutes'), true);
 
+select tests.authenticate_as('qs5@example.com');
+select throws_ok(
+  $$ select public.extend_reservation((select id from public.reservations where user_id = auth.uid()), 5) $$,
+  'SSB21', null, '[BR-023] a reservation that has not started cannot be extended'
+);
+select tests.clear_authentication();
+
 select tests.authenticate_as('qs1@example.com');
 select lives_ok(
   $$ select public.extend_reservation((select id from public.reservations where user_id = auth.uid()), 15) $$,
@@ -181,11 +188,11 @@ select throws_ok(
 );
 select tests.clear_authentication();
 
--- BR-013: qs5 holds x-now from step + 50; a booking of qs5 on x-room before it cannot be
+-- BR-013: qs5 holds x-now from step + 50; a running booking of qs5 on x-room before it cannot be
 -- extended into that time.
 insert into public.reservations (resource_id, user_id, period, exclusive, party_size)
 values (tests.resource_id('x-room'), tests.user_id('qs5@example.com'),
-        tstzrange(tests.step_now() + interval '40 minutes', tests.step_now() + interval '50 minutes'), false, 1);
+        tstzrange(tests.step_now(), tests.step_now() + interval '50 minutes'), false, 1);
 select tests.authenticate_as('qs5@example.com');
 select throws_ok(
   $$ select public.extend_reservation(
