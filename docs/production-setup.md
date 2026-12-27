@@ -550,7 +550,8 @@ in the `ssb-dev` project.
    ```
 
 2. The command prints `Public key: age1…`. Save only the part from `age1` as `AGE_RECIPIENT`: one
-   lowercase line of 62 characters, copied, not retyped. To print it again later, run
+   lowercase line, copied, not retyped (62 characters; about 2000 for a post-quantum key made with
+   `age-keygen -pq`, which starts with `age1pq1`; both work). To print it again later, run
    `age-keygen -y <key file>`. Never put the `AGE-SECRET-KEY-1…` line into GitHub. Store the key file 🔑 in your
    password manager (as an attachment) **and** on an offline medium (USB stick in a safe place), then
    delete it from your computer. **Without it, backups cannot be restored.**

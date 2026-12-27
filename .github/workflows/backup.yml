@@ -37,8 +37,20 @@ jobs:
         with:
           version: latest
 
+      # Pinned release with checksum: Ubuntu's age package predates native post-quantum keys
+      # (age1pq1…, age >= 1.3). To upgrade, download the tarball and replace version and SHA-256.
       - name: Install age
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+        env:
+          AGE_VERSION: v1.4.0
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o age.tar.gz "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/age-$AGE_VERSION-linux-amd64.tar.gz"
+          echo "$AGE_SHA256  age.tar.gz" | sha256sum -c -
+          tar -xzf age.tar.gz
+          echo "$RUNNER_TEMP/age" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/age/age" --version
 
       # Fail fast with a clear message instead of age's "invalid recipient encoding". Never echoes the value.
       - name: Validate age recipient
@@ -50,8 +62,10 @@ jobs:
               echo "::error::AGE_RECIPIENT contains the PRIVATE key. Delete the secret, create a new key pair (docs/production-setup.md step 21) and store only the public key (age1...)."
               exit 1 ;;
           esac
-          if [[ ! "$AGE_RECIPIENT" =~ ^age1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{58}$ ]]; then
-            echo "::error::AGE_RECIPIENT must be only the age public key: one line, 'age1' plus 58 lowercase characters (62 in total), without 'Public key:', spaces or line breaks. Current length: ${#AGE_RECIPIENT}."
+          # Classic X25519 key: age1 + 58 chars. Post-quantum hybrid key: age1pq1 + ~2000 chars.
+          charset='[qpzry9x8gf2tvdw0s3jn54khce6mua7l]'
+          if [[ ! "$AGE_RECIPIENT" =~ ^age1${charset}{58}$ && ! "$AGE_RECIPIENT" =~ ^age1pq1${charset}{1000,}$ ]]; then
+            echo "::error::AGE_RECIPIENT must be only the age public key: one lowercase line starting with 'age1' (62 characters, or about 2000 for a post-quantum 'age1pq1' key), without 'Public key:', spaces or line breaks. Current length: ${#AGE_RECIPIENT}."
             exit 1
           fi
 
