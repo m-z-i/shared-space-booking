@@ -10,6 +10,7 @@ type Props = {
   day: string;
   axis: { from: number; to: number };
   now?: Date | undefined;
+  className?: string | undefined;
 };
 
 type Hover = { entries: OccupancyEntry[]; at: number };
@@ -20,7 +21,7 @@ type Hover = { entries: OccupancyEntry[]; at: number };
  * mouse, hovering a booked period shows its times and number of persons, never who booked
  * (FR-BOOK-011).
  */
-export function DayBar({ segments, day, axis, now }: Props) {
+export function DayBar({ segments, day, axis, now, className }: Props) {
   const { t, i18n } = useTranslation('booking');
   const [hover, setHover] = useState<Hover | null>(null);
   const span = axis.to - axis.from;
@@ -48,7 +49,7 @@ export function DayBar({ segments, day, axis, now }: Props) {
         };
 
   return (
-    <div className="relative col-span-full flex flex-col gap-1" aria-hidden>
+    <div className={cn('relative col-span-full flex flex-col gap-1', className)} aria-hidden>
       <div className={cn('relative h-5 overflow-hidden rounded-md', STATE_CLASS.closed)}>
         {segments.map((segment) => (
           <i
