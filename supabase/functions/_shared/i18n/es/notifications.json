@@ -2,28 +2,36 @@
   "access_removed": {
     "body": "Se ha retirado tu acceso a la aplicación de reservas y se han cancelado tus próximas reservas. Contacta con la comunidad de vecinos si es un error.",
     "subject": "Se ha retirado tu acceso a las reservas",
-    "title": "Acceso retirado"
+    "title": "Acceso retirado",
+    "link": "Abrir la aplicación"
   },
   "booking_confirmation": {
     "body": "{{resource}}, {{time}}. Puedes añadirla a tu calendario con el archivo adjunto.",
     "subject": "Reserva confirmada: {{resource}}",
-    "title": "Tu reserva está confirmada"
+    "title": "Tu reserva está confirmada",
+    "hint": "Para modificar o cancelar la reserva, usa este enlace.",
+    "link": "Ver detalles de la reserva"
   },
   "booking_updated": {
     "body": "{{resource}} ha cambiado a {{time}}. Abre el archivo adjunto para actualizar el evento en tu calendario.",
     "subject": "Reserva modificada: {{resource}}",
-    "title": "Tu reserva ha cambiado"
+    "title": "Tu reserva ha cambiado",
+    "hint": "Para modificar o cancelar la reserva, usa este enlace.",
+    "link": "Ver detalles de la reserva"
   },
   "cancelled_by_admin": {
     "body": "Un administrador ha cancelado tu reserva de {{resource}} ({{time}}). {{reason}}",
     "subject": "Reserva cancelada: {{resource}}",
-    "title": "Reserva cancelada"
+    "title": "Reserva cancelada",
+    "link": "Ver mis reservas"
   },
   "checkin_prompt": {
     "action": "Hacer check-in",
     "body": "{{resource}} ya es tuyo ({{time}}). Toca para registrar tu llegada.",
     "subject": "Es hora de registrar tu llegada",
-    "title": "Registra tu llegada"
+    "title": "Registra tu llegada",
+    "hint": "Para registrar tu llegada, usa este enlace.",
+    "link": "Ver detalles de la reserva"
   },
   "login_code": {
     "body": "Tu código de confirmación es {{code}}. Es válido durante 15 minutos.",
@@ -33,16 +41,21 @@
   "reminder": {
     "body": "{{resource}} empieza pronto: {{time}}.",
     "subject": "Recordatorio: {{resource}}",
-    "title": "Empieza pronto"
+    "title": "Empieza pronto",
+    "hint": "Para modificar o cancelar la reserva, usa este enlace.",
+    "link": "Ver detalles de la reserva"
   },
   "reservations_transferred": {
     "body": "La administración te ha transferido {{count}} reserva(s). Las encontrarás en Mis reservas.",
     "subject": "Te han transferido reservas",
-    "title": "Reservas transferidas"
+    "title": "Reservas transferidas",
+    "link": "Ver mis reservas"
   },
   "waitlist_offer": {
     "subject": "Hay un hueco libre: {{resource}}",
     "title": "{{resource}} está libre",
-    "body": "{{resource}} está libre: {{time}}. Acepta o rechaza antes de las {{deadline}} en Mis reservas."
+    "body": "{{resource}} está libre: {{time}}. Acepta o rechaza antes de las {{deadline}} en Mis reservas.",
+    "hint": "Para aceptar o rechazar la oferta, usa este enlace.",
+    "link": "Ver la oferta"
   }
 }

@@ -2,28 +2,36 @@
   "access_removed": {
     "body": "A foglalási alkalmazáshoz való hozzáférésedet visszavontuk, a közelgő foglalásaidat töröltük. Ha ez tévedés, fordulj a lakóbizottsághoz.",
     "subject": "Foglalási hozzáférésed megszűnt",
-    "title": "Hozzáférés visszavonva"
+    "title": "Hozzáférés visszavonva",
+    "link": "Az alkalmazás megnyitása"
   },
   "booking_confirmation": {
     "body": "{{resource}}, {{time}}. A csatolt fájllal felveheted a naptáradba.",
     "subject": "Foglalás visszaigazolva: {{resource}}",
-    "title": "A foglalásod megerősítve"
+    "title": "A foglalásod megerősítve",
+    "hint": "A foglalás módosításához vagy lemondásához használd ezt a linket.",
+    "link": "Foglalás részletei"
   },
   "booking_updated": {
     "body": "{{resource}} foglalásod új időpontja: {{time}}. A csatolt fájllal frissítheted a naptáradban.",
     "subject": "Foglalás módosítva: {{resource}}",
-    "title": "A foglalásod módosult"
+    "title": "A foglalásod módosult",
+    "hint": "A foglalás módosításához vagy lemondásához használd ezt a linket.",
+    "link": "Foglalás részletei"
   },
   "cancelled_by_admin": {
     "body": "A(z) {{resource}} foglalásodat ({{time}}) egy adminisztrátor törölte. {{reason}}",
     "subject": "Foglalás törölve: {{resource}}",
-    "title": "Foglalás törölve"
+    "title": "Foglalás törölve",
+    "link": "Foglalásaim megnyitása"
   },
   "checkin_prompt": {
     "action": "Bejelentkezés",
     "body": "Most a tiéd: {{resource}} ({{time}}). Koppints a bejelentkezéshez.",
     "subject": "Ideje bejelentkezni",
-    "title": "Jelentkezz be most"
+    "title": "Jelentkezz be most",
+    "hint": "A bejelentkezéshez használd ezt a linket.",
+    "link": "Foglalás részletei"
   },
   "login_code": {
     "body": "A megerősítő kódod: {{code}}. 15 percig érvényes.",
@@ -33,16 +41,21 @@
   "reminder": {
     "body": "Hamarosan kezdődik: {{resource}}, {{time}}.",
     "subject": "Emlékeztető: {{resource}}",
-    "title": "Hamarosan kezdődik"
+    "title": "Hamarosan kezdődik",
+    "hint": "A foglalás módosításához vagy lemondásához használd ezt a linket.",
+    "link": "Foglalás részletei"
   },
   "reservations_transferred": {
     "body": "A kezelő {{count}} foglalást adott át neked. A Foglalásaim között találod őket.",
     "subject": "Foglalásokat adtak át neked",
-    "title": "Foglalásokat kaptál"
+    "title": "Foglalásokat kaptál",
+    "link": "Foglalásaim megnyitása"
   },
   "waitlist_offer": {
     "subject": "Felszabadult egy hely: {{resource}}",
     "title": "Szabad: {{resource}}",
-    "body": "{{resource}} szabad: {{time}}. {{deadline}}-ig fogadhatod el vagy utasíthatod el a Foglalásaim között."
+    "body": "{{resource}} szabad: {{time}}. {{deadline}}-ig fogadhatod el vagy utasíthatod el a Foglalásaim között.",
+    "hint": "Az ajánlat elfogadásához vagy elutasításához használd ezt a linket.",
+    "link": "Ugrás az ajánlathoz"
   }
 }

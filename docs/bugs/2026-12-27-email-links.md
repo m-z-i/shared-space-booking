@@ -23,4 +23,4 @@ Reported by the owner; branch `mzi/bugfix-email-links`. Source of truth for this
   explanation.
 - Area: `supabase/functions/dispatch-notifications/index.ts`, `supabase/functions/_shared/messages.ts`,
   `supabase/functions/_shared/i18n/<lng>/notifications.json`, Vitest for `_shared`.
-- Status: open
+- Status: fixed

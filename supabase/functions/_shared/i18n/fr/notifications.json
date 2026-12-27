@@ -2,28 +2,36 @@
   "access_removed": {
     "body": "Votre accès à l'application de réservation a été supprimé et vos réservations à venir ont été annulées. Contactez le conseil des résidents en cas d'erreur.",
     "subject": "Votre accès aux réservations a été supprimé",
-    "title": "Accès supprimé"
+    "title": "Accès supprimé",
+    "link": "Ouvrir l'application"
   },
   "booking_confirmation": {
     "body": "{{resource}}, {{time}}. Ajoutez-la à votre agenda grâce au fichier joint.",
     "subject": "Réservation confirmée : {{resource}}",
-    "title": "Votre réservation est confirmée"
+    "title": "Votre réservation est confirmée",
+    "hint": "Pour modifier ou annuler la réservation, utilisez ce lien.",
+    "link": "Voir les détails de la réservation"
   },
   "booking_updated": {
     "body": "{{resource}} a été modifiée : {{time}}. Ouvrez le fichier joint pour mettre à jour l'événement dans votre agenda.",
     "subject": "Réservation modifiée : {{resource}}",
-    "title": "Votre réservation a été modifiée"
+    "title": "Votre réservation a été modifiée",
+    "hint": "Pour modifier ou annuler la réservation, utilisez ce lien.",
+    "link": "Voir les détails de la réservation"
   },
   "cancelled_by_admin": {
     "body": "Votre réservation pour {{resource}} ({{time}}) a été annulée par un administrateur. {{reason}}",
     "subject": "Réservation annulée : {{resource}}",
-    "title": "Réservation annulée"
+    "title": "Réservation annulée",
+    "link": "Voir mes réservations"
   },
   "checkin_prompt": {
     "action": "S’enregistrer",
     "body": "{{resource}} est à vous ({{time}}). Touchez pour vous enregistrer.",
     "subject": "C'est le moment de vous enregistrer",
-    "title": "Enregistrez-vous"
+    "title": "Enregistrez-vous",
+    "hint": "Pour vous enregistrer, utilisez ce lien.",
+    "link": "Voir les détails de la réservation"
   },
   "login_code": {
     "body": "Votre code de confirmation est {{code}}. Il est valable 15 minutes.",
@@ -33,16 +41,21 @@
   "reminder": {
     "body": "{{resource}} commence bientôt : {{time}}.",
     "subject": "Rappel : {{resource}}",
-    "title": "Bientôt l'heure"
+    "title": "Bientôt l'heure",
+    "hint": "Pour modifier ou annuler la réservation, utilisez ce lien.",
+    "link": "Voir les détails de la réservation"
   },
   "reservations_transferred": {
     "body": "Un administrateur vous a transféré {{count}} réservation(s). Vous les trouverez dans Mes réservations.",
     "subject": "Des réservations vous ont été transférées",
-    "title": "Réservations transférées"
+    "title": "Réservations transférées",
+    "link": "Voir mes réservations"
   },
   "waitlist_offer": {
     "subject": "Une place est libre : {{resource}}",
     "title": "{{resource}} est libre",
-    "body": "{{resource}} est libre : {{time}}. Acceptez ou refusez avant {{deadline}} dans Mes réservations."
+    "body": "{{resource}} est libre : {{time}}. Acceptez ou refusez avant {{deadline}} dans Mes réservations.",
+    "hint": "Pour accepter ou refuser l'offre, utilisez ce lien.",
+    "link": "Voir l'offre"
   }
 }
