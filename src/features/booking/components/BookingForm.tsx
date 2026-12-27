@@ -202,7 +202,8 @@ export function BookingForm({ resource, segments, settings, day, now, unavailabl
         {modeSwitch}
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">{t('booking:book.start')}</span>
+            {/* Same metrics as Label (leading-none), so it lines up with the Duration field. */}
+            <span className="text-sm leading-none font-medium">{t('booking:book.start')}</span>
             <p className="flex h-11 items-center rounded-md border border-dashed px-2 text-base">
               {t('booking:book.quick.now', { time: formatTime(start, i18n.language) })}
             </p>
