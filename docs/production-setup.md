@@ -47,7 +47,9 @@ How it works:
 
 **Cost:** everything is free except the optional domain (about €10 per year). Cloudflare R2
 (step 21), Cloudflare Zero Trust (step 3) and Microsoft Azure (step 19) may ask for a payment card
-even on their free plans. The Cloudflare free plan includes 500 builds per month for all projects
+even on their free plans. R2 has no spending cap, so the backup workflow refuses to upload once
+the bucket would pass 8 GB of the free 10 GB (see
+[11-backup-dr.md](requirements/11-backup-dr.md#free-tier-guard)). The Cloudflare free plan includes 500 builds per month for all projects
 together, which is plenty for both Pages projects. Supabase allows two free projects per organisation: exactly `ssb-dev` and
 `ssb-prod`.
 
@@ -547,7 +549,10 @@ in the `ssb-dev` project.
    age-keygen -o "$env:USERPROFILE\ssb-backup-key.txt"
    ```
 
-2. The command prints `Public key: age1…`. Save it as `AGE_RECIPIENT`. Store the key file 🔑 in your
+2. The command prints `Public key: age1…`. Save only the part from `age1` as `AGE_RECIPIENT`: one
+   lowercase line, copied, not retyped (62 characters; about 2000 for a post-quantum key made with
+   `age-keygen -pq`, which starts with `age1pq1`; both work). To print it again later, run
+   `age-keygen -y <key file>`. Never put the `AGE-SECRET-KEY-1…` line into GitHub. Store the key file 🔑 in your
    password manager (as an attachment) **and** on an offline medium (USB stick in a safe place), then
    delete it from your computer. **Without it, backups cannot be restored.**
 3. In Cloudflare, left menu **Storage & databases → R2 Object Storage**. Activate R2 if asked (the
@@ -579,7 +584,7 @@ in the `ssb-dev` project.
 
 7. Run **Actions → backup → Run workflow** on branch `main`.
 
-**Check:** the run is green and the bucket contains three `.sql.age` files under
+**Check:** the run is green and the bucket contains three `.sql.gz.age` files under
 `daily/<timestamp>/`. Then do one restore drill into `ssb-dev` as described in
 [11-backup-dr.md](requirements/11-backup-dr.md).
 
