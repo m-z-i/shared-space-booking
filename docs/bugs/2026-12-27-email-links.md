@@ -39,3 +39,14 @@ Reported by the owner; branch `mzi/bugfix-email-links`. Source of truth for this
 - Area: table wrappers in `ReservationsAdminPage.tsx`, `ResidentsPage.tsx`, `OverviewPage.tsx`,
   `AuditLog.tsx` → shared `TableScroll` in `src/components/ui/`.
 - Status: fixed
+
+## 3. Home screen shows "Book again" above the day picker
+
+- Requirement: FR-BOOK-007; home layout in `10-ui-ux-guidelines.md`
+- Owner decision: requirement change – "Book again" goes between the day picker and the resource
+  list (guideline row updated); added to this batch.
+- Steps: tenant with past reservations opens Home.
+- Expected: running/next booking → day picker → "Book again" → resources.
+- Actual: running/next booking → "Book again" → day picker → resources.
+- Area: `src/features/booking/components/HomePage.tsx`, `Reservations.test.tsx`, UI/UX guideline.
+- Status: open
