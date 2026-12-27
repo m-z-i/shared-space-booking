@@ -38,15 +38,20 @@ export async function fetchNotificationSettings(userId: string): Promise<Notific
   };
 }
 
-export function useNotificationSettingsQuery(userId: string) {
-  return useQuery({ queryKey: notificationKeys.settings(userId), queryFn: () => fetchNotificationSettings(userId) });
+export function useNotificationSettingsQuery(userId: string, enabled = true) {
+  return useQuery({
+    queryKey: notificationKeys.settings(userId),
+    queryFn: () => fetchNotificationSettings(userId),
+    enabled,
+  });
 }
 
 /** Endpoint of this browser's push subscription, or null. */
-export function useDeviceEndpointQuery() {
+export function useDeviceEndpointQuery(enabled = true) {
   return useQuery({
     queryKey: notificationKeys.device(),
     queryFn: async () => (await deviceSubscription())?.endpoint ?? null,
+    enabled,
   });
 }
 

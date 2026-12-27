@@ -50,6 +50,12 @@
   "offline": {
     "banner": "Offline vagy. A legutóbb mentett adatokat látod; foglaláshoz, lemondáshoz és bejelentkezéshez internet kell."
   },
+  "pushPrompt": {
+    "title": "Bekapcsolod az értesítéseket?",
+    "why": "Emlékeztetőt kapsz a foglalásaid előtt, és bejelentkezési kérést, amikor elkezdődnek.",
+    "turnOn": "Bekapcsolás",
+    "notNow": "Most nem"
+  },
   "pwa": {
     "offlineReady": "Az alkalmazás offline is használható.",
     "updateAvailable": "Új verzió érhető el."

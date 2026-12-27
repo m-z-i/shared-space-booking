@@ -55,7 +55,7 @@ Owner decisions that span several bugs:
 - Actual: "Push on this device" stays off until the resident enables it manually, also after re-install.
 - Area: new prompt component + resubscribe hook in `src/features/notifications/` (reusing `enablePush`),
   i18n in 5 locales, FR-NOTIF-005 text, tests.
-- Status: open
+- Status: fixed
 
 ## 4. Check-in prompt e-mail fallback without a push device
 

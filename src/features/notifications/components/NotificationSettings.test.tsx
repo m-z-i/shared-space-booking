@@ -1,76 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { server } from '@/test/msw/server';
+import { ENDPOINT, fakePush, notificationApi } from '@/test/fake-push';
 import { renderApp, signInAs, signOutTestUser } from '@/test/render-app';
-
-type Row = Record<string, unknown>;
-
-const ENDPOINT = 'https://push.example.com/this-device';
-
-/** A fake browser push stack: permission prompt, service worker registration and subscription. */
-function fakePush({
-  permission = 'granted',
-  subscribed = false,
-}: { permission?: NotificationPermission; subscribed?: boolean } = {}) {
-  let subscription: { endpoint: string; toJSON: () => Row; unsubscribe: () => Promise<boolean> } | null = null;
-  const makeSubscription = () => ({
-    endpoint: ENDPOINT,
-    toJSON: () => ({ endpoint: ENDPOINT, keys: { p256dh: 'p256dh-key', auth: 'auth-key' } }),
-    unsubscribe: vi.fn(() => {
-      subscription = null;
-      return Promise.resolve(true);
-    }),
-  });
-  if (subscribed) subscription = makeSubscription();
-  const pushManager = {
-    getSubscription: vi.fn(() => Promise.resolve(subscription)),
-    subscribe: vi.fn(() => {
-      subscription = makeSubscription();
-      return Promise.resolve(subscription);
-    }),
-  };
-  const registration = { pushManager };
-  Object.defineProperty(navigator, 'serviceWorker', {
-    configurable: true,
-    value: { ready: Promise.resolve(registration), getRegistration: () => Promise.resolve(registration) },
-  });
-  vi.stubGlobal('PushManager', vi.fn());
-  const requestPermission = vi.fn(() => Promise.resolve(permission));
-  vi.stubGlobal('Notification', { permission: 'default', requestPermission });
-  return { pushManager, requestPermission, current: () => subscription };
-}
-
-/** Profile preferences and devices that keep what was saved, like the real server. */
-function notificationApi(initial: { notify_push?: boolean; devices?: string[] } = {}) {
-  const profile: Row = { notify_push: true, notify_email_confirmation: true, reminder_minutes: 30, ...initial };
-  let devices = (initial.devices ?? []).map((endpoint) => ({ endpoint }));
-  const calls = { patches: [] as Row[], rpc: [] as Row[], deleted: [] as string[] };
-  server.use(
-    http.get('*/rest/v1/profiles', () => HttpResponse.json(profile)),
-    http.patch('*/rest/v1/profiles', async ({ request }) => {
-      const patch = (await request.json()) as Row;
-      calls.patches.push(patch);
-      Object.assign(profile, patch);
-      return new HttpResponse(null, { status: 204 });
-    }),
-    http.get('*/rest/v1/push_subscriptions', () => HttpResponse.json(devices)),
-    http.delete('*/rest/v1/push_subscriptions', ({ request }) => {
-      const endpoint = new URL(request.url).searchParams.get('endpoint')?.replace('eq.', '') ?? '';
-      calls.deleted.push(endpoint);
-      devices = devices.filter((d) => d.endpoint !== endpoint);
-      return new HttpResponse(null, { status: 204 });
-    }),
-    http.post('*/rest/v1/rpc/save_push_subscription', async ({ request }) => {
-      const body = (await request.json()) as Row;
-      calls.rpc.push(body);
-      devices = [...devices, { endpoint: String(body.p_endpoint) }];
-      return HttpResponse.json(null);
-    }),
-  );
-  return calls;
-}
 
 async function notificationsRegion() {
   renderApp('/profile');

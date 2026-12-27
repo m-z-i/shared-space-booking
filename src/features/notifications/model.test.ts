@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { base64UrlToBytes, isIosDevice, isReminderMinutes, pushAvailability, type BrowserPushInfo } from './model';
+import {
+  base64UrlToBytes,
+  isIosDevice,
+  isReminderMinutes,
+  pushAvailability,
+  pushOptIn,
+  type BrowserPushInfo,
+} from './model';
 
 const browser: BrowserPushInfo = {
   serviceWorker: true,
@@ -36,5 +43,24 @@ describe('notifications model', () => {
   it('[FR-NOTIF-006] reminder lead times are 15, 30 or 60 minutes', () => {
     expect([15, 30, 60].every(isReminderMinutes)).toBe(true);
     expect(isReminderMinutes(45)).toBe(false);
+  });
+
+  it('[FR-NOTIF-005] the installed app asks once on its first launch', () => {
+    const installed = { ...browser, standalone: true };
+    const fresh = { asked: false, notifyPush: true, thisDevice: false };
+    expect(pushOptIn(installed, fresh)).toBe('prompt');
+    expect(pushOptIn(installed, { ...fresh, asked: true })).toBeNull();
+    expect(pushOptIn(browser, fresh)).toBeNull();
+    expect(pushOptIn({ ...installed, permission: 'denied' }, fresh)).toBeNull();
+    expect(pushOptIn({ ...installed, vapidKey: undefined }, fresh)).toBeNull();
+    expect(pushOptIn(installed, { ...fresh, thisDevice: true })).toBeNull();
+  });
+
+  it('[FR-NOTIF-005] a re-installed app subscribes again silently while push stays on', () => {
+    const granted = { ...browser, standalone: true, permission: 'granted' as const };
+    expect(pushOptIn(granted, { asked: true, notifyPush: true, thisDevice: false })).toBe('resubscribe');
+    expect(pushOptIn(granted, { asked: false, notifyPush: true, thisDevice: false })).toBe('resubscribe');
+    expect(pushOptIn(granted, { asked: false, notifyPush: false, thisDevice: false })).toBeNull();
+    expect(pushOptIn(granted, { asked: false, notifyPush: true, thisDevice: true })).toBeNull();
   });
 });

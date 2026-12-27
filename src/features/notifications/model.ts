@@ -31,6 +31,22 @@ export function pushAvailability(info: BrowserPushInfo): PushAvailability {
   return info.permission === 'denied' ? 'blocked' : 'ready';
 }
 
+/**
+ * Push after installing the app (FR-NOTIF-005), only in the installed app and when this device
+ * does not receive push yet:
+ * - `prompt`: first launch, permission not decided and not asked before → "Turn on" / "Not now";
+ * - `resubscribe`: permission already granted (re-install) and push still on → subscribe silently.
+ * A user who turned push off is never subscribed again without their tap.
+ */
+export function pushOptIn(
+  info: BrowserPushInfo,
+  state: { asked: boolean; notifyPush: boolean; thisDevice: boolean },
+): 'prompt' | 'resubscribe' | null {
+  if (!info.standalone || state.thisDevice || pushAvailability(info) !== 'ready') return null;
+  if (info.permission === 'granted') return state.notifyPush ? 'resubscribe' : null;
+  return state.asked ? null : 'prompt';
+}
+
 /** iPhone, iPod and iPad (iPadOS reports itself as a Mac with touch). */
 export function isIosDevice(userAgent: string, maxTouchPoints: number): boolean {
   return /iPad|iPhone|iPod/.test(userAgent) || (userAgent.includes('Macintosh') && maxTouchPoints > 1);

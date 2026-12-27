@@ -52,8 +52,18 @@ user's access is removed. Also when an admin transfers reservations to the user 
 | Implemented | Must     | MVP     |
 
 The user enables push from the profile (permission requested only on explicit action). Multiple
-devices per user are supported. Expired subscriptions (HTTP 404/410 from the push service) are
-deleted automatically. On iOS the app explains that push requires "Add to Home Screen" (iOS 16.4+).
+devices per user are supported.
+
+- On the first launch of the installed app (`display-mode: standalone`, or `navigator.standalone` on
+  iOS), on the home screen, while this device has no push subscription and permission is not yet
+  decided, a one-time dialog offers "Turn on" / "Not now". "Turn on" asks for permission and
+  subscribes the device; "Not now" or closing it means it is not shown again on this device.
+- When the installed app finds permission already granted (re-install) and push still on in the
+  preferences (FR-NOTIF-006), it subscribes the device silently. A user who turned push off is never
+  subscribed again without their tap.
+- In a browser tab nothing is prompted; the profile switch (and the install popup, FR-PWA-005) apply.
+  Expired subscriptions (HTTP 404/410 from the push service) are
+  deleted automatically. On iOS the app explains that push requires "Add to Home Screen" (iOS 16.4+).
 
 ### FR-NOTIF-006 – Notification preferences
 
