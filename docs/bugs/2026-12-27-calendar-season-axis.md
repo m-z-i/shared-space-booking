@@ -79,7 +79,7 @@ Reported by the owner; branch `mzi/bugfix-calendar-season-axis`. Source of truth
   `2026-12-27-ui-polish.md`.
 - Actual: status text at full contrast.
 - Area: `src/features/booking/components/ResourceDayCard.tsx`.
-- Status: open
+- Status: fixed
 
 ## 7. Day bar hour axis
 

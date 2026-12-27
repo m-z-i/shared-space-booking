@@ -19,8 +19,8 @@ type Props = {
 /** One resource with its status line and day bar; opens the booking panel (FR-BOOK-001). */
 export function ResourceDayCard({ resource, resourceDay, day, axis, now, selected }: Props) {
   const { t, i18n } = useTranslation('booking');
-  // Out of season (BR-020): still opens the panel, but looks dimmed. The status text keeps full
-  // contrast so the reason stays readable (NFR-A11Y-001).
+  // Out of season (BR-020): still opens the panel, but looks dimmed. The status text uses the muted
+  // text colour instead of opacity, so it stays at AA contrast (NFR-A11Y-001).
   const dimmed = resourceDay.status.kind === 'outOfSeason';
   return (
     <Link
@@ -35,7 +35,9 @@ export function ResourceDayCard({ resource, resourceDay, day, axis, now, selecte
       <h3 className={cn('truncate font-semibold', dimmed && 'opacity-60')}>
         {localizedText(resource.name, i18n.language)}
       </h3>
-      <span className="text-right text-sm">{statusText(t, resourceDay.status, i18n.language)}</span>
+      <span className={cn('text-right text-sm', dimmed && 'text-muted-foreground')}>
+        {statusText(t, resourceDay.status, i18n.language)}
+      </span>
       {resourceDay.window ? (
         <DayBar
           segments={resourceDay.segments}

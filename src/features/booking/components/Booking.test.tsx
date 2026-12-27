@@ -83,6 +83,13 @@ describe('home and booking', () => {
 
     const pool = await screen.findByRole('link', { name: /Swimming pool/ });
     expect(pool).toHaveAttribute('data-dimmed');
+    // The status line is dimmed too, with the AA-contrast muted colour rather than opacity.
+    const status = within(pool).getByText('Out of season');
+    expect(status).toHaveClass('text-muted-foreground');
+    expect(status.className).not.toMatch(/opacity/);
+    expect(within(screen.getByRole('link', { name: /Treadmill 1/ })).getByText(/Free until/)).not.toHaveClass(
+      'text-muted-foreground',
+    );
     expect(pool).toHaveAttribute('href', expect.stringMatching(/^\/book\//) as string);
     expect(screen.getByRole('link', { name: /Treadmill 1/ })).not.toHaveAttribute('data-dimmed');
   });
