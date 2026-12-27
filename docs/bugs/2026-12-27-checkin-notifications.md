@@ -23,7 +23,7 @@ Owner decisions that span several bugs:
 - Actual: status `booked`; check-in prompt pushed immediately.
 - Area: `public.quick_start()` (`20261222000200_quick_start_extend.sql`), check-in prompt enqueue
   (`enqueue_reservation_notifications`, notification-preference trigger), pgTAP, requirement docs.
-- Status: open
+- Status: fixed
 
 ## 2. Reminder default 60 min and e-mail fallback without a push device
 

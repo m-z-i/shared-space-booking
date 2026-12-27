@@ -1,7 +1,7 @@
 -- Quick start and extend reservation
 -- Requirements: FR-BOOK-009, FR-BOOK-010, FR-BOOK-006, BR-021, BR-022, BR-023, BR-024
 begin;
-select plan(24);
+select plan(26);
 
 -- "Now" must be bookable whenever the suite runs: use a fixed-offset timezone in which the local
 -- time is between 12:00 and 13:00, and test resources that are open around the clock.
@@ -54,10 +54,23 @@ select lives_ok(
 select results_eq(
   $$ select lower(period), upper(period) - lower(period), status::text
        from public.reservations where user_id = auth.uid() $$,
-  $$ values (tests.step_now(), interval '30 minutes', 'booked') $$,
+  $$ values (tests.step_now(), interval '30 minutes', 'checked_in') $$,
   '[BR-022] quick start begins at the current 5-minute step and lasts the chosen duration'
 );
+select isnt(
+  (select checked_in_at from public.reservations where user_id = auth.uid()),
+  null,
+  '[FR-BOOK-009] a quick start is checked in at once'
+);
 select tests.clear_authentication();
+-- Checked as the test owner: the outbox is not readable by tenants.
+select is(
+  (select count(*)::integer from public.notification_outbox o join public.reservations r on r.id = o.reservation_id
+    where r.user_id = tests.user_id('qs1@example.com') and o.template in ('checkin_prompt', 'reminder')
+      and o.status = 'pending'),
+  0,
+  '[FR-NOTIF-003] a quick start queues no check-in prompt or reminder'
+);
 
 select tests.authenticate_as('qs2@example.com');
 select throws_ok(

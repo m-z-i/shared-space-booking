@@ -31,7 +31,8 @@ are sent; users who want calendar alarms export the reservation to their calenda
 | Implemented | Must     | MVP     |
 
 In-app and optional push prompt at the start of every reservation: "Your {resource} reservation
-started – tap to check in". Check-in remains optional (FR-CHK-002).
+started – tap to check in". Check-in remains optional (FR-CHK-002). A quick start (FR-BOOK-009) is
+checked in at once and gets no prompt.
 
 ### FR-NOTIF-004 – Cancellation / release notices
 
