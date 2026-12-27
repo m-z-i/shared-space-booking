@@ -239,6 +239,7 @@
     "leadHint": "Las reservas empiezan al menos estos minutos después, p. ej. para calentar la sauna.",
     "leadMinutes": "Antelación mínima (minutos)",
     "maxMinutes": "Reserva más larga (minutos)",
+    "midnightHint": "Un cierre a las 00:00 significa medianoche (fin del día).",
     "minMinutes": "Reserva más corta (minutos)",
     "modes": {
       "exclusive": "Una reserva a la vez",
@@ -255,13 +256,13 @@
     "otherLanguages": "Otros idiomas y descripciones",
     "sameHours": "El mismo horario todos los días",
     "saved": "Guardado. Las reglas nuevas solo se aplican a las reservas nuevas.",
+    "seasonal": "De temporada",
     "seasonEndDay": "Último día",
     "seasonEndMonth": "Último mes",
     "seasonHint": "Ambos días incluidos, cada año.",
     "seasonOn": "Reservable solo en temporada",
     "seasonStartDay": "Primer día",
     "seasonStartMonth": "Primer mes",
-    "seasonal": "De temporada",
     "sections": {
       "basics": "Datos básicos",
       "hours": "Horario",

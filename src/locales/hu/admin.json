@@ -239,6 +239,7 @@
     "leadHint": "A foglalás legalább ennyi perccel később kezdődhet, például a szauna felfűtése miatt.",
     "leadMinutes": "Legkésőbb ennyi perccel előtte",
     "maxMinutes": "Leghosszabb (perc)",
+    "midnightHint": "A 00:00 zárás éjfélt jelent (a nap vége).",
     "minMinutes": "Legrövidebb (perc)",
     "modes": {
       "exclusive": "Egyszerre egy foglalás",
@@ -255,13 +256,13 @@
     "otherLanguages": "Más nyelvek és leírások",
     "sameHours": "Minden nap ugyanaz",
     "saved": "Elmentve. Az új szabályok csak az új foglalásokra érvényesek.",
+    "seasonal": "Szezonális",
     "seasonEndDay": "Utolsó nap",
     "seasonEndMonth": "Utolsó hónap",
     "seasonHint": "Mindkét nap beleszámít, minden évben.",
     "seasonOn": "Csak szezonban foglalható",
     "seasonStartDay": "Első nap",
     "seasonStartMonth": "Első hónap",
-    "seasonal": "Szezonális",
     "sections": {
       "basics": "Alapadatok",
       "hours": "Nyitvatartás",

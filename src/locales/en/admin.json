@@ -239,6 +239,7 @@
     "leadHint": "Bookings must start at least this many minutes later, e.g. to heat up the sauna.",
     "leadMinutes": "Lead time (minutes)",
     "maxMinutes": "Longest booking (minutes)",
+    "midnightHint": "A closing time of 00:00 means midnight (end of the day).",
     "minMinutes": "Shortest booking (minutes)",
     "modes": {
       "exclusive": "One booking at a time",
@@ -255,13 +256,13 @@
     "otherLanguages": "Other languages and descriptions",
     "sameHours": "Same hours every day",
     "saved": "Saved. New rules apply to new bookings only.",
+    "seasonal": "Seasonal",
     "seasonEndDay": "Last day",
     "seasonEndMonth": "Last month",
     "seasonHint": "Both days included, every year.",
     "seasonOn": "Bookable only in season",
     "seasonStartDay": "First day",
     "seasonStartMonth": "First month",
-    "seasonal": "Seasonal",
     "sections": {
       "basics": "Basics",
       "hours": "Opening hours",

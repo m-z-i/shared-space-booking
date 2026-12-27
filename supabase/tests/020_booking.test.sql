@@ -1,7 +1,7 @@
 -- Booking rules
 -- Requirements: FR-BOOK-002, FR-BOOK-004, BR-002..BR-009, BR-013..BR-015
 begin;
-select plan(21);
+select plan(22);
 
 -- Make limits roomy for this file; individual limits are tested explicitly below.
 update public.settings set max_future_bookings = 10, max_per_resource_per_day = 1 where id;
@@ -47,8 +47,14 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$ select public.create_reservation(tests.resource_id('sauna'), tests.local_ts(2, '10:00'), tests.local_ts(2, '11:30')) $$,
+  $$ select public.create_reservation(tests.resource_id('sauna'), tests.local_ts(2, '05:00'), tests.local_ts(2, '06:30')) $$,
   'SSB05', null, '[BR-004] booking outside opening hours is rejected'
+);
+
+-- The relax room closes at midnight (06:00-24:00): a booking may end at 00:00 of the next day.
+select lives_ok(
+  $$ select public.create_reservation(tests.resource_id('relax-room'), tests.local_ts(3, '23:00'), tests.local_ts(4, '00:00')) $$,
+  '[BR-004] a booking may end at a midnight closing time'
 );
 
 select throws_ok(

@@ -39,6 +39,13 @@ describe('resource admin model', () => {
     );
   });
 
+  it('[BR-004] a midnight closing is entered as 00:00 and stored as 24:00', () => {
+    const form = formFromResource({ ...sauna, active: true }, weekdays('06:00', '24:00'));
+    expect(form.hours[0]).toEqual({ open: true, opens: '06:00', closes: '00:00' });
+    expect(hoursFromForm(form)[0]).toEqual({ iso_weekday: 1, opens_at: '06:00', closes_at: '24:00' });
+    expect(resourceSchema.safeParse({ ...form, key: 'sauna' }).success).toBe(true);
+  });
+
   it('[BR-014] exclusive resources always have 1 place; an empty shared capacity is unlimited', () => {
     const exclusive = { ...newResourceForm(), bookingMode: 'exclusive' as const, capacity: '7' };
     const unlimited = { ...formFromResource({ ...gym, active: true }, []), capacity: '' };
