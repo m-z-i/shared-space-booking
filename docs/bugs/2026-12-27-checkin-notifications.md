@@ -67,3 +67,17 @@ Owner decisions that span several bugs:
 - Actual: the `checkin_prompt` push row is dropped; no prompt outside the app.
 - Area: `chooseDelivery()` in `dispatch.ts`, check-in e-mail template (5 locales), FR-NOTIF-003, matrix.
 - Status: open
+
+## 5. No "Install app" button on the profile page on phones
+
+- Requirement: FR-PWA-005
+- Owner decision: requirement change – new acceptance criterion for an install button on the profile page.
+- Steps: phone browser (not installed) → Profile → account button section.
+- Expected: "Install app" button at the top of the section (outline style), shown only when the
+  install popup could work (phone, not standalone, browser install prompt available or iPhone
+  Safari). Android opens the browser's install dialog; iPhone opens the Share → Add to Home Screen
+  → Add steps. Not limited by BR-025; closing it does not count as a popup dismissal.
+- Actual: no install option on the profile page; only the popup (from the second visit, BR-025 limits).
+- Area: `ProfilePage.tsx`, reuse `installKind()` / `InstallPopup` from `src/features/install/`,
+  i18n (5 locales), FR-PWA-005, component tests.
+- Status: open
