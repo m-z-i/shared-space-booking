@@ -7,13 +7,16 @@ Legend: ● always · ○ if enabled in user preferences (default in brackets) �
 | Reservation created      | user books                                         |   ●    |   –    |  ○ (on) + `.ics`  | FR-NOTIF-001 |
 | Reminder                 | start − reminder_minutes                           |   –    | ○ (on) |         –         | FR-NOTIF-002 |
 | Check-in prompt          | start of every reservation                         |   ●    | ○ (on) |         –         | FR-NOTIF-003 |
-| Reservation extended     | user extends own reservation                       |   ●    |   –    |         –         | FR-BOOK-010  |
-| Reservation modified     | user moves or shortens own reservation             |   ●    |   –    |         –         | FR-BOOK-005  |
+| Reservation extended     | user extends own reservation                       |   ●    |   –    |  ○ (on) + `.ics`  | FR-BOOK-010  |
+| Reservation modified     | user moves or shortens own reservation             |   ●    |   –    |  ○ (on) + `.ics`  | FR-BOOK-005  |
 | Cancelled by user        | user cancels                                       |   ●    |   –    |         –         | FR-BOOK-004  |
 | Waitlist offer           | capacity frees up for the first waiting entry      |   ●    | ○ (on) | only without push | FR-NOTIF-008 |
 | Cancelled by admin       | admin cancels / resource deactivated / maintenance |   ●    |   ●    |         ●         | FR-NOTIF-004 |
 | Reservations transferred | admin transfers them to this user                  |   ●    |   ●    |         ●         | FR-WL-006    |
 | Access removed           | whitelist entry deactivated                        |   –    |   –    |         ●         | FR-WL-001    |
+
+The e-mail after a modification or extension is the booking confirmation of the change
+(FR-NOTIF-001): same preference, its `.ics` updates the existing calendar event (FR-BOOK-006).
 
 "●" e-mails are **critical** and are never replaced by push when the e-mail budget is exhausted;
 they are deferred instead (FR-NOTIF-007).

@@ -112,11 +112,13 @@ begin
   );
 
   begin
-    update public.reservations set period = v_range where id = v_row.id returning * into v_row;
+    update public.reservations set period = v_range, calendar_sequence = calendar_sequence + 1
+     where id = v_row.id returning * into v_row;
   exception when exclusion_violation then
     raise exception using errcode = 'SSB10', message = 'slot_taken';
   end;
 
+  perform public.enqueue_reservation_update(v_row.id);
   return v_row;
 end;
 $$;

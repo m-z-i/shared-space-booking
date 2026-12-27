@@ -155,7 +155,8 @@ begin
   );
 
   begin
-    update public.reservations set period = v_range where id = v_row.id returning * into v_row;
+    update public.reservations set period = v_range, calendar_sequence = calendar_sequence + 1
+     where id = v_row.id returning * into v_row;
   exception when exclusion_violation then
     raise exception using errcode = 'SSB10', message = 'slot_taken';
   end;
@@ -166,6 +167,7 @@ begin
      and o.template in ('reminder', 'checkin_prompt')
      and o.status in ('pending', 'cancelled');
   perform public.enqueue_reservation_notifications(v_row.id);
+  perform public.enqueue_reservation_update(v_row.id);
 
   perform public.offer_waitlist(v_row.resource_id);
   return v_row;

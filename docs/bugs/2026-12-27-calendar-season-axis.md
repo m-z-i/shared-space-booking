@@ -16,7 +16,7 @@ Reported by the owner; branch `mzi/bugfix-calendar-season-axis`. Source of truth
 - Area: `modify_reservation()` / `extend_reservation()` enqueue no e-mail; `dispatch-notifications`
   attaches `.ics` only to `booking_confirmation`; `icsEvent()` has no `SEQUENCE`; new template in
   all 5 locales.
-- Status: open
+- Status: fixed
 
 ## 2. Extend offered on reservations that have not started
 

@@ -203,6 +203,7 @@ export function ReservationActions({ reservation, resource, name, hours, setting
                 title={name}
                 start={reservation.start}
                 end={reservation.end}
+                sequence={reservation.calendarSequence}
               />
               <DialogClose asChild>
                 <Button type="button" variant="ghost" size="lg">

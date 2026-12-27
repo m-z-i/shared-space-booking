@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chooseDelivery, parsePgRange, pushPayload, pushUrl, waitlistOfferVars } from './dispatch.ts';
-import { render } from './messages.ts';
+import { icsEvent, render } from './messages.ts';
 
 const row = { channel: 'email' as const, critical: false, template: 'booking_confirmation', pushDevices: 1 };
 
@@ -80,5 +80,24 @@ describe('notification dispatcher', () => {
     expect(pushPayload('access_removed', { title: 'T', body: 'B' }, { rowId: 7, reservationId: null }).tag).toBe(
       'access_removed:7',
     );
+  });
+
+  it('[FR-BOOK-010] the calendar update e-mail attaches the same UID with the new SEQUENCE', () => {
+    const start = new Date('2026-12-24T16:00:00Z');
+    const end = new Date('2026-12-24T17:30:00Z');
+    const first = icsEvent({ uid: 'r1', start, end, summary: 'Sauna' }).split('\r\n');
+    const update = icsEvent({ uid: 'r1', start, end, summary: 'Sauna', sequence: 3 }).split('\r\n');
+    expect(first).toContain('SEQUENCE:0');
+    expect(update).toContain('UID:r1@shared-space-booking');
+    expect(update).toContain('SEQUENCE:3');
+    expect(update).toContain('DTEND:20261224T173000Z');
+  });
+
+  it('[FR-BOOK-005] the calendar update e-mail exists in every language', () => {
+    for (const locale of ['hu', 'en', 'de', 'fr', 'es'] as const) {
+      const message = render('booking_updated', locale, { resource: 'Sauna', time: '24 Dec 17:00–18:30' });
+      expect(message.subject).toContain('Sauna');
+      expect(message.body).toContain('24 Dec 17:00–18:30');
+    }
   });
 });

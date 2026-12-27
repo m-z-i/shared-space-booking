@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { calendarUid, googleCalendarUrl, icsFile } from '../model';
 
-type Props = { reservationId: string; title: string; start: Date; end: Date };
+type Props = { reservationId: string; title: string; start: Date; end: Date; sequence?: number | undefined };
 
 /** "Add to Google Calendar" link and an `.ics` download for Apple and other calendars (FR-BOOK-006). */
-export function CalendarButtons({ reservationId, title, start, end }: Props) {
+export function CalendarButtons({ reservationId, title, start, end, sequence }: Props) {
   const { t } = useTranslation('reservations');
 
   const downloadIcs = () => {
-    const ics = icsFile({ uid: calendarUid(reservationId), title, start, end }, new Date());
+    const ics = icsFile({ uid: calendarUid(reservationId), title, start, end, sequence: sequence ?? 0 }, new Date());
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;

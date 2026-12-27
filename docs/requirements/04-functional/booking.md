@@ -109,6 +109,8 @@ FR-BOOK-010; ending a running reservation early is FR-CHK-004.
 - Given a running, completed or cancelled reservation, or another tenant's reservation, then it
   cannot be modified.
 - Given a modified reservation, then reminders follow the new start time.
+- Given a modified reservation and e-mail confirmations on (FR-NOTIF-006), then an e-mail with the
+  updated `.ics` (same `UID`, higher `SEQUENCE`) is sent so the calendar event moves (FR-NOTIF-001).
 
 ### FR-BOOK-006 – Export to calendar (Google & Apple)
 
@@ -126,7 +128,8 @@ reminders (FR-NOTIF-002).
 - Given an upcoming reservation, when the user taps "Add to Google Calendar", then Google Calendar
   opens with title (resource name in the user's language), start, end and the complex timezone pre-filled.
 - Given an upcoming reservation, when the user taps "Add to Apple Calendar", then a valid
-  iCalendar (RFC 5545) file with a stable `UID` per reservation is downloaded/opened.
+  iCalendar (RFC 5545) file with a stable `UID` per reservation is downloaded/opened; its `SEQUENCE`
+  grows with every modification or extension, so calendars update the existing event.
 - Exported events contain no other residents' personal data.
 
 ### FR-BOOK-007 – Quick rebook
@@ -254,7 +257,9 @@ The extension is applied atomically by a database function (RPC), like every res
 - An extension does not count as a new reservation for BR-006 and BR-007.
 - Given another tenant's reservation, a completed or cancelled reservation, then it cannot be extended.
 - Given an extended reservation, then its calendar export (FR-BOOK-006) shows the new end with the
-  same `UID`, and reminders are unaffected.
+  same `UID` and a higher `SEQUENCE`, and reminders are unaffected.
+- Given an extended reservation and e-mail confirmations on (FR-NOTIF-006), then an e-mail with the
+  updated `.ics` is sent (FR-NOTIF-001).
 
 **Notes / links:** BR-023; OQ-021 resolved (capped at max duration). Moving or shortening a reservation stays in FR-BOOK-005.
 
