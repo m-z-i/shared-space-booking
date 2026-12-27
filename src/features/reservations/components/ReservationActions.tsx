@@ -1,3 +1,4 @@
+import { CalendarPlus } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -73,7 +74,7 @@ export function ReservationActions({ reservation, resource, name, hours, setting
       type="button"
       variant={variant}
       disabled={kind !== 'calendar' && !online}
-      className={cn(compact && 'flex-1')}
+      className={cn(compact && 'flex-1 basis-24')}
       aria-label={compact ? undefined : t('reservations:actionFor', { action: label, resource: name })}
       onClick={() => setDialog(kind)}
     >
@@ -83,14 +84,14 @@ export function ReservationActions({ reservation, resource, name, hours, setting
 
   return (
     <>
-      <div ref={actions} className={cn('flex gap-2', compact ? 'w-full' : 'flex-wrap')}>
+      <div ref={actions} className={cn('flex flex-wrap gap-2', compact && 'w-full')}>
         {isRunning ? (
           <>
             {reservation.status === 'booked' ? (
               <Button
                 type="button"
                 data-check-in
-                className={cn(compact && 'flex-1')}
+                className={cn(compact && 'flex-1 basis-24')}
                 aria-label={
                   compact
                     ? undefined
@@ -117,11 +118,24 @@ export function ReservationActions({ reservation, resource, name, hours, setting
           <>
             {resource ? action('modify', t('reservations:actions.modify')) : null}
             {resource ? action('extend', t('reservations:actions.extend')) : null}
-            {action('calendar', t('reservations:actions.calendar'))}
             {action('cancel', t('reservations:actions.cancel'), 'destructive')}
           </>
         )}
       </div>
+      {isRunning ? null : (
+        // Icon button in the card's top-right corner; the card is `relative` (FR-BOOK-006).
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="absolute top-1.5 right-1.5 text-primary"
+          aria-label={t('reservations:actionFor', { action: t('reservations:actions.calendar'), resource: name })}
+          title={t('reservations:actions.calendar')}
+          onClick={() => setDialog('calendar')}
+        >
+          <CalendarPlus aria-hidden className="size-5" />
+        </Button>
+      )}
       {checkIn.isError ? <FormAlert>{t(rpcErrorKey(checkIn.error))}</FormAlert> : null}
 
       <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>

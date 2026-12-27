@@ -101,4 +101,22 @@ describe('route guards and navigation', () => {
     expect(screen.getByText('The app never asks for or stores your location.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/privacy');
   });
+
+  it('[FR-AUTH-008] the terms of use are public and linked in the footer', async () => {
+    const { router } = renderApp('/terms');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Terms of use' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Fair use' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
+    expect(router.state.location.pathname).toBe('/terms');
+  });
+
+  it('[FR-PWA-004] a link to one reservation opens it highlighted on My reservations', async () => {
+    signInAs();
+    const id = '22222222-2222-4222-8222-222222222201';
+    const { router } = renderApp(`/reservations/${id}`);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/reservations'));
+    expect(router.state.location.search).toEqual({ highlight: id });
+  });
 });

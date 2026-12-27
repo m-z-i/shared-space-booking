@@ -3,6 +3,7 @@ import {
   calendarUid,
   googleCalendarUrl,
   icsFile,
+  parseReservationsSearch,
   pastState,
   rebookShortcuts,
   splitReservations,
@@ -128,5 +129,17 @@ describe('rebookShortcuts', () => {
       reservation('2026-12-02T09:00:00Z', '2026-12-02T10:00:00Z'),
     ];
     expect(rebookShortcuts(list, active, 2).map((s) => s.startMinutes)).toEqual([9 * 60, 10 * 60]);
+  });
+});
+
+describe('notification links', () => {
+  it('[FR-PWA-004] [FR-NOTIF-008] keeps only UUIDs of the reservation or offer to highlight', () => {
+    const id = '20000000-0000-4000-8000-000000000001';
+    expect(parseReservationsSearch({ highlight: id, offer: id, checkin: id })).toEqual({
+      highlight: id,
+      offer: id,
+      checkin: id,
+    });
+    expect(parseReservationsSearch({ highlight: '<script>', offer: 7 })).toEqual({});
   });
 });
