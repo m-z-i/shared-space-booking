@@ -11,6 +11,7 @@ import { accountQuery, completeOAuthSignIn, getSession, signOutRevoked } from '@
 import { needsWelcome, parseLoginReason, type Account } from '@/features/auth/model';
 import { parseBookingPrefill, type BookingPrefill } from '@/features/booking/prefill';
 import { parseReservationsSearch, type ReservationsSearch } from '@/features/reservations/model';
+import { loadLegalNamespace } from '@/i18n';
 import { restoreOfflineData } from '@/lib/offline-cache';
 import { supabase } from '@/lib/supabase';
 import { AppShell } from './layout/AppShell';
@@ -107,24 +108,28 @@ const welcomeRoute = createRoute({
 const privacyRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/privacy',
+  loader: loadLegalNamespace,
   component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'PrivacyPage'),
 });
 
 const dataDeletionRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/data-deletion',
+  loader: loadLegalNamespace,
   component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'DataDeletionPage'),
 });
 
 const imprintRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/imprint',
+  loader: loadLegalNamespace,
   component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'ImprintPage'),
 });
 
 const termsRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/terms',
+  loader: loadLegalNamespace,
   component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'TermsPage'),
 });
 

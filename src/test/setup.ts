@@ -12,6 +12,7 @@ Element.prototype.scrollIntoView = () => undefined;
 beforeAll(async () => {
   server.listen({ onUnhandledFrame: 'error' });
   await i18n.changeLanguage('en');
+  await i18n.loadNamespaces('legal');
 });
 
 afterEach(() => {

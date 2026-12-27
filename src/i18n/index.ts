@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import i18n, { type BackendModule } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 import type enAdmin from '@/locales/en/admin.json';
@@ -40,7 +40,36 @@ export function buildResources(modules: Record<string, LocaleModule>) {
   return resources;
 }
 
-const modules = import.meta.glob<LocaleModule>('../locales/*/*.json', { eager: true });
+/**
+ * Namespaces loaded on first use instead of being bundled into the initial JS (NFR-PERF-002):
+ * the legal texts are long, exist in five languages and are only needed on the legal pages.
+ */
+export const LAZY_NAMESPACES = ['legal'] as const;
+
+const modules = import.meta.glob<LocaleModule>(['../locales/*/*.json', '!../locales/*/legal.json'], { eager: true });
+const lazyModules = import.meta.glob<LocaleModule>('../locales/*/legal.json');
+
+/** i18next backend that serves only the lazy namespaces, each from its own chunk. */
+const lazyBackend: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read(lng, ns, callback) {
+    const load = lazyModules[`../locales/${lng}/${ns}.json`];
+    if (!load) {
+      callback(null, {});
+      return;
+    }
+    load().then(
+      (mod) => callback(null, mod.default),
+      (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), false),
+    );
+  },
+};
+
+/** Load the lazy legal namespace, e.g. in a route loader before a legal page renders. */
+export function loadLegalNamespace() {
+  return i18n.loadNamespaces('legal');
+}
 
 export function isSupportedLanguage(value: string | undefined): value is Language {
   return SUPPORTED_LANGUAGES.includes(value as Language);
@@ -48,6 +77,7 @@ export function isSupportedLanguage(value: string | undefined): value is Languag
 
 void i18n
   .use(LanguageDetector)
+  .use(lazyBackend)
   .use(initReactI18next)
   .init({
     resources: buildResources(modules),
@@ -55,7 +85,8 @@ void i18n
     supportedLngs: SUPPORTED_LANGUAGES,
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
-    ns: NAMESPACES,
+    ns: NAMESPACES.filter((ns) => !(LAZY_NAMESPACES as readonly string[]).includes(ns)),
+    partialBundledLanguages: true,
     defaultNS: 'common',
     interpolation: { escapeValue: false },
     detection: {
