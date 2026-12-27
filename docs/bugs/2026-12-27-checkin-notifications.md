@@ -37,7 +37,7 @@ Owner decisions that span several bugs:
 - Area: `profiles.reminder_minutes` default; `chooseDelivery()` in `supabase/functions/_shared/dispatch.ts`;
   reminder e-mail template (5 locales); client fallback in `src/features/notifications/api.ts`, MSW mock;
   docs (FR-NOTIF-002, FR-NOTIF-007, matrix, new ADR, capacity table).
-- Status: open
+- Status: fixed
 
 ## 3. Push not turned on after installing the app
 

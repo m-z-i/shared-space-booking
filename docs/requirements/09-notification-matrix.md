@@ -5,7 +5,7 @@ Legend: ● always · ○ if enabled in user preferences (default in brackets) �
 | Event                    | Trigger                                            | In-app |  Push  |      E-mail       | Req          |
 | ------------------------ | -------------------------------------------------- | :----: | :----: | :---------------: | ------------ |
 | Reservation created      | user books                                         |   ●    |   –    |  ○ (on) + `.ics`  | FR-NOTIF-001 |
-| Reminder                 | start − reminder_minutes                           |   –    | ○ (on) |         –         | FR-NOTIF-002 |
+| Reminder                 | start − reminder_minutes                           |   –    | ○ (on) | only without push | FR-NOTIF-002 |
 | Check-in prompt          | start of every reservation except quick starts     |   ●    | ○ (on) |         –         | FR-NOTIF-003 |
 | Reservation extended     | user extends own reservation                       |   ●    |   –    |  ○ (on) + `.ics`  | FR-BOOK-010  |
 | Reservation modified     | user moves or shortens own reservation             |   ●    |   –    |  ○ (on) + `.ics`  | FR-BOOK-005  |
@@ -19,6 +19,8 @@ The e-mail after a modification or extension is the booking confirmation of the 
 (FR-NOTIF-001): same preference, its `.ics` updates the existing calendar event (FR-BOOK-006).
 
 "●" e-mails are **critical** and are never replaced by push when the e-mail budget is exhausted;
-they are deferred instead (FR-NOTIF-007).
+they are deferred instead (FR-NOTIF-007). "only without push" e-mails go out when the user has push
+on in the preferences but no registered push device; they are non-critical and respect the reserve
+of FR-NOTIF-007 (ADR-0015).
 
 All texts exist in hu, en, de, fr, es and are rendered in the recipient's `profiles.locale`.

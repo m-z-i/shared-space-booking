@@ -33,7 +33,7 @@ export async function fetchNotificationSettings(userId: string): Promise<Notific
   return {
     notifyPush: profile.data.notify_push,
     notifyEmailConfirmation: profile.data.notify_email_confirmation,
-    reminderMinutes: isReminderMinutes(profile.data.reminder_minutes) ? profile.data.reminder_minutes : 30,
+    reminderMinutes: isReminderMinutes(profile.data.reminder_minutes) ? profile.data.reminder_minutes : 60,
     deviceEndpoints: devices.data.map((d) => d.endpoint),
   };
 }

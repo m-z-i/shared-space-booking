@@ -21,8 +21,10 @@ so the calendar updates the existing event. Cancelling one's own reservation sen
 | ----------- | -------- | ------- |
 | Implemented | Must     | MVP     |
 
-Push reminder X minutes before start (user-configurable: 15/30/60, default 30). No e-mail reminders
-are sent; users who want calendar alarms export the reservation to their calendar (FR-BOOK-006).
+Push reminder X minutes before start (user-configurable: 15/30/60, default 60). When push is on in
+the preferences but the user has no registered push device, the reminder is sent by e-mail instead
+(non-critical, FR-NOTIF-007; ADR-0015). With push off, no reminder is sent. A quick start gets no
+reminder (FR-BOOK-009).
 
 ### FR-NOTIF-003 – Check-in prompt
 
@@ -69,8 +71,10 @@ the user's preferred language.
 | Implemented | Must     | MVP     |
 
 E-mails are queued in an outbox table and sent by a worker that respects the daily provider limit
-(configurable, default 280/day to keep headroom). When the budget is exhausted, non-critical e-mails
-fall back to push; critical ones (access removal, admin cancellation) are deferred to the next day.
+(configurable, default 280/day to keep headroom). The last **20** e-mails of the daily budget are
+reserved for critical e-mails: non-critical e-mails are sent only while more than 20 are left
+(ADR-0015). Past that, non-critical e-mails fall back to push or are dropped; critical ones (access
+removal, admin cancellation) are deferred to the next day when the whole budget is used.
 
 ### FR-NOTIF-008 – Waitlist offer
 
