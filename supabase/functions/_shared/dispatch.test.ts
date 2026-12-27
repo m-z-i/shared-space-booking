@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   chooseDelivery,
   EMAIL_CRITICAL_RESERVE,
+  emailLink,
   parsePgRange,
   pushPayload,
   pushUrl,
@@ -41,6 +42,21 @@ describe('notification dispatcher', () => {
     const push = { ...row, channel: 'push' as const, template: 'cancelled_by_admin', emailBudgetLeft: 10 };
     expect(chooseDelivery(push)).toBe('push');
     expect(chooseDelivery({ ...push, pushDevices: 0 })).toBe('drop');
+  });
+
+  it('[FR-NOTIF-003] a check-in prompt without a push device goes by e-mail, within the non-critical budget', () => {
+    const prompt = { ...row, channel: 'push' as const, template: 'checkin_prompt', pushDevices: 0 };
+    expect(chooseDelivery({ ...prompt, emailBudgetLeft: 100 })).toBe('email');
+    expect(chooseDelivery({ ...prompt, emailBudgetLeft: 20 })).toBe('drop');
+    expect(chooseDelivery({ ...prompt, pushDevices: 1, emailBudgetLeft: 100 })).toBe('push');
+  });
+
+  it('[FR-NOTIF-003] the e-mail links to the reservation in the app', () => {
+    const id = '11111111-2222-4333-8444-555555555555';
+    expect(emailLink('https://app.example.com/', 'checkin_prompt', { reservationId: id })).toBe(
+      'https://app.example.com/reservations?highlight=' + id,
+    );
+    expect(emailLink('https://app.example.com', 'access_removed', {})).toBe('https://app.example.com/');
   });
 
   it('[FR-NOTIF-008] a waitlist offer whose devices are gone goes by e-mail', () => {

@@ -66,7 +66,7 @@ Owner decisions that span several bugs:
 - Expected: check-in prompt by e-mail in the user's locale with a link to the reservation.
 - Actual: the `checkin_prompt` push row is dropped; no prompt outside the app.
 - Area: `chooseDelivery()` in `dispatch.ts`, check-in e-mail template (5 locales), FR-NOTIF-003, matrix.
-- Status: open
+- Status: fixed
 
 ## 5. No "Install app" button on the profile page on phones
 

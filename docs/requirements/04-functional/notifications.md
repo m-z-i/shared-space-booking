@@ -33,7 +33,9 @@ reminder (FR-BOOK-009).
 | Implemented | Must     | MVP     |
 
 In-app and optional push prompt at the start of every reservation: "Your {resource} reservation
-started – tap to check in". Check-in remains optional (FR-CHK-002). A quick start (FR-BOOK-009) is
+started – tap to check in". When push is on in the preferences but the user has no registered push
+device, the prompt is sent by e-mail with a link to the reservation (non-critical, FR-NOTIF-007;
+ADR-0015). Check-in remains optional (FR-CHK-002). A quick start (FR-BOOK-009) is
 checked in at once and gets no prompt.
 
 ### FR-NOTIF-004 – Cancellation / release notices

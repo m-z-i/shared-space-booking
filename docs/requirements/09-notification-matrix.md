@@ -6,7 +6,7 @@ Legend: ● always · ○ if enabled in user preferences (default in brackets) �
 | ------------------------ | -------------------------------------------------- | :----: | :----: | :---------------: | ------------ |
 | Reservation created      | user books                                         |   ●    |   –    |  ○ (on) + `.ics`  | FR-NOTIF-001 |
 | Reminder                 | start − reminder_minutes                           |   –    | ○ (on) | only without push | FR-NOTIF-002 |
-| Check-in prompt          | start of every reservation except quick starts     |   ●    | ○ (on) |         –         | FR-NOTIF-003 |
+| Check-in prompt          | start of every reservation except quick starts     |   ●    | ○ (on) | only without push | FR-NOTIF-003 |
 | Reservation extended     | user extends own reservation                       |   ●    |   –    |  ○ (on) + `.ics`  | FR-BOOK-010  |
 | Reservation modified     | user moves or shortens own reservation             |   ●    |   –    |  ○ (on) + `.ics`  | FR-BOOK-005  |
 | Cancelled by user        | user cancels                                       |   ●    |   –    |         –         | FR-BOOK-004  |
