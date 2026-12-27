@@ -21,8 +21,10 @@ so the calendar updates the existing event. Cancelling one's own reservation sen
 | ----------- | -------- | ------- |
 | Implemented | Must     | MVP     |
 
-Push reminder X minutes before start (user-configurable: 15/30/60, default 30). No e-mail reminders
-are sent; users who want calendar alarms export the reservation to their calendar (FR-BOOK-006).
+Push reminder X minutes before start (user-configurable: 15/30/60, default 60). When push is on in
+the preferences but the user has no registered push device, the reminder is sent by e-mail instead
+(non-critical, FR-NOTIF-007; ADR-0015). With push off, no reminder is sent. A quick start gets no
+reminder (FR-BOOK-009).
 
 ### FR-NOTIF-003 – Check-in prompt
 
@@ -31,7 +33,10 @@ are sent; users who want calendar alarms export the reservation to their calenda
 | Implemented | Must     | MVP     |
 
 In-app and optional push prompt at the start of every reservation: "Your {resource} reservation
-started – tap to check in". Check-in remains optional (FR-CHK-002).
+started – tap to check in". When push is on in the preferences but the user has no registered push
+device, the prompt is sent by e-mail with a link to the reservation (non-critical, FR-NOTIF-007;
+ADR-0015). Check-in remains optional (FR-CHK-002). A quick start (FR-BOOK-009) is
+checked in at once and gets no prompt.
 
 ### FR-NOTIF-004 – Cancellation / release notices
 
@@ -49,8 +54,18 @@ user's access is removed. Also when an admin transfers reservations to the user 
 | Implemented | Must     | MVP     |
 
 The user enables push from the profile (permission requested only on explicit action). Multiple
-devices per user are supported. Expired subscriptions (HTTP 404/410 from the push service) are
-deleted automatically. On iOS the app explains that push requires "Add to Home Screen" (iOS 16.4+).
+devices per user are supported.
+
+- On the first launch of the installed app (`display-mode: standalone`, or `navigator.standalone` on
+  iOS), on the home screen, while this device has no push subscription and permission is not yet
+  decided, a one-time dialog offers "Turn on" / "Not now". "Turn on" asks for permission and
+  subscribes the device; "Not now" or closing it means it is not shown again on this device.
+- When the installed app finds permission already granted (re-install) and push still on in the
+  preferences (FR-NOTIF-006), it subscribes the device silently. A user who turned push off is never
+  subscribed again without their tap.
+- In a browser tab nothing is prompted; the profile switch (and the install popup, FR-PWA-005) apply.
+  Expired subscriptions (HTTP 404/410 from the push service) are
+  deleted automatically. On iOS the app explains that push requires "Add to Home Screen" (iOS 16.4+).
 
 ### FR-NOTIF-006 – Notification preferences
 
@@ -68,8 +83,10 @@ the user's preferred language.
 | Implemented | Must     | MVP     |
 
 E-mails are queued in an outbox table and sent by a worker that respects the daily provider limit
-(configurable, default 280/day to keep headroom). When the budget is exhausted, non-critical e-mails
-fall back to push; critical ones (access removal, admin cancellation) are deferred to the next day.
+(configurable, default 280/day to keep headroom). The last **20** e-mails of the daily budget are
+reserved for critical e-mails: non-critical e-mails are sent only while more than 20 are left
+(ADR-0015). Past that, non-critical e-mails fall back to push or are dropped; critical ones (access
+removal, admin cancellation) are deferred to the next day when the whole budget is used.
 
 ### FR-NOTIF-008 – Waitlist offer
 

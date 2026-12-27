@@ -50,6 +50,12 @@
   "offline": {
     "banner": "Vous êtes hors ligne. Dernières données enregistrées affichées ; réserver, annuler et s’enregistrer nécessitent une connexion."
   },
+  "pushPrompt": {
+    "title": "Activer les notifications ?",
+    "why": "Recevez un rappel avant vos réservations et une invitation à l’enregistrement quand elles commencent.",
+    "turnOn": "Activer",
+    "notNow": "Plus tard"
+  },
   "pwa": {
     "offlineReady": "L'application fonctionne désormais hors ligne.",
     "updateAvailable": "Une nouvelle version est disponible."

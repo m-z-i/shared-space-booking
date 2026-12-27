@@ -1,6 +1,6 @@
 # ADR-0013 – Notifications via outbox, push-only reminders
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0015
 - **Date:** 2026-12-18
 - **Supersedes:** ADR-0009
 

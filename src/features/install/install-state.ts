@@ -2,6 +2,7 @@
 // because the browser's install event fires early; the popup itself is loaded on demand.
 import { useSyncExternalStore } from 'react';
 import {
+  installKind,
   installPopupKind,
   isIphoneSafari,
   isPhone,
@@ -101,4 +102,26 @@ export function useInstallPopup(onHome: boolean): InstallKind | null {
     () => installPopupKind(device(), loadInstallState(), Date.now(), onHome),
     () => null,
   );
+}
+
+/** How this device can install the app right now, if at all; for the profile button (FR-PWA-005). */
+export function useInstallKind(): InstallKind | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => installKind(device()),
+    () => null,
+  );
+}
+
+/**
+ * Open the browser's install dialog. Declining does not count as a popup dismissal (BR-025);
+ * accepting ends the popup for good. Returns false when the browser offers no dialog.
+ */
+export async function promptInstall(): Promise<boolean> {
+  const event = promptEvent;
+  if (!event) return false;
+  await event.prompt();
+  const { outcome } = await event.userChoice;
+  if (outcome === 'accepted') recordInstalled();
+  return true;
 }

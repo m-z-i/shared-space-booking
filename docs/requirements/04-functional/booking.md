@@ -209,13 +209,14 @@ stateDiagram-v2
 A tenant standing at a free resource wants to use it right away without picking times on the
 timeline. They tap "Start now", choose a duration (and, for shared bookings, guests per BR-017),
 and confirm. The reservation starts now (BR-022) and ends after the chosen duration. It is created by
-`create_reservation()` with all business rules applied, like FR-BOOK-002.
+`create_reservation()` with all business rules applied, like FR-BOOK-002, and is checked in at once
+(BR-010), because the tenant is at the resource.
 
 **Acceptance criteria**
 
 - Given a resource with no active reservation until now + 30 min, when the tenant starts it now for
-  30 min, then a `booked` reservation from the current 5-minute step (BR-022) to start + 30 min is
-  stored and confirmed (FR-NOTIF-001).
+  30 min, then a `checked_in` reservation from the current 5-minute step (BR-022) to start + 30 min is
+  stored and confirmed (FR-NOTIF-001); no reminder or check-in prompt is sent (FR-NOTIF-003).
 - Given an exclusive resource free now but reserved by someone else from now + 20 min, when the tenant
   starts it now for 30 min, then it is rejected (BR-021) and no reservation is created.
 - Given a shared resource whose free places drop below the party size at any moment before the

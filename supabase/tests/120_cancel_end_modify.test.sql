@@ -144,7 +144,7 @@ select tests.clear_authentication();
 select is(
   (select send_after from public.notification_outbox
     where reservation_id = (select id from moved) and template = 'reminder' and status = 'pending'),
-  tests.local_ts(3, '12:00') - interval '30 minutes',
+  tests.local_ts(3, '12:00') - interval '60 minutes',
   '[FR-BOOK-005] the reminder follows the new start'
 );
 select is(

@@ -136,7 +136,7 @@ create table public.profiles (
   theme                     text not null default 'system' check (theme in ('light', 'dark', 'system')),
   notify_push               boolean not null default true,
   notify_email_confirmation boolean not null default true,
-  reminder_minutes          integer not null default 30 check (reminder_minutes in (15, 30, 60)),
+  reminder_minutes          integer not null default 60 check (reminder_minutes in (15, 30, 60)),
   created_at                timestamptz not null default now(),
   updated_at                timestamptz not null default now()
 );

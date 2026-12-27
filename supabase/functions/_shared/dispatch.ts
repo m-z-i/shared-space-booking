@@ -22,12 +22,19 @@ export function pushPayload(
 
 export type Delivery = 'push' | 'email' | 'defer' | 'drop';
 
+/** FR-NOTIF-007: the last e-mails of the daily budget are kept for critical e-mails. */
+export const EMAIL_CRITICAL_RESERVE = 20;
+
+/** Push notifications that go by e-mail when the user has no push device (ADR-0015). */
+const EMAIL_FALLBACK = new Set(['waitlist_offer', 'reminder', 'checkin_prompt']);
+
 /**
  * How to deliver one outbox row.
- * - E-mail within the daily budget is sent; past it, critical e-mails wait for the next day and
- *   others fall back to push (FR-NOTIF-007).
- * - Push goes to every device; a waitlist offer whose devices are all gone goes by e-mail
- *   instead (FR-NOTIF-008). Without a device or budget the row is dropped.
+ * - E-mail within the daily budget is sent; non-critical e-mails leave the last
+ *   EMAIL_CRITICAL_RESERVE sends to critical ones. Past it, critical e-mails wait for the next
+ *   day and others fall back to push (FR-NOTIF-007).
+ * - Push goes to every device; a waitlist offer, reminder or check-in prompt whose user has no
+ *   device goes by e-mail instead (FR-NOTIF-002, FR-NOTIF-003, FR-NOTIF-008). Without a device or budget the row is dropped.
  */
 export function chooseDelivery(row: {
   channel: 'push' | 'email';
@@ -36,11 +43,12 @@ export function chooseDelivery(row: {
   emailBudgetLeft: number;
   pushDevices: number;
 }): Delivery {
+  const emailLeft = row.critical ? row.emailBudgetLeft : row.emailBudgetLeft - EMAIL_CRITICAL_RESERVE;
   if (row.channel === 'push') {
     if (row.pushDevices > 0) return 'push';
-    return row.template === 'waitlist_offer' && row.emailBudgetLeft > 0 ? 'email' : 'drop';
+    return EMAIL_FALLBACK.has(row.template) && emailLeft > 0 ? 'email' : 'drop';
   }
-  if (row.emailBudgetLeft > 0) return 'email';
+  if (emailLeft > 0) return 'email';
   if (row.critical) return 'defer';
   return row.pushDevices > 0 ? 'push' : 'drop';
 }
@@ -61,6 +69,15 @@ export function pushUrl(template: Template, ids: { reservationId?: string | null
   return ids.reservationId && UUID.test(ids.reservationId)
     ? `/reservations?highlight=${ids.reservationId}`
     : '/reservations';
+}
+
+/** The app link in an e-mail: the same page a push tap opens (FR-NOTIF-003, FR-PWA-004). */
+export function emailLink(
+  appUrl: string,
+  template: Template,
+  ids: { reservationId?: string | null; entryId?: unknown },
+): string {
+  return appUrl.replace(/\/+$/, '') + pushUrl(template, ids);
 }
 
 /** Parse a Postgres tstzrange text such as `["2026-12-23 09:00:00+00","2026-12-23 10:00:00+00")`. */

@@ -50,6 +50,12 @@
   "offline": {
     "banner": "Du bist offline. Es werden die zuletzt gespeicherten Daten angezeigt; Buchen, Stornieren und Einchecken brauchen eine Verbindung."
   },
+  "pushPrompt": {
+    "title": "Benachrichtigungen einschalten?",
+    "why": "Erhalte eine Erinnerung vor deinen Buchungen und einen Check-in-Hinweis, wenn sie beginnen.",
+    "turnOn": "Einschalten",
+    "notNow": "Jetzt nicht"
+  },
   "pwa": {
     "offlineReady": "Die App funktioniert jetzt auch offline.",
     "updateAvailable": "Eine neue Version ist verfügbar."

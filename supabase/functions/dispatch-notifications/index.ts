@@ -3,11 +3,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { sendEmail } from '../_shared/email.ts';
-import { chooseDelivery, parsePgRange, pushPayload, waitlistOfferVars } from '../_shared/dispatch.ts';
+import { chooseDelivery, emailLink, parsePgRange, pushPayload, waitlistOfferVars } from '../_shared/dispatch.ts';
 import { json, requireEnv, timingSafeEqual } from '../_shared/http.ts';
 import {
   asLocale,
   DEFAULT_TIMEZONE,
+  escapeHtml,
   formatPeriod,
   icsEvent,
   isTemplate,
@@ -145,11 +146,14 @@ Deno.serve(async (req) => {
         }
       } else {
         const message = render(row.template, locale, vars, true);
+        const link = escapeHtml(
+          emailLink(appUrl, row.template, { reservationId: row.reservation_id, entryId: row.payload.entryId }),
+        );
         await sendEmail({
           to: profile.email,
           subject: message.subject,
           title: message.title,
-          body: `${message.body}<br><br><a href="${appUrl}">${appUrl}</a>`,
+          body: `${message.body}<br><br><a href="${link}">${link}</a>`,
           ...(ics ? { attachment: { name: 'reservation.ics', content: ics } } : {}),
         });
         emailBudgetLeft--;

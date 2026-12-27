@@ -2,6 +2,7 @@ import { Outlet, useMatches, useNavigate, useRouterState } from '@tanstack/react
 import { lazy, Suspense, useEffect } from 'react';
 import { signOutRevoked, useAccount, useComplexTimezoneQuery } from '@/features/auth/api';
 import { useInstallPopup } from '@/features/install/install-state';
+import { usePushOptIn } from '@/features/notifications/push-opt-in';
 import { useProfilePreferences } from '@/features/profile/use-profile-preferences';
 import { complexTimezone, setComplexTimezone } from '@/lib/datetime';
 import { cn } from '@/lib/utils';
@@ -12,6 +13,19 @@ import { MainNav } from './MainNav';
 const InstallPopup = lazy(() =>
   import('@/features/install/components/InstallPopup').then((m) => ({ default: m.InstallPopup })),
 );
+const PushOptInDialog = lazy(() =>
+  import('@/features/notifications/components/PushOptInDialog').then((m) => ({ default: m.PushOptInDialog })),
+);
+
+/** Push after installing: first-launch prompt on the home screen, silent re-subscription (FR-NOTIF-005). */
+function PushOptIn({ userId, onHome }: { userId: string; onHome: boolean }) {
+  const optIn = usePushOptIn(userId, onHome);
+  return optIn.prompt ? (
+    <Suspense fallback={null}>
+      <PushOptInDialog onTurnOn={optIn.turnOn} onNotNow={optIn.notNow} />
+    </Suspense>
+  ) : null;
+}
 
 /** Signed-in area: header, main navigation (admin entry for admins) and content. */
 export function AppShell() {
@@ -51,6 +65,7 @@ export function AppShell() {
           <InstallPopup kind={installKind} />
         </Suspense>
       ) : null}
+      {account.data ? <PushOptIn userId={account.data.id} onHome={onHome} /> : null}
     </>
   );
 }

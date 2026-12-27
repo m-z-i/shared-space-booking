@@ -50,6 +50,12 @@
   "offline": {
     "banner": "You are offline. Showing the last saved data; booking, cancelling and check-in need a connection."
   },
+  "pushPrompt": {
+    "title": "Turn on notifications?",
+    "why": "Get a reminder before your bookings and a check-in prompt when they start.",
+    "turnOn": "Turn on",
+    "notNow": "Not now"
+  },
   "pwa": {
     "offlineReady": "The app is ready to work offline.",
     "updateAvailable": "A new version is available."

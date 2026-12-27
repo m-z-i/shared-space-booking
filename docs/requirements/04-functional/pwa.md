@@ -66,6 +66,11 @@ It is never shown when the app already runs from the home screen, and never on t
 - Given the resident taps "Not now" or closes it, then it is not shown again for the period in BR-025.
 - The popup is an accessible dialog: focus moves into it, Escape closes it, focus returns afterwards,
   and all texts exist in hu, en, de, fr, es.
+- Given a phone on which the popup could be shown (not installed; install prompt available or iPhone
+  Safari), then the profile page shows an "Install app" button at the top of its account buttons.
+  It opens the browser's install dialog (Android) or the Add to Home Screen steps (iPhone). It is not
+  limited by BR-025, and closing it does not count as a dismissal. Never shown on tablets, desktops
+  or in the installed app.
 
 **Notes / links:** BR-025; OQ-022 resolved (30 days, at most 3 dismissals). Replaces the "install hint after the second visit" of FR-PWA-001
 (owner decision, 2026-12-22).
