@@ -36,7 +36,14 @@ describe('shared hook contracts', () => {
       expect(evaluateGuard({ toolName, toolInput: { command: 'npm run check' } })).toBeUndefined();
     }
     for (const toolName of ['Read', 'Write', 'Edit', 'apply_patch']) {
-      for (const file of ['.env', '.env.local', 'subdir/.env.production', 'backup.key', 'data.sql.age']) {
+      for (const file of [
+        '.env',
+        '.env.local',
+        'subdir/.env.production',
+        'backup.key',
+        'data.sql.age',
+        'data.sql.gz.age',
+      ]) {
         expect(evaluateGuard({ toolName, toolInput: { file_path: file } })?.permissionDecision).toBe('deny');
       }
       expect(evaluateGuard({ toolName, toolInput: { file_path: '.env.example' } })).toBeUndefined();

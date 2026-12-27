@@ -47,7 +47,9 @@ How it works:
 
 **Cost:** everything is free except the optional domain (about €10 per year). Cloudflare R2
 (step 21), Cloudflare Zero Trust (step 3) and Microsoft Azure (step 19) may ask for a payment card
-even on their free plans. The Cloudflare free plan includes 500 builds per month for all projects
+even on their free plans. R2 has no spending cap, so the backup workflow refuses to upload once
+the bucket would pass 8 GB of the free 10 GB (see
+[11-backup-dr.md](requirements/11-backup-dr.md#free-tier-guard)). The Cloudflare free plan includes 500 builds per month for all projects
 together, which is plenty for both Pages projects. Supabase allows two free projects per organisation: exactly `ssb-dev` and
 `ssb-prod`.
 
@@ -579,7 +581,7 @@ in the `ssb-dev` project.
 
 7. Run **Actions → backup → Run workflow** on branch `main`.
 
-**Check:** the run is green and the bucket contains three `.sql.age` files under
+**Check:** the run is green and the bucket contains three `.sql.gz.age` files under
 `daily/<timestamp>/`. Then do one restore drill into `ssb-dev` as described in
 [11-backup-dr.md](requirements/11-backup-dr.md).
 

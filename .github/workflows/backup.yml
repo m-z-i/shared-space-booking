@@ -3,6 +3,8 @@
 #   SUPABASE_DB_URL (session pooler URL), AGE_RECIPIENT (age public key),
 #   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET
 # Dumps are NEVER uploaded as artifacts (public repository).
+# Free tier: R2 has no spending cap, so the size guard stops the run before the bucket would pass
+# BACKUP_MAX_BYTES (below the 10 GB free storage); the failure e-mail asks the owner to act.
 name: backup
 
 on:
@@ -28,6 +30,8 @@ jobs:
       AWS_DEFAULT_REGION: auto
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BACKUP_MAX_BYTES: '8000000000' # hard stop at 80 % of the 10 GB free tier
+      BACKUP_WARN_BYTES: '5000000000' # warning annotation from 50 %
     steps:
       - uses: supabase/setup-cli@v3
         with:
@@ -48,16 +52,34 @@ jobs:
           supabase db dump --db-url "$SUPABASE_DB_URL" -f dump/data.sql --use-copy --data-only
           test -s dump/schema.sql && test -s dump/data.sql
 
-      - name: Encrypt
+      # Compress before encrypting: encrypted data does not compress, SQL dumps shrink 5-10x.
+      - name: Compress and encrypt
         env:
           AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
         run: |
           set -euo pipefail
           for f in dump/*.sql; do
-            age -r "$AGE_RECIPIENT" -o "$f.age" "$f"
+            gzip -9 -c "$f" | age -r "$AGE_RECIPIENT" -o "$f.gz.age"
             shred -u "$f"
           done
           ls -l dump
+
+      - name: Check bucket size (free-tier guard)
+        run: |
+          set -euo pipefail
+          current=$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" --output json \
+            | jq -s '[.[].Contents[]?.Size] | add // 0')
+          new=$(du -cb dump/*.age | tail -n 1 | cut -f1)
+          if [ "$(date -u +%d)" = "01" ]; then new=$((new * 2)); fi
+          after=$((current + new))
+          echo "Bucket: $current bytes, this backup: $new bytes, after upload: $after bytes"
+          if [ "$after" -gt "$BACKUP_MAX_BYTES" ]; then
+            echo "::error::Upload would grow the backup bucket to $after bytes (limit $BACKUP_MAX_BYTES). Nothing was uploaded. See docs/requirements/11-backup-dr.md (Free-tier guard)."
+            exit 1
+          fi
+          if [ "$after" -gt "$BACKUP_WARN_BYTES" ]; then
+            echo "::warning::Backup bucket will hold $after bytes, approaching the free-tier guard ($BACKUP_MAX_BYTES)."
+          fi
 
       - name: Upload to R2
         run: |
@@ -71,11 +93,14 @@ jobs:
       - name: Prune (30 daily, 12 monthly)
         run: |
           set -euo pipefail
+          # list-objects-v2 exits 0 for an empty prefix (`aws s3 ls` exits 1, failing the first runs).
           prune() {
             prefix=$1; keep=$2
-            aws s3 ls "s3://$R2_BUCKET/$prefix/" --endpoint-url "$R2_ENDPOINT" | awk '{print $2}' | sort -r \
+            aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "$prefix/" --delimiter / \
+              --endpoint-url "$R2_ENDPOINT" --output json \
+              | jq -rs '[.[].CommonPrefixes[]?.Prefix] | sort | reverse | .[]' \
               | tail -n +$((keep + 1)) | while read -r dir; do
-                aws s3 rm "s3://$R2_BUCKET/$prefix/$dir" --recursive --endpoint-url "$R2_ENDPOINT" --only-show-errors
+                aws s3 rm "s3://$R2_BUCKET/$dir" --recursive --endpoint-url "$R2_ENDPOINT" --only-show-errors
               done
           }
           prune daily 30
