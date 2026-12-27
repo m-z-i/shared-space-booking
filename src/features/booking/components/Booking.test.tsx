@@ -78,6 +78,19 @@ describe('home and booking', () => {
     expect(screen.getByRole('list', { name: 'Legend' })).toHaveTextContent('Partly booked');
   });
 
+  it('[FR-BOOK-001] the legend comes after the last amenity', async () => {
+    renderApp('/');
+
+    await screen.findByRole('link', { name: /Treadmill 1/ });
+    const legend = screen.getByRole('list', { name: 'Legend' });
+    const lastCard = screen
+      .getAllByRole('link', { name: /./ })
+      .filter((link) => link.closest('section'))
+      .at(-1);
+    expect(lastCard).toBeDefined();
+    expect(lastCard?.compareDocumentPosition(legend)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('[BR-005] the day picker covers the advance window', async () => {
     renderApp('/');
 
