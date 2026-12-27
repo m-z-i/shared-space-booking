@@ -12,4 +12,11 @@ describe('Spinner', () => {
     expect(ring?.getAttribute('class')).toMatch(/motion-safe:animate-spin/);
     expect(ring?.getAttribute('class')).toMatch(/motion-reduce:animate-pulse/);
   });
+
+  it('[NFR-A11Y-001] shows "Loading…" below the ring, not only to screen readers', () => {
+    render(<Spinner />);
+    const text = screen.getByText('Loading…');
+    expect(text).not.toHaveClass('sr-only');
+    expect(screen.getByRole('status')).toHaveClass('flex-col');
+  });
 });

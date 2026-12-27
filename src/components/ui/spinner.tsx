@@ -21,13 +21,23 @@ export function SpinnerMark({ size = 'sm', className }: { size?: Size; className
   );
 }
 
-/** Loading state of a page (`lg`) or a card or dialog (`sm`), announced as "Loading…". */
+/**
+ * Loading state of a page (`lg`) or a card or dialog (`sm`): the ring with "Loading…" below it,
+ * shown and announced (NFR-A11Y-001: status is never shown by the animation alone).
+ */
 export function Spinner({ size = 'lg', className }: { size?: Size; className?: string }) {
   const { t } = useTranslation('common');
   return (
-    <div role="status" className={cn('flex items-center justify-center', size === 'lg' ? 'py-12' : 'py-4', className)}>
+    <div
+      role="status"
+      className={cn(
+        'flex flex-col items-center justify-center gap-2 text-muted-foreground',
+        size === 'lg' ? 'py-12 text-sm' : 'py-4 text-xs',
+        className,
+      )}
+    >
       <SpinnerMark size={size} />
-      <span className="sr-only">{t('states.loading')}</span>
+      <span>{t('states.loading')}</span>
     </div>
   );
 }

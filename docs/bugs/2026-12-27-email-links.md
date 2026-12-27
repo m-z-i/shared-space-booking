@@ -60,4 +60,4 @@ Reported by the owner; branch `mzi/bugfix-email-links`. Source of truth for this
 - Expected: "Loading…" (`common:states.loading`, all 5 locales) is visible below the ring.
 - Actual: only the ring is visible; the text is screen-reader only.
 - Area: `src/components/ui/spinner.tsx`, `ModifyDialog.tsx`, `spinner.test.tsx`.
-- Status: open
+- Status: fixed
