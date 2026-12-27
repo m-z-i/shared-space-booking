@@ -21,6 +21,7 @@ import { pastState, splitReservations, type MyReservation } from '../model';
 import { CheckedIn } from './CheckedIn';
 import { ReservationActions } from './ReservationActions';
 import { whenText } from './when-text';
+import { Spinner } from '@/components/ui/spinner';
 
 /** Own running, upcoming and past-30-day reservations (FR-BOOK-003; mockup my-reservations). */
 export function ReservationsPage() {
@@ -57,11 +58,7 @@ function Reservations() {
     );
   }
   if (!reservations.data || !resources.data || !hours.data || !settings.data || !waitlist.data) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        {t('common:states.loading')}
-      </p>
-    );
+    return <Spinner />;
   }
 
   const { running, upcoming, past } = splitReservations(reservations.data, now);

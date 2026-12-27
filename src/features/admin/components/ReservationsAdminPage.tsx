@@ -1,3 +1,4 @@
+import { Spinner } from '@/components/ui/spinner';
 import { CalendarClock, CircleCheck, CircleSlash, CircleUserRound, Play } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -115,7 +116,7 @@ export function ReservationsAdminPage() {
       </Card>
 
       {reservations.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
-      {reservations.isPending ? <p className="text-muted-foreground">{t('common:states.loading')}</p> : null}
+      {reservations.isPending ? <Spinner /> : null}
 
       {reservations.isSuccess ? (
         <div className="overflow-x-auto rounded-xl border bg-card">

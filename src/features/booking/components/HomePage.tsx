@@ -16,6 +16,7 @@ import { dayAxis, lastBookableDay, resourceDay } from '../model';
 import { AvailabilityLegend } from './DayBar';
 import { DayPicker } from './DayPicker';
 import { ResourceDayCard } from './ResourceDayCard';
+import { Spinner } from '@/components/ui/spinner';
 
 /** Home: day picker and every resource with its day bar; the booking panel opens beside it (FR-BOOK-001). */
 export function HomePage() {
@@ -63,11 +64,7 @@ function Availability({ now, selectedResourceId }: { now: Date; selectedResource
     );
   }
   if (!resources.data || !hours.data || !settings.data || !occupancy.data) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        {t('common:states.loading')}
-      </p>
-    );
+    return <Spinner />;
   }
 
   const groups = groupByCategory(resources.data);

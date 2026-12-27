@@ -35,6 +35,7 @@ import type { MyReservation } from '../model';
 import { CalendarButtons } from './CalendarButtons';
 import { ModifyDialog } from './ModifyDialog';
 import { durationText, whenText } from './when-text';
+import { Spinner } from '@/components/ui/spinner';
 
 type DialogKind = 'cancel' | 'end' | 'extend' | 'modify' | 'calendar';
 
@@ -270,9 +271,13 @@ function ExtendDialog({ reservation, resource, what, hours, onDone }: ExtendProp
       <DialogTitle>{t('reservations:extend.title')}</DialogTitle>
       <DialogDescription>{what}</DialogDescription>
       {!occupancy.data ? (
-        <p role="status" className="text-muted-foreground">
-          {occupancy.isError ? t('common:states.error') : t('common:states.loading')}
-        </p>
+        occupancy.isError ? (
+          <p role="status" className="text-muted-foreground">
+            {t('common:states.error')}
+          </p>
+        ) : (
+          <Spinner size="sm" />
+        )
       ) : (
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">{t('reservations:extend.legend')}</legend>

@@ -9,6 +9,7 @@ import { useResourcesQuery } from '@/features/resources/api';
 import { localizedText } from '@/features/resources/model';
 import { formatLongDate, formatTimeRange, localDay } from '@/lib/datetime';
 import { useReservationQuery } from '../api';
+import { Spinner } from '@/components/ui/spinner';
 
 /** Shown after a successful booking (FR-BOOK-002; mockup booking-confirmation). */
 export function ConfirmationPage() {
@@ -18,11 +19,7 @@ export function ConfirmationPage() {
   const resources = useResourcesQuery();
 
   if (reservation.isPending || resources.isPending) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        {t('common:states.loading')}
-      </p>
-    );
+    return <Spinner />;
   }
   const resource = resources.data?.find((r) => r.id === reservation.data?.resourceId);
   if (!reservation.data || !resource) {

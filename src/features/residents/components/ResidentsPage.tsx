@@ -10,6 +10,7 @@ import { useResidentsQuery } from '../api';
 import { EMPTY_FILTER, filterResidents, type Resident, type ResidentFilter } from '../model';
 import { ImportDialog } from './ImportDialog';
 import { ResidentDialog } from './ResidentDialog';
+import { Spinner } from '@/components/ui/spinner';
 
 type Editing = { resident: Resident | null } | null;
 
@@ -86,7 +87,7 @@ export function ResidentsPage() {
       </Card>
 
       {residents.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
-      {residents.isPending ? <p className="text-muted-foreground">{t('common:states.loading')}</p> : null}
+      {residents.isPending ? <Spinner /> : null}
 
       {residents.isSuccess ? (
         <div className="overflow-x-auto rounded-xl border bg-card">
