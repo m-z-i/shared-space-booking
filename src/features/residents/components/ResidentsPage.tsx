@@ -1,3 +1,4 @@
+import { TableScroll } from '@/components/ui/table-scroll';
 import { CircleCheck, CircleSlash, Plus, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -90,7 +91,7 @@ export function ResidentsPage() {
       {residents.isPending ? <Spinner /> : null}
 
       {residents.isSuccess ? (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <TableScroll>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{t('admin:residents.caption', { count: shown.length })}</caption>
             <thead className="border-b text-muted-foreground">
@@ -157,7 +158,7 @@ export function ResidentsPage() {
             </tbody>
           </table>
           {shown.length === 0 ? <p className="p-4 text-muted-foreground">{t('admin:residents.empty')}</p> : null}
-        </div>
+        </TableScroll>
       ) : null}
 
       {editing ? (

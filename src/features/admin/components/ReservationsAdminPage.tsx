@@ -1,3 +1,4 @@
+import { TableScroll } from '@/components/ui/table-scroll';
 import { Spinner } from '@/components/ui/spinner';
 import { CalendarClock, CircleCheck, CircleSlash, CircleUserRound, Play } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
@@ -119,7 +120,7 @@ export function ReservationsAdminPage() {
       {reservations.isPending ? <Spinner /> : null}
 
       {reservations.isSuccess ? (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <TableScroll>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{t('admin:reservations.caption', { count: shown.length })}</caption>
             <thead className="border-b text-muted-foreground">
@@ -182,7 +183,7 @@ export function ReservationsAdminPage() {
             </tbody>
           </table>
           {shown.length === 0 ? <p className="p-4 text-muted-foreground">{t('admin:reservations.empty')}</p> : null}
-        </div>
+        </TableScroll>
       ) : null}
 
       {cancelling ? (

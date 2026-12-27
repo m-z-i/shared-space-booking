@@ -1,3 +1,4 @@
+import { TableScroll } from '@/components/ui/table-scroll';
 import { Link } from '@tanstack/react-router';
 import { CircleAlert, CircleCheck, CircleDashed } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -118,7 +119,7 @@ export function OverviewPage() {
         </Tile>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-card">
+      <TableScroll>
         <table className="w-full text-left text-sm">
           <caption className="p-3 text-left text-lg font-semibold">{t('admin:overview.todayTitle')}</caption>
           <thead className="border-y text-muted-foreground">
@@ -149,7 +150,7 @@ export function OverviewPage() {
             })}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </>
   );
 }

@@ -75,7 +75,7 @@ export function ModifyDialog({ reservation, resource, resourceName, hours, setti
       // Inside the dialog's status line, which stays in place for the messages that follow.
       <span className="flex items-center gap-2">
         <SpinnerMark />
-        <span className="sr-only">{t('common:states.loading')}</span>
+        <span className="text-muted-foreground">{t('common:states.loading')}</span>
       </span>
     );
   } else {

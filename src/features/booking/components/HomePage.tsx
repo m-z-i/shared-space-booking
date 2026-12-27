@@ -98,8 +98,9 @@ function Availability({ now, selectedResourceId }: { now: Date; selectedResource
     <>
       <OfferBanner resources={resources.data} now={now} />
       <NowBanner resources={resources.data} hours={hours.data} settings={settings.data} now={now} />
-      <BookAgain resources={resources.data} hours={hours.data} entries={occupancy.data} day={day} now={now} />
       <DayPicker today={today} selected={day} lastDay={lastDay} resourceId={selectedResourceId} />
+      {/* After the day picker: the shortcuts show their state on the selected day (FR-BOOK-007). */}
+      <BookAgain resources={resources.data} hours={hours.data} entries={occupancy.data} day={day} now={now} />
       {groups.map((group) => (
         <section key={group.category} aria-labelledby={`category-${group.category}`} className="flex flex-col gap-2">
           <h2 id={`category-${group.category}`} className="text-lg font-semibold">

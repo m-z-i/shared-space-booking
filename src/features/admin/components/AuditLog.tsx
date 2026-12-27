@@ -1,3 +1,4 @@
+import { TableScroll } from '@/components/ui/table-scroll';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -56,7 +57,7 @@ export function AuditLog() {
         <p className="text-sm text-muted-foreground">{t('admin:audit.info')}</p>
       </div>
       {log.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
-      <div className="overflow-x-auto rounded-xl border bg-card">
+      <TableScroll>
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{t('admin:audit.title')}</caption>
           <thead className="border-b text-muted-foreground">
@@ -89,7 +90,7 @@ export function AuditLog() {
         {log.isSuccess && entries.length === 0 ? (
           <p className="p-4 text-muted-foreground">{t('admin:audit.empty')}</p>
         ) : null}
-      </div>
+      </TableScroll>
       {entries.length === limit ? (
         <Button
           type="button"

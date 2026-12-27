@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   chooseDelivery,
   EMAIL_CRITICAL_RESERVE,
+  emailBody,
   emailLink,
   parsePgRange,
   pushPayload,
@@ -57,6 +58,38 @@ describe('notification dispatcher', () => {
       'https://app.example.com/reservations?highlight=' + id,
     );
     expect(emailLink('https://app.example.com', 'access_removed', {})).toBe('https://app.example.com/');
+  });
+
+  it('[FR-NOTIF-001] the e-mail link has readable text and says what it is for, not the raw URL', () => {
+    const id = '11111111-2222-4333-8444-555555555555';
+    const href = emailLink('https://app.example.com', 'booking_confirmation', { reservationId: id });
+    const html = emailBody(render('booking_confirmation', 'en', { resource: 'Sauna', time: 'x' }, true), href);
+    expect(html).toContain('To modify or cancel the reservation, use this link.');
+    expect(html).toContain(
+      `<a href="https://app.example.com/reservations?highlight=${id}">Go to reservation details</a>`,
+    );
+    expect(html).not.toContain(`>${href}<`);
+
+    const removed = emailBody(render('access_removed', 'en', {}, true), 'https://app.example.com/?a=1&b=2');
+    expect(removed).toContain('<a href="https://app.example.com/?a=1&amp;b=2">Open the app</a>');
+  });
+
+  it('[FR-NOTIF-001] every e-mailed notification has a localized link text in every language', () => {
+    const templates = [
+      'access_removed',
+      'booking_confirmation',
+      'booking_updated',
+      'cancelled_by_admin',
+      'checkin_prompt',
+      'reminder',
+      'reservations_transferred',
+      'waitlist_offer',
+    ] as const;
+    for (const locale of ['hu', 'en', 'de', 'fr', 'es'] as const) {
+      for (const template of templates) {
+        expect(render(template, locale, {}).link, `${locale}/${template}`).toBeTruthy();
+      }
+    }
   });
 
   it('[FR-NOTIF-008] a waitlist offer whose devices are gone goes by e-mail', () => {

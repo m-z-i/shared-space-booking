@@ -432,6 +432,15 @@ describe('book again', () => {
     expect(screen.getByLabelText('Guests')).toHaveDisplayValue('1 guest');
   });
 
+  it('[FR-BOOK-007] home shows the day picker first, then the shortcuts for the selected day', async () => {
+    mockReservations([row('a', gym.id, '12-15 17:00', '12-15 18:00', { status: 'completed' })]);
+    renderApp('/');
+
+    const bookAgain = await screen.findByText('Book again');
+    const dayPicker = screen.getByRole('navigation', { name: 'Choose a day' });
+    expect(dayPicker.compareDocumentPosition(bookAgain) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('[FR-BOOK-007] says so when the pre-filled time is not free on the selected day', async () => {
     mockReservations();
     renderApp(`/book/${gym.id}?day=2026-12-22&start=600&minutes=60&guests=0`);
