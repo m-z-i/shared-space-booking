@@ -47,6 +47,18 @@ export function formatDate(value: Date | string, locale: string): string {
   return formatter(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(value));
 }
 
+/**
+ * A yearly day such as a season boundary (`MM-DD`, BR-020) as day and month without a year, e.g.
+ * "1 May" / "május 1.". Invalid input is returned unchanged.
+ */
+export function formatDayMonth(monthDay: string, locale: string): string {
+  const match = /^(\d{2})-(\d{2})$/.exec(monthDay);
+  if (!match) return monthDay;
+  // A leap year, so 02-29 is valid; UTC so the day never shifts.
+  const date = new Date(Date.UTC(2000, Number(match[1]) - 1, Number(match[2])));
+  return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(date);
+}
+
 export function formatDateTime(value: Date | string, locale: string): string {
   return formatter(locale, {
     weekday: 'short',

@@ -15,6 +15,7 @@
     "notFound": "Cet équipement n’est pas disponible.",
     "occupancy": "Occupation ce jour-là",
     "openHours": "{{day}}, ouvert {{hours}}",
+    "outOfSeason": "Hors saison. Saison : du {{start}} au {{end}}.",
     "owner": {
       "checkedIn": "présent",
       "party_one": "{{count}} personne",

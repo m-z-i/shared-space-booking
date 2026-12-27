@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useResourcesQuery } from '@/features/resources/api';
 import { capacityLabel, localizedText } from '@/features/resources/model';
-import { formatDate, formatTimeRange, localDay } from '@/lib/datetime';
+import { formatDate, formatDayMonth, formatTimeRange, localDay } from '@/lib/datetime';
 import { useNow } from '@/lib/use-now';
 import { cn } from '@/lib/utils';
 import { useBookingSettingsQuery, useOccupancyQuery, useOpeningHoursQuery } from '../api';
@@ -90,7 +90,13 @@ export function BookingPanel() {
           unavailable={
             state.window && state.status.kind !== 'outOfSeason' && state.status.kind !== 'notYetBookable'
               ? null
-              : statusText(t, state.status, i18n.language)
+              : state.status.kind === 'outOfSeason' && resource.season_start && resource.season_end
+                ? // BR-020: name the yearly season, without a year.
+                  t('booking:book.outOfSeason', {
+                    start: formatDayMonth(resource.season_start, i18n.language),
+                    end: formatDayMonth(resource.season_end, i18n.language),
+                  })
+                : statusText(t, state.status, i18n.language)
           }
         />
       </>

@@ -279,7 +279,7 @@ describe('home and booking', () => {
     renderApp(`/book/${resourcesFixture[3]?.id ?? ''}`);
 
     const panel = await screen.findByRole('region', { name: 'Book: Swimming pool' });
-    expect(await within(panel).findByText('Out of season')).toBeInTheDocument();
+    expect(await within(panel).findByText('Out of season. Season: May 1 – September 30.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Book' })).not.toBeInTheDocument();
   });
 });

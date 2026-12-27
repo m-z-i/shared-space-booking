@@ -68,7 +68,7 @@ Reported by the owner; branch `mzi/bugfix-calendar-season-axis`. Source of truth
 - Actual: only "Out of season".
 - Area: `BookingPanel.tsx` (`unavailable` text), status text, day-month formatter in
   `@/lib/datetime`, new `booking` key in all 5 locales.
-- Status: open
+- Status: fixed
 
 ## 6. "Out of season" status text not dimmed on the home screen
 

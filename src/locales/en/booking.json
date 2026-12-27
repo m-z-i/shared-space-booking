@@ -15,6 +15,7 @@
     "notFound": "This amenity is not available.",
     "occupancy": "Occupancy on this day",
     "openHours": "{{day}}, open {{hours}}",
+    "outOfSeason": "Out of season. Season: {{start}} – {{end}}.",
     "owner": {
       "checkedIn": "checked in",
       "party_one": "{{count}} person",

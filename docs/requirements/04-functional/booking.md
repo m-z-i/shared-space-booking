@@ -18,6 +18,9 @@ window as a timeline – there are no predefined time blocks (BR-015). Free, par
   the longest window, and a resource not yet bookable on the selected day says so.
 - Availability updates in near real time (≤ 5 s) when someone else books (Supabase Realtime or refetch on focus).
 - Past times and times outside opening hours or season (BR-020), within the lead time (BR-019), inside maintenance windows or inside cleaning windows are not selectable.
+- Given a day outside an amenity's season (BR-020), then its details say so and name the season by
+  day and month without a year (e.g. "Season: 1 May – 30 September"); the home screen card only says
+  "Out of season".
 - A period in a maintenance window is visibly marked as under maintenance; show its reason when provided.
 - Cleaning windows (BR-016) are shown as information ("Cleaning") on the timeline.
 - On the day bar every unavailable state (partly booked, booked, cleaning, maintenance) has the same
