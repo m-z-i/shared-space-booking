@@ -81,11 +81,12 @@
         <h2 class="group">Aktuális és közelgő <span class="count">(legfeljebb 3-ból 2)</span></h2>
         <p class="sub" role="status" id="ended"></p>
         <ul class="cards">
-          <li class="card" data-active>
+          <li class="card res" data-active>
             <div class="head">
-              <svg aria-hidden="true"><use href="#gym" /></svg>
               <div>
-                <h3>Futópad (bal)</h3>
+                <h3>
+                  <svg aria-hidden="true" class="inline"><use href="#gym" /></svg>Futópad (bal)
+                </h3>
                 <p class="when" data-until="Most tart, {t}-ig">Most tart, 15:45-ig</p>
                 <small data-state role="status">Itt vagy? Jelentkezz be, ha szeretnél.</small>
               </div>
@@ -104,18 +105,8 @@
               </button>
             </div>
           </li>
-          <li class="card">
+          <li class="card res">
             <div class="head">
-              <button
-                class="btn ghost icon"
-                type="button"
-                data-dialog="cal-d"
-                data-what="Edzőterem, Ma 17:00–18:00"
-                aria-label="Naptárba: Edzőterem"
-                title="Naptárba"
-              >
-                <svg aria-hidden="true"><use href="#cal" /></svg>
-              </button>
               <div>
                 <h3>
                   <svg aria-hidden="true" class="inline"><use href="#gym" /></svg>Edzőterem
@@ -134,14 +125,6 @@
               >
                 Módosítás</button
               ><button
-                class="btn"
-                type="button"
-                data-dialog="ext2-d"
-                data-what="Edzőterem, Ma 17:00–18:00, 2 hely"
-                aria-label="Hosszabbítás: Edzőterem"
-              >
-                Hosszabbítás</button
-              ><button
                 class="btn danger"
                 type="button"
                 data-dialog="cancel-d"
@@ -151,6 +134,16 @@
                 Lemondás
               </button>
             </div>
+            <button
+              class="btn ghost icon cal"
+              type="button"
+              data-dialog="cal-d"
+              data-what="Edzőterem, Ma 17:00–18:00"
+              aria-label="Naptárba: Edzőterem"
+              title="Naptárba"
+            >
+              <svg aria-hidden="true"><use href="#cal" /></svg>
+            </button>
           </li>
         </ul>
         <h2 class="group">Várólista</h2>
@@ -258,25 +251,6 @@
             <p class="sum" role="status" data-mod-sum>Nincs változás.</p>
             <div class="acts">
               <button class="btn">Mégsem</button><button class="btn main" data-save disabled>Mentés</button>
-            </div>
-          </form>
-        </dialog>
-        <dialog id="ext2-d" aria-labelledby="ext2-h">
-          <h2 id="ext2-h">Meghosszabbítod?</h2>
-          <p class="what"></p>
-          <form method="dialog">
-            <fieldset class="opts">
-              <legend class="sr">Mennyivel?</legend>
-              <label><input type="radio" name="ext2" value="18:15" />+15 perc, 18:15-ig</label>
-              <label><input type="radio" name="ext2" value="18:30" checked />+30 perc, 18:30-ig</label>
-              <label
-                ><input type="radio" name="ext2" value="18:45" disabled aria-describedby="ext2-why" />+45 perc,
-                18:45-ig</label
-              >
-              <small id="ext2-why">18:30-tól betelt az edzőterem, és legfeljebb 90 perc foglalható.</small>
-            </fieldset>
-            <div class="acts">
-              <button class="btn">Mégsem</button><button class="btn main" data-extend>Meghosszabbítom</button>
             </div>
           </form>
         </dialog>

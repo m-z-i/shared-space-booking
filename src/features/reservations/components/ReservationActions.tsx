@@ -57,8 +57,8 @@ type Props = {
 
 /**
  * Actions on one own reservation. Running: Check in (optional, FR-CHK-002), Extend (FR-BOOK-010),
- * End (FR-CHK-004). Upcoming: Change (FR-BOOK-005), Extend, Add to calendar (FR-BOOK-006),
- * Cancel (FR-BOOK-004). Ending and cancelling ask first.
+ * End (FR-CHK-004). Upcoming: Change (FR-BOOK-005), Add to calendar (FR-BOOK-006), Cancel
+ * (FR-BOOK-004); only a running reservation can be extended (BR-023). Ending and cancelling ask first.
  */
 export function ReservationActions({ reservation, resource, name, hours, settings, now, announce, compact }: Props) {
   const { t, i18n } = useTranslation(['reservations', 'errors']);
@@ -79,7 +79,7 @@ export function ReservationActions({ reservation, resource, name, hours, setting
       type="button"
       variant={variant}
       disabled={kind !== 'calendar' && !online}
-      className={cn(compact ? 'flex-1 basis-24' : 'w-full px-3 sm:w-auto sm:px-4')}
+      className={cn(compact ? 'flex-1 basis-24' : 'w-full px-3 sm:px-4')}
       aria-label={compact ? undefined : t('reservations:actionFor', { action: label, resource: name })}
       onClick={() => setDialog(kind)}
     >
@@ -89,28 +89,14 @@ export function ReservationActions({ reservation, resource, name, hours, setting
 
   return (
     <>
-      {isRunning || compact ? null : (
-        // Icon button in the card's top-left corner (FR-BOOK-006); the negative margin keeps the
-        // 44 px target while the icon lines up with the amenity name.
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="col-start-1 row-start-1 -m-2 text-primary"
-          aria-label={t('reservations:actionFor', { action: t('reservations:actions.calendar'), resource: name })}
-          title={t('reservations:actions.calendar')}
-          onClick={() => setDialog('calendar')}
-        >
-          <CalendarPlus aria-hidden className="size-5" />
-        </Button>
-      )}
       <div
         ref={actions}
         className={cn(
           'flex gap-2',
           compact
             ? 'w-full flex-wrap'
-            : 'col-start-3 row-start-1 flex-col gap-1.5 sm:col-span-full sm:col-start-1 sm:row-start-2 sm:flex-row sm:flex-wrap sm:gap-2',
+            : // Stacked on the right at every width (mockup my-reservations).
+              'col-start-2 row-span-2 row-start-1 min-w-24 flex-col gap-1.5 sm:min-w-36',
         )}
       >
         {isRunning ? (
@@ -119,7 +105,7 @@ export function ReservationActions({ reservation, resource, name, hours, setting
               <Button
                 type="button"
                 data-check-in
-                className={cn(compact ? 'flex-1 basis-24' : 'w-full px-3 sm:w-auto sm:px-4')}
+                className={cn(compact ? 'flex-1 basis-24' : 'w-full px-3 sm:px-4')}
                 aria-label={
                   compact
                     ? undefined
@@ -145,13 +131,27 @@ export function ReservationActions({ reservation, resource, name, hours, setting
         ) : (
           <>
             {resource ? action('modify', t('reservations:actions.modify')) : null}
-            {resource ? action('extend', t('reservations:actions.extend')) : null}
             {action('cancel', t('reservations:actions.cancel'), 'destructive')}
           </>
         )}
       </div>
+      {isRunning || compact ? null : (
+        // Icon button in the card's bottom-left corner (FR-BOOK-006), after the actions in focus order;
+        // the negative margins keep the 44 px target while the icon lines up with the details.
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="col-start-1 row-start-2 mt-1 -mb-2 -ml-2.5 self-end text-primary"
+          aria-label={t('reservations:actionFor', { action: t('reservations:actions.calendar'), resource: name })}
+          title={t('reservations:actions.calendar')}
+          onClick={() => setDialog('calendar')}
+        >
+          <CalendarPlus aria-hidden className="size-5" />
+        </Button>
+      )}
       {checkIn.isError ? (
-        <div className="col-span-full">
+        <div className="col-span-full mt-2">
           <FormAlert>{t(rpcErrorKey(checkIn.error))}</FormAlert>
         </div>
       ) : null}
@@ -203,6 +203,7 @@ export function ReservationActions({ reservation, resource, name, hours, setting
                 title={name}
                 start={reservation.start}
                 end={reservation.end}
+                sequence={reservation.calendarSequence}
               />
               <DialogClose asChild>
                 <Button type="button" variant="ghost" size="lg">

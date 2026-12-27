@@ -66,15 +66,21 @@ Deno.serve(async (req) => {
       if (row.reservation_id) {
         const { data: r } = await db
           .from('reservations')
-          .select('id, period, resources(name)')
+          .select('id, period, calendar_sequence, resources(name)')
           .eq('id', row.reservation_id)
           .single();
         const period = r ? parsePgRange(String(r.period)) : null;
         if (r && period) {
           const resource = localized((r.resources as { name?: unknown } | null)?.name, locale);
           vars = { ...vars, resource, time: formatPeriod(period.start, period.end, locale, timeZone) };
-          if (row.template === 'booking_confirmation') {
-            ics = icsEvent({ uid: r.id, start: period.start, end: period.end, summary: resource });
+          if (row.template === 'booking_confirmation' || row.template === 'booking_updated') {
+            ics = icsEvent({
+              uid: r.id,
+              start: period.start,
+              end: period.end,
+              summary: resource,
+              sequence: r.calendar_sequence,
+            });
           }
         }
       }

@@ -1,7 +1,7 @@
 -- Cancel during a reservation, end early, move a reservation; freed time goes to the waitlist
--- Requirements: FR-BOOK-004, FR-BOOK-005, FR-CHK-004, BR-008, BR-018
+-- Requirements: FR-BOOK-004, FR-BOOK-005, FR-BOOK-006, FR-CHK-004, BR-008, BR-018
 begin;
-select plan(24);
+select plan(26);
 
 update public.settings set max_future_bookings = 10, max_per_resource_per_day = 1 where id;
 select tests.create_tenant(u || '@example.com')
@@ -152,6 +152,17 @@ select is(
     where reservation_id = (select id from moved) and template = 'booking_confirmation'),
   1,
   '[FR-BOOK-005] moving does not send a second booking confirmation'
+);
+select is(
+  (select calendar_sequence from public.reservations where id = (select id from moved)),
+  2,
+  '[FR-BOOK-006] every move raises the calendar SEQUENCE'
+);
+select results_eq(
+  $$ select channel::text, (payload ->> 'sequence')::integer from public.notification_outbox
+      where reservation_id = (select id from moved) and template = 'booking_updated' and status = 'pending' $$,
+  $$ values ('email', 2) $$,
+  '[FR-BOOK-005] a move queues one calendar update e-mail; a newer move replaces the unsent one'
 );
 select is(
   (select status::text from public.waitlist_entries

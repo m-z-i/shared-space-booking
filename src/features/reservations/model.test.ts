@@ -85,6 +85,13 @@ describe('calendar export', () => {
     expect(icsFile({ ...event, end: new Date('2026-12-24T18:00:00Z') }, new Date())).toContain(`UID:${event.uid}`);
   });
 
+  it('[FR-BOOK-005] a changed reservation exports the same UID with its higher SEQUENCE', () => {
+    expect(icsFile(event, NOW).split('\r\n')).toContain('SEQUENCE:0');
+    const changed = icsFile({ ...event, end: new Date('2026-12-24T18:00:00Z'), sequence: 2 }, NOW).split('\r\n');
+    expect(changed).toContain(`UID:${event.uid}`);
+    expect(changed).toContain('SEQUENCE:2');
+  });
+
   it('[FR-BOOK-006] long lines are folded at 75 octets', () => {
     const ics = icsFile({ ...event, title: 'Közös pihenőszoba '.repeat(8) }, NOW);
     const encoder = new TextEncoder();

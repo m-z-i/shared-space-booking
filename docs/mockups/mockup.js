@@ -183,24 +183,6 @@ if (book) {
 // Modify (FR-BOOK-005): same reservation, new period; kept unchanged if the new period is not free.
 const modify = $('[data-modify]');
 const card = $('[data-dialog="mod-d"]')?.closest('.card');
-/** Extension options of the upcoming gym booking, recomputed from its period (BR-023). */
-function renderExtend({ day, from, to }) {
-  const options = [15, 30, 45].map((m) => ({ m, end: to + m, why: gymProblem(from, to + m, 2, day) }));
-  const firstFree = options.find((o) => !o.why);
-  const reasons = [...new Set(options.filter((o) => o.why).map((o) => o.why))].join(' ');
-  $('#ext2-d .opts').innerHTML =
-    '<legend class="sr">Mennyivel?</legend>' +
-    options
-      .map(
-        (o) =>
-          `<label><input type="radio" name="ext2" value="${time(o.end)}"${o === firstFree ? ' checked' : ''}${
-            o.why ? ' disabled aria-describedby="ext2-why"' : ''
-          } />+${o.m} perc, ${time(o.end)}-ig</label>`,
-      )
-      .join('') +
-    (reasons ? `<small id="ext2-why">${reasons}</small>` : '');
-  $('#ext2-d [data-extend]').disabled = !firstFree;
-}
 if (modify && card) {
   const places = 2;
   const field = (name) => modify.querySelector(`[data-${name}]`);
@@ -219,7 +201,6 @@ if (modify && card) {
         : `Új időpont: ${label(next)}, ${places} hely.`;
   };
   card.dataset.period = JSON.stringify({ day: 'Ma', from: 1020, to: 1080 });
-  renderExtend(JSON.parse(card.dataset.period));
   $('[data-dialog="mod-d"]').addEventListener('click', () => {
     const current = JSON.parse(card.dataset.period);
     field('day').value = current.day;
@@ -236,7 +217,6 @@ if (modify && card) {
     when.dataset.until = `${next.day} ${time(next.from)}–{t}`;
     for (const button of card.querySelectorAll('[data-what]'))
       button.dataset.what = button.dataset.what.replace(/(Ma|Holnap) \d\d?:\d\d–\d\d?:\d\d/, label(next));
-    renderExtend(next);
     $('#ended').textContent = `Módosítva: ${label(next)}.`;
   });
 }

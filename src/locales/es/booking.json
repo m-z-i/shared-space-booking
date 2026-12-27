@@ -15,6 +15,7 @@
     "notFound": "Este espacio no está disponible.",
     "occupancy": "Ocupación este día",
     "openHours": "{{day}}, abierto {{hours}}",
+    "outOfSeason": "Fuera de temporada. Temporada: del {{start}} al {{end}}.",
     "owner": {
       "checkedIn": "ha llegado",
       "party_one": "{{count}} persona",

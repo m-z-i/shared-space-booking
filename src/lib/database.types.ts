@@ -292,6 +292,7 @@ export type Database = {
       };
       reservations: {
         Row: {
+          calendar_sequence: number;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
@@ -308,6 +309,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          calendar_sequence?: number;
           cancel_reason?: string | null;
           cancelled_at?: string | null;
           cancelled_by?: string | null;
@@ -323,6 +325,7 @@ export type Database = {
           user_id?: string | null;
         };
         Update: {
+          calendar_sequence?: number;
           cancel_reason?: string | null;
           cancelled_at?: string | null;
           cancelled_by?: string | null;
@@ -669,6 +672,7 @@ export type Database = {
       cancel_reservation: {
         Args: { p_reason?: string; p_reservation_id: string };
         Returns: {
+          calendar_sequence: number;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
@@ -694,6 +698,7 @@ export type Database = {
       check_in: {
         Args: { p_reservation_id: string };
         Returns: {
+          calendar_sequence: number;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
@@ -718,6 +723,7 @@ export type Database = {
       check_out: {
         Args: { p_reservation_id: string };
         Returns: {
+          calendar_sequence: number;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
@@ -774,6 +780,7 @@ export type Database = {
           p_starts_at: string;
         };
         Returns: {
+          calendar_sequence: number;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
@@ -828,9 +835,11 @@ export type Database = {
       email_password_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       emails_sent_today: { Args: Record<PropertyKey, never>; Returns: number };
       enqueue_reservation_notifications: { Args: { p_reservation_id: string }; Returns: undefined };
+      enqueue_reservation_update: { Args: { p_reservation_id: string }; Returns: undefined };
       extend_reservation: {
         Args: { p_minutes: number; p_reservation_id: string };
         Returns: {
+          calendar_sequence: number;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
@@ -970,6 +979,7 @@ export type Database = {
       lock_reservation: {
         Args: { p_admin_ok?: boolean; p_reservation_id: string };
         Returns: {
+          calendar_sequence: number;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
@@ -994,6 +1004,7 @@ export type Database = {
       modify_reservation: {
         Args: { p_ends_at: string; p_reservation_id: string; p_starts_at: string };
         Returns: {
+          calendar_sequence: number;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;
@@ -1021,6 +1032,7 @@ export type Database = {
       quick_start: {
         Args: { p_exclusive?: boolean; p_minutes: number; p_party_size?: number; p_resource_id: string };
         Returns: {
+          calendar_sequence: number;
           cancel_reason: string | null;
           cancelled_at: string | null;
           cancelled_by: string | null;

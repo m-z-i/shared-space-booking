@@ -11,7 +11,9 @@ event × channel table is in [09-notification-matrix.md](../09-notification-matr
 | Implemented | Must     | MVP     |
 
 On successful booking: in-app confirmation + e-mail with `.ics` attachment (if e-mail enabled in
-preferences – default on).
+preferences – default on). The same applies when the tenant modifies (FR-BOOK-005) or extends
+(FR-BOOK-010) the reservation: the e-mail's `.ics` carries the same `UID` and a higher `SEQUENCE`,
+so the calendar updates the existing event. Cancelling one's own reservation sends no e-mail.
 
 ### FR-NOTIF-002 – Reminder
 

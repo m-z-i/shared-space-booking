@@ -83,6 +83,13 @@ describe('home and booking', () => {
 
     const pool = await screen.findByRole('link', { name: /Swimming pool/ });
     expect(pool).toHaveAttribute('data-dimmed');
+    // The status line is dimmed too, with the AA-contrast muted colour rather than opacity.
+    const status = within(pool).getByText('Out of season');
+    expect(status).toHaveClass('text-muted-foreground');
+    expect(status.className).not.toMatch(/opacity/);
+    expect(within(screen.getByRole('link', { name: /Treadmill 1/ })).getByText(/Free until/)).not.toHaveClass(
+      'text-muted-foreground',
+    );
     expect(pool).toHaveAttribute('href', expect.stringMatching(/^\/book\//) as string);
     expect(screen.getByRole('link', { name: /Treadmill 1/ })).not.toHaveAttribute('data-dimmed');
   });
@@ -279,7 +286,7 @@ describe('home and booking', () => {
     renderApp(`/book/${resourcesFixture[3]?.id ?? ''}`);
 
     const panel = await screen.findByRole('region', { name: 'Book: Swimming pool' });
-    expect(await within(panel).findByText('Out of season')).toBeInTheDocument();
+    expect(await within(panel).findByText('Out of season. Season: May 1 – September 30.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Book' })).not.toBeInTheDocument();
   });
 });

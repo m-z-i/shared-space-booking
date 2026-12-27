@@ -3,6 +3,7 @@ import {
   addDays,
   complexTimezone,
   DEFAULT_TIMEZONE,
+  formatDayMonth,
   formatTime,
   formatTimeRange,
   isoWeekday,
@@ -93,5 +94,17 @@ describe('complex timezone set by admins', () => {
       setComplexTimezone(DEFAULT_TIMEZONE);
     }
     expect(complexTimezone()).toBe('Europe/Budapest');
+  });
+});
+
+describe('formatDayMonth', () => {
+  it('[BR-020] shows a yearly season day as day and month without a year in every language', () => {
+    expect(formatDayMonth('05-01', 'en')).toBe('May 1');
+    expect(formatDayMonth('09-30', 'hu')).toBe('szeptember 30.');
+    expect(formatDayMonth('05-01', 'de')).toBe('1. Mai');
+    expect(formatDayMonth('05-01', 'fr')).toBe('1 mai');
+    expect(formatDayMonth('05-01', 'es')).toBe('1 de mayo');
+    expect(formatDayMonth('02-29', 'en')).toBe('February 29');
+    expect(formatDayMonth('bad', 'en')).toBe('bad');
   });
 });

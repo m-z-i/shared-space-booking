@@ -48,6 +48,39 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- Calendar update e-mail (internal)              FR-BOOK-005, FR-BOOK-010, FR-BOOK-006
+-- After the period changed: an e-mail with the updated .ics (same UID, the new SEQUENCE),
+-- opt-in like the booking confirmation (FR-NOTIF-006). An older unsent update is replaced.
+-- ---------------------------------------------------------------------------
+create or replace function public.enqueue_reservation_update(p_reservation_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_r   public.reservations;
+  v_res public.resources;
+  v_p   public.profiles;
+begin
+  select * into v_r from public.reservations where id = p_reservation_id;
+  select * into v_res from public.resources where id = v_r.resource_id;
+  select * into v_p from public.profiles where id = v_r.user_id;
+  if v_p.id is null or not v_p.notify_email_confirmation then
+    return;
+  end if;
+
+  delete from public.notification_outbox o
+   where o.reservation_id = v_r.id and o.template = 'booking_updated' and o.status = 'pending';
+  insert into public.notification_outbox (user_id, reservation_id, channel, template, payload, dedupe_key)
+  values (v_p.id, v_r.id, 'email', 'booking_updated',
+          jsonb_build_object('reservationId', v_r.id, 'resourceKey', v_res.key, 'sequence', v_r.calendar_sequence),
+          'update:' || v_r.id || ':' || v_r.calendar_sequence)
+  on conflict (dedupe_key) do nothing;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Notification scheduling (internal)                              ADR-0013
 -- ---------------------------------------------------------------------------
 create or replace function public.enqueue_reservation_notifications(p_reservation_id uuid)

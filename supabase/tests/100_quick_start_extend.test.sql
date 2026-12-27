@@ -1,7 +1,7 @@
 -- Quick start and extend reservation
--- Requirements: FR-BOOK-009, FR-BOOK-010, BR-021, BR-022, BR-023, BR-024
+-- Requirements: FR-BOOK-009, FR-BOOK-010, FR-BOOK-006, BR-021, BR-022, BR-023, BR-024
 begin;
-select plan(20);
+select plan(24);
 
 -- "Now" must be bookable whenever the suite runs: use a fixed-offset timezone in which the local
 -- time is between 12:00 and 13:00, and test resources that are open around the clock.
@@ -107,6 +107,13 @@ insert into public.reservations (resource_id, user_id, period, exclusive)
 values (tests.resource_id('x-now'), tests.user_id('qs5@example.com'),
         tstzrange(tests.step_now() + interval '50 minutes', tests.step_now() + interval '80 minutes'), true);
 
+select tests.authenticate_as('qs5@example.com');
+select throws_ok(
+  $$ select public.extend_reservation((select id from public.reservations where user_id = auth.uid()), 5) $$,
+  'SSB21', null, '[BR-023] a reservation that has not started cannot be extended'
+);
+select tests.clear_authentication();
+
 select tests.authenticate_as('qs1@example.com');
 select lives_ok(
   $$ select public.extend_reservation((select id from public.reservations where user_id = auth.uid()), 15) $$,
@@ -131,9 +138,22 @@ select is(
   '[BR-023] a rejected extension leaves the reservation unchanged'
 );
 select tests.clear_authentication();
+select is(
+  (select calendar_sequence from public.reservations where user_id = tests.user_id('qs1@example.com')),
+  1,
+  '[FR-BOOK-006] an extension raises the calendar SEQUENCE once'
+);
+select results_eq(
+  $$ select o.channel::text, o.status::text, (o.payload ->> 'sequence')::integer
+       from public.notification_outbox o join public.reservations r on r.id = o.reservation_id
+      where r.user_id = tests.user_id('qs1@example.com') and o.template = 'booking_updated' $$,
+  $$ values ('email', 'pending', 1) $$,
+  '[FR-BOOK-010] an extension queues the calendar update e-mail with the new SEQUENCE'
+);
 
--- BR-002 cap, BR-006 not counted, BR-013 overlap
+-- BR-002 cap, BR-006 not counted, BR-013 overlap; qs3 has e-mail confirmations off (FR-NOTIF-006)
 update public.settings set max_future_bookings = 1 where id;
+update public.profiles set notify_email_confirmation = false where id = tests.user_id('qs3@example.com');
 select tests.authenticate_as('qs3@example.com');
 select lives_ok(
   $$ select public.extend_reservation((select id from public.reservations where user_id = auth.uid()), 5) $$,
@@ -144,6 +164,12 @@ select throws_ok(
   'SSB03', null, '[BR-023] the total duration cannot exceed the maximum (BR-002)'
 );
 select tests.clear_authentication();
+select is(
+  (select count(*)::integer from public.notification_outbox o join public.reservations r on r.id = o.reservation_id
+    where r.user_id = tests.user_id('qs3@example.com') and o.template = 'booking_updated'),
+  0,
+  '[FR-NOTIF-006] without e-mail confirmations no calendar update e-mail is queued'
+);
 
 select tests.authenticate_as('qs3@example.com');
 select throws_ok(
@@ -162,11 +188,11 @@ select throws_ok(
 );
 select tests.clear_authentication();
 
--- BR-013: qs5 holds x-now from step + 50; a booking of qs5 on x-room before it cannot be
+-- BR-013: qs5 holds x-now from step + 50; a running booking of qs5 on x-room before it cannot be
 -- extended into that time.
 insert into public.reservations (resource_id, user_id, period, exclusive, party_size)
 values (tests.resource_id('x-room'), tests.user_id('qs5@example.com'),
-        tstzrange(tests.step_now() + interval '40 minutes', tests.step_now() + interval '50 minutes'), false, 1);
+        tstzrange(tests.step_now(), tests.step_now() + interval '50 minutes'), false, 1);
 select tests.authenticate_as('qs5@example.com');
 select throws_ok(
   $$ select public.extend_reservation(

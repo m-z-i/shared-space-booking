@@ -9,6 +9,11 @@
     "subject": "Booking confirmed: {{resource}}",
     "title": "Your booking is confirmed"
   },
+  "booking_updated": {
+    "body": "{{resource}} has been changed to {{time}}. Open the attached file to update the event in your calendar.",
+    "subject": "Booking changed: {{resource}}",
+    "title": "Your booking has been changed"
+  },
   "cancelled_by_admin": {
     "body": "Your reservation for {{resource}} ({{time}}) was cancelled by an administrator. {{reason}}",
     "subject": "Reservation cancelled: {{resource}}",

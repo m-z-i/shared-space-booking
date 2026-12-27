@@ -288,6 +288,8 @@ create table public.reservations (
   cancelled_at       timestamptz,
   cancelled_by       uuid references public.profiles (id) on delete set null,
   cancel_reason      text check (char_length(cancel_reason) <= 500),
+  -- RFC 5545 SEQUENCE of the calendar event (FR-BOOK-006): +1 on every change of the period.
+  calendar_sequence  integer not null default 0 check (calendar_sequence >= 0),
   created_at         timestamptz not null default now(),
   constraint reservations_period_chk check (
     not isempty(period) and lower_inc(period) and not upper_inc(period)

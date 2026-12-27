@@ -1,6 +1,6 @@
 import { useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatTime, formatTimeRange, minutesIntoDay, zonedDate } from '@/lib/datetime';
+import { formatTimeRange, minutesIntoDay } from '@/lib/datetime';
 import { cn } from '@/lib/utils';
 import { axisTicks, barReservations, type OccupancyEntry, type Segment } from '../model';
 import { STATE_CLASS, type LegendState } from './availability-style';
@@ -91,36 +91,26 @@ export function DayBar({ segments, day, axis, now, className }: Props) {
           ))}
         </div>
       ) : null}
-      <HourAxis axis={axis} day={day} />
+      <HourAxis axis={axis} />
     </div>
   );
 }
 
-/** Hour labels under the bar; a midnight end reads 23:59 (BR-004). Every other label hides on phones. */
-function HourAxis({ axis, day }: { axis: { from: number; to: number }; day: string }) {
-  const { i18n } = useTranslation();
-  const ticks = axisTicks(axis);
+/** Bare 24-hour numbers under the bar at their positions, the same in every language (FR-BOOK-001). */
+function HourAxis({ axis }: { axis: { from: number; to: number } }) {
   const span = axis.to - axis.from;
   return (
     <div className="relative h-4 text-xs text-muted-foreground tabular-nums">
-      {ticks.map((minutes, index) => {
-        const last = index === ticks.length - 1;
-        return (
-          <span
-            key={minutes}
-            data-axis-tick
-            className={cn(
-              'absolute top-0 whitespace-nowrap',
-              index > 0 && !last && '-translate-x-1/2',
-              last && '-translate-x-full',
-              index % 2 === 1 && !last && 'max-sm:hidden',
-            )}
-            style={{ left: `${((minutes - axis.from) / span) * 100}%` }}
-          >
-            {formatTime(zonedDate(day, Math.min(minutes, 24 * 60 - 1)), i18n.language)}
-          </span>
-        );
-      })}
+      {axisTicks(axis).map((minutes) => (
+        <span
+          key={minutes}
+          data-axis-tick
+          className="absolute top-0 -translate-x-1/2 whitespace-nowrap"
+          style={{ left: `${((minutes - axis.from) / span) * 100}%` }}
+        >
+          {minutes / 60}
+        </span>
+      ))}
     </div>
   );
 }

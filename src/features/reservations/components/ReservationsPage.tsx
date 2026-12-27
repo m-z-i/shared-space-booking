@@ -148,26 +148,21 @@ function ReservationCard({
   const { t, i18n } = useTranslation(['reservations', 'booking']);
   const resource = resources.find((r) => r.id === reservation.resourceId);
   const name = resource ? localizedText(resource.name, i18n.language) : t('reservations:unknownResource');
-  // Upcoming cards put the calendar button in the top-left corner (from ReservationActions), so the
-  // amenity icon moves next to the name; running cards keep the icon in the corner.
-  const upcoming = reservation.start > now;
 
   return (
     <article
       id={`reservation-${reservation.id}`}
       tabIndex={highlighted ? -1 : undefined}
       className={cn(
-        // Phones: corner | details | stacked actions. From 640 px the actions move below the details.
-        'grid scroll-mt-16 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 rounded-xl border bg-card p-3 shadow-sm outline-none sm:grid-cols-[auto_minmax(0,1fr)] sm:p-4',
+        // Every width: details top-left, actions stacked on the right, calendar button bottom-left
+        // (upcoming only, from ReservationActions).
+        'grid scroll-mt-16 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] items-start gap-x-3 rounded-xl border bg-card p-3 shadow-sm outline-none sm:gap-x-4 sm:p-4',
         highlighted && 'ring-[3px] ring-accent',
       )}
     >
-      {!upcoming && resource ? (
-        <ResourceIcon resource={resource} className="col-start-1 row-start-1 mt-0.5 size-6 text-primary" />
-      ) : null}
-      <div className="col-start-2 row-start-1 flex min-w-0 flex-col gap-0.5">
+      <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-0.5">
         <h3 className="flex items-center gap-1.5 font-semibold">
-          {upcoming && resource ? <ResourceIcon resource={resource} className="size-4 shrink-0 text-primary" /> : null}
+          {resource ? <ResourceIcon resource={resource} className="size-4 shrink-0 text-primary" /> : null}
           <span className="min-w-0">{name}</span>
         </h3>
         <p className="font-bold sm:text-lg">{whenText(t, reservation.start, reservation.end, now, i18n.language)}</p>

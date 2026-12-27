@@ -9,6 +9,11 @@
     "subject": "Foglalás visszaigazolva: {{resource}}",
     "title": "A foglalásod megerősítve"
   },
+  "booking_updated": {
+    "body": "{{resource}} foglalásod új időpontja: {{time}}. A csatolt fájllal frissítheted a naptáradban.",
+    "subject": "Foglalás módosítva: {{resource}}",
+    "title": "A foglalásod módosult"
+  },
   "cancelled_by_admin": {
     "body": "A(z) {{resource}} foglalásodat ({{time}}) egy adminisztrátor törölte. {{reason}}",
     "subject": "Foglalás törölve: {{resource}}",

@@ -15,6 +15,7 @@
     "notFound": "Dieses Angebot ist nicht verfügbar.",
     "occupancy": "Belegung an diesem Tag",
     "openHours": "{{day}}, geöffnet {{hours}}",
+    "outOfSeason": "Außerhalb der Saison. Saison: {{start}} – {{end}}.",
     "owner": {
       "checkedIn": "eingecheckt",
       "party_one": "{{count}} Person",
