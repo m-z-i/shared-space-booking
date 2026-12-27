@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capacityLabel, groupByCategory, localizedText, type Resource } from './model';
+import { capacityLabel, groupByCategory, localizedText, resourceIconName, type Resource } from './model';
 
 const resource = (overrides: Partial<Resource>): Resource => ({
   id: crypto.randomUUID(),
@@ -63,5 +63,20 @@ describe('capacityLabel', () => {
       key: 'bookingMode.exclusiveOrShared',
       values: { places: 4 },
     });
+  });
+});
+
+describe('resource icons', () => {
+  it('[FR-BOOK-001] every resource type has its own icon, unknown keys use the category icon', () => {
+    const icon = (key: string, category: Resource['category']) => resourceIconName({ key, category });
+    expect(icon('bike-1', 'fitness')).toBe('bike');
+    expect(icon('treadmill-2', 'fitness')).toBe('treadmill');
+    expect(icon('elliptical-1', 'fitness')).toBe('elliptical');
+    expect(icon('gym', 'space')).toBe('gym');
+    expect(icon('relax-room', 'space')).toBe('relax');
+    expect(icon('sauna', 'space')).toBe('sauna');
+    expect(icon('bbq', 'outdoor')).toBe('bbq');
+    expect(icon('pool', 'outdoor')).toBe('pool');
+    expect(icon('tennis-court', 'outdoor')).toBe('outdoor');
   });
 });

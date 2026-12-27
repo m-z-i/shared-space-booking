@@ -88,6 +88,19 @@ describe('home and booking', () => {
     expect(links[0]).toHaveTextContent('Today');
   });
 
+  it('[FR-BOOK-001] another day keeps the chosen day and the Home menu item highlighted', async () => {
+    renderApp('/?day=2026-12-24');
+
+    const days = await screen.findByRole('navigation', { name: 'Choose a day' });
+    const selected = within(days)
+      .getAllByRole('link')
+      .filter((link) => link.dataset.selected === 'true');
+    expect(selected).toHaveLength(1);
+    expect(selected[0]).toHaveTextContent('24');
+    const menu = screen.getByRole('navigation', { name: 'Main navigation' });
+    expect(within(menu).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('[FR-BOOK-001] shows owners as their visibility allows and who checked in', async () => {
     server.use(
       http.post('*/rest/v1/rpc/get_occupancy', () =>
@@ -116,7 +129,7 @@ describe('home and booking', () => {
 
     await user().click(await screen.findByRole('radio', { name: 'Pick a time' }));
     const start = screen.getByLabelText('Start');
-    expect(start).toHaveDisplayValue('03:05 PM');
+    expect(start).toHaveDisplayValue('03:15 PM'); // first step after now (FR-BOOK-001)
     await user().selectOptions(start, '05:00 PM');
     await user().selectOptions(screen.getByLabelText('End'), '05:30 PM');
     expect(bookingStatus()).toHaveTextContent('Today 05:00 PM–05:30 PM, 1 place');

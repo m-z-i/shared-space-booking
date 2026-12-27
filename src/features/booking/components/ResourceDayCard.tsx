@@ -26,7 +26,7 @@ export function ResourceDayCard({ resource, resourceDay, day, axis, now, selecte
       aria-current={selected ? 'true' : undefined}
       className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-3.5 hover:bg-secondary aria-[current=true]:bg-secondary aria-[current=true]:shadow-[inset_0_0_0_2px_var(--primary)]"
     >
-      <ResourceIcon category={resource.category} className="size-6 text-primary" />
+      <ResourceIcon resource={resource} className="size-6 text-primary" />
       <h3 className="truncate font-semibold">{localizedText(resource.name, i18n.language)}</h3>
       <span className="text-right text-sm">{statusText(t, resourceDay.status, i18n.language)}</span>
       {resourceDay.window ? <DayBar segments={resourceDay.segments} day={day} axis={axis} now={now} /> : null}

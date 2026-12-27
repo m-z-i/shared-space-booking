@@ -1,4 +1,9 @@
-import { earliestStart, type BookingResource, type BookingSettings, type Segment } from '@/features/booking/model';
+import {
+  pickerEarliestStart,
+  type BookingResource,
+  type BookingSettings,
+  type Segment,
+} from '@/features/booking/model';
 
 /** An own waitlist entry that is still open (FR-BOOK-008). */
 export type WaitlistEntry = {
@@ -47,7 +52,7 @@ export function waitlistStartOptions(input: {
   const first = segments[0];
   const last = segments.at(-1);
   if (!first || !last) return [];
-  const earliest = earliestStart(resource, settings, now);
+  const earliest = pickerEarliestStart(resource, now);
   const options: Date[] = [];
   for (let t = first.start; addMinutes(t, resource.min_minutes) <= last.end; t = addMinutes(t, settings.stepMinutes)) {
     if (t >= earliest) options.push(t);

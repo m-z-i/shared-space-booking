@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { zonedDate } from '@/lib/datetime';
 import {
+  barReservations,
   checkQuickStart,
   daySegments,
   durationOptions,
@@ -115,11 +116,11 @@ describe('availability segments', () => {
 describe('start and end options', () => {
   const now = at('15:12');
 
-  it('[BR-003] starts on the 5-minute grid, at most 10 minutes in the past', () => {
+  it('[BR-003] [FR-BOOK-001] offers starts on the 5-minute grid, none before the current time', () => {
     const segments = daySegments(gym, window, []);
     const starts = startOptions({ resource: gym, segments, settings, now, needed: 1 });
 
-    expect(starts[0]?.getTime()).toBe(at('15:05').getTime());
+    expect(starts[0]?.getTime()).toBe(at('15:15').getTime());
     expect(starts.at(-1)?.getTime()).toBe(at('21:50').getTime());
   });
 
@@ -353,5 +354,18 @@ describe('extend', () => {
     expect(
       extendOptions({ resource: gym, segments: daySegments(gym, window, []), reservation: late, steps: [30] }),
     ).toEqual([{ minutes: 30, end: at('22:15'), problem: { kind: 'closes', at: at('22:00') } }]);
+  });
+});
+
+describe('day bar details', () => {
+  it('[FR-BOOK-011] lists each reservation once with its own times, in start order', () => {
+    const a = entry({ resourceId: 'gym', reservationId: 'a', start: at('17:00'), end: at('18:00'), partySize: 3 });
+    const b = entry({ resourceId: 'gym', reservationId: 'b', start: at('16:30'), end: at('17:30'), partySize: 1 });
+    const segments = daySegments(gym, window, [a, b]);
+
+    expect(barReservations(segments).map((r) => [r.reservationId, r.partySize])).toEqual([
+      ['b', 1],
+      ['a', 3],
+    ]);
   });
 });

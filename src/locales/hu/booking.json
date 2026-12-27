@@ -91,6 +91,7 @@
     "full": "Foglalt",
     "label": "Jelmagyarázat",
     "maintenance": "Karbantartás",
+    "own": "Saját foglalás",
     "partial": "Részben foglalt"
   },
   "resources": {
@@ -111,5 +112,9 @@
     "openNow_other": "Nyitva, most {{count}} fő",
     "outOfSeason": "Szezonon kívül",
     "placesNow": "Most {{free}} / {{capacity}} hely szabad"
+  },
+  "bar": {
+    "persons_one": "{{count}} fő",
+    "persons_other": "{{count}} fő"
   }
 }

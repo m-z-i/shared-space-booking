@@ -20,6 +20,11 @@ window as a timeline – there are no predefined time blocks (BR-015). Free, par
 - Past times and times outside opening hours or season (BR-020), within the lead time (BR-019), inside maintenance windows or inside cleaning windows are not selectable.
 - A period in a maintenance window is visibly marked as under maintenance; show its reason when provided.
 - Cleaning windows (BR-016) are shown as information ("Cleaning") on the timeline.
+- On the day bar every unavailable state (partly booked, booked, cleaning, maintenance) is striped,
+  each with its own colour and stripe direction; free and closed are plain, and the resident's own
+  bookings have their own look. A legend names every state.
+- On today's date the time pickers offer no start before the current time, although the database
+  still accepts the BR-003 grace (used by quick start, BR-022).
 - For a booked period, show who owns the reservation according to the owner's profile visibility
   (FR-PROF-005): apartment code always; full name, phone and e-mail only for public profiles.
   Admins always see all details. Also show whether the owner has checked in.
@@ -252,3 +257,23 @@ The extension is applied atomically by a database function (RPC), like every res
   same `UID`, and reminders are unaffected.
 
 **Notes / links:** BR-023; OQ-021 resolved (capped at max duration). Moving or shortening a reservation stays in FR-BOOK-005.
+
+### FR-BOOK-011 – Reservation details on the day bar
+
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
+
+On desktop, residents can see at a glance when a booked period starts and ends and how many people
+it is for, without opening the booking panel.
+
+**Acceptance criteria**
+
+- Given a day bar with reservations, when a resident points with a mouse at a booked period, then a
+  tooltip lists each reservation of that period with its start–end time and number of persons.
+- The tooltip never shows who booked; owner details stay in the booking panel under the visibility
+  rules of FR-BOOK-001 / FR-PROF-005.
+- On touch screens and for keyboard and screen-reader users, the same details are in the booking
+  panel opened from the resource (the day bar itself is decorative).
+
+**Notes / links:** FR-BOOK-001; owner decision 2026-12-27.

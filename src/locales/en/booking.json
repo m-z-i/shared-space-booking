@@ -91,6 +91,7 @@
     "full": "Booked",
     "label": "Legend",
     "maintenance": "Maintenance",
+    "own": "Your booking",
     "partial": "Partly booked"
   },
   "resources": {
@@ -111,5 +112,9 @@
     "openNow_other": "Open, {{count}} people now",
     "outOfSeason": "Out of season",
     "placesNow": "Now {{free}} / {{capacity}} places free"
+  },
+  "bar": {
+    "persons_one": "{{count}} person",
+    "persons_other": "{{count}} persons"
   }
 }
