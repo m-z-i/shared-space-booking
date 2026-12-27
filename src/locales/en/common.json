@@ -37,7 +37,8 @@
     "dataDeletion": "Data deletion",
     "imprint": "Imprint",
     "nav": "Legal information",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
   },
   "nav": {
     "admin": "Admin",

@@ -32,6 +32,9 @@ export function PublicLayout() {
           >
             {t('legal.dataDeletion')}
           </Link>
+          <Link to="/terms" className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground">
+            {t('legal.terms')}
+          </Link>
           <Link to="/imprint" className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground">
             {t('legal.imprint')}
           </Link>

@@ -402,6 +402,11 @@ Leave automatic identity linking on: the same e-mail address across providers is
    | `VITE_SUPABASE_ANON_KEY`  | Publishable key from step 5     |
    | `VITE_VAPID_PUBLIC_KEY`   | `VAPID_PUBLIC_KEY` from step 7  |
    | `VITE_CONTROLLER_NAME`    | Residents' association (OQ-007) |
+   | `VITE_CONTROLLER_NAME_HU` | Optional: its name in Hungarian |
+   | `VITE_CONTROLLER_NAME_EN` | Optional: its name in English   |
+   | `VITE_CONTROLLER_NAME_DE` | Optional: its name in German    |
+   | `VITE_CONTROLLER_NAME_FR` | Optional: its name in French    |
+   | `VITE_CONTROLLER_NAME_ES` | Optional: its name in Spanish   |
    | `VITE_CONTROLLER_ADDRESS` | Its postal address              |
    | `VITE_CONTROLLER_EMAIL`   | Its contact e-mail              |
 

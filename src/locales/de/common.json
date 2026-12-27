@@ -37,7 +37,8 @@
     "dataDeletion": "Datenlöschung",
     "imprint": "Impressum",
     "nav": "Rechtliche Hinweise",
-    "privacy": "Datenschutzerklärung"
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen"
   },
   "nav": {
     "admin": "Verwaltung",

@@ -38,5 +38,33 @@
     "rights": "You can see and correct your data in your profile, download it and delete your account. You can also contact the data controller or the data protection authority.",
     "rightsTitle": "Your rights",
     "title": "Privacy policy"
+  },
+  "terms": {
+    "intro": "These terms apply to using the app for booking the shared spaces of the complex. They add to the house rules of the complex and do not replace them.",
+    "title": "Terms of use",
+    "access": {
+      "text": "Only residents whose e-mail address the complex manager has approved can sign in. Your account is personal: do not share it, and do not book on behalf of other residents.",
+      "title": "Who may use the app"
+    },
+    "booking": {
+      "text": "Book for your own use; where the app allows it, you may bring guests, for whom you are responsible. Bookings follow the opening hours, cleaning and maintenance times and the limits set by the manager, as the app shows them. Use the space only during your booked time and leave it clean.",
+      "title": "Bookings"
+    },
+    "fair": {
+      "text": "If you cannot come, cancel your booking as early as possible so that others can use the space. A waitlist offer is valid only for a limited time; if you do not need it, decline it so that the next person gets the chance.",
+      "title": "Fair use"
+    },
+    "admin": {
+      "text": "The manager may change the spaces, opening hours and rules, may cancel bookings for maintenance or other reasons – you are notified when this happens – and may remove access in case of misuse.",
+      "title": "What the manager may do"
+    },
+    "liability": {
+      "text": "You use the spaces and equipment at your own risk; follow the safety rules posted on site (for example at the sauna and the pool). You are liable for damage you cause as the law provides. The app is a free service and may be unavailable at times.",
+      "title": "Responsibility"
+    },
+    "changes": {
+      "text": "These terms may change; the current version is always on this page. For questions, contact the operator below.",
+      "title": "Changes"
+    }
   }
 }
