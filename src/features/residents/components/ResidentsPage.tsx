@@ -47,7 +47,8 @@ export function ResidentsPage() {
       </p>
 
       <Card>
-        <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* items-end: inputs line up even when a label wraps to two lines. */}
+        <div role="search" className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <TextField
             label={t('admin:residents.search')}
             type="search"

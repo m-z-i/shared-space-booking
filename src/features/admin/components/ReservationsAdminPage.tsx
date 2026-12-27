@@ -68,7 +68,8 @@ export function ReservationsAdminPage() {
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('admin:reservations.title')}</h1>
 
       <Card>
-        <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* items-end: inputs line up even when a label wraps to two lines. */}
+        <div role="search" className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <TextField
             label={t('admin:reservations.search')}
             type="search"
