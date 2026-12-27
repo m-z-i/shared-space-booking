@@ -835,6 +835,7 @@ export type Database = {
       email_password_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       emails_sent_today: { Args: Record<PropertyKey, never>; Returns: number };
       enqueue_reservation_notifications: { Args: { p_reservation_id: string }; Returns: undefined };
+      enqueue_reservation_update: { Args: { p_reservation_id: string }; Returns: undefined };
       extend_reservation: {
         Args: { p_minutes: number; p_reservation_id: string };
         Returns: {
