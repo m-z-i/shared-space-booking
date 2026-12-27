@@ -49,4 +49,4 @@ Reported by the owner; branch `mzi/bugfix-email-links`. Source of truth for this
 - Expected: running/next booking → day picker → "Book again" → resources.
 - Actual: running/next booking → "Book again" → day picker → resources.
 - Area: `src/features/booking/components/HomePage.tsx`, `Reservations.test.tsx`, UI/UX guideline.
-- Status: open
+- Status: fixed
