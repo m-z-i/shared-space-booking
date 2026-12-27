@@ -50,3 +50,14 @@ Reported by the owner; branch `mzi/bugfix-email-links`. Source of truth for this
 - Actual: running/next booking → "Book again" → day picker → resources.
 - Area: `src/features/booking/components/HomePage.tsx`, `Reservations.test.tsx`, UI/UX guideline.
 - Status: fixed
+
+## 4. Loading shows only a spinner, no visible text
+
+- Requirement: NFR-A11Y-001
+- Owner decision: added to this batch; in the one-line status row of the Change dialog the text goes
+  next to the ring instead of below it.
+- Steps: open any page or action that loads data (page loads, route changes, booking panel, reservation actions).
+- Expected: "Loading…" (`common:states.loading`, all 5 locales) is visible below the ring.
+- Actual: only the ring is visible; the text is screen-reader only.
+- Area: `src/components/ui/spinner.tsx`, `ModifyDialog.tsx`, `spinner.test.tsx`.
+- Status: open
