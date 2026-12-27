@@ -24,3 +24,18 @@ Reported by the owner; branch `mzi/bugfix-email-links`. Source of truth for this
 - Area: `supabase/functions/dispatch-notifications/index.ts`, `supabase/functions/_shared/messages.ts`,
   `supabase/functions/_shared/i18n/<lng>/notifications.json`, Vitest for `_shared`.
 - Status: fixed
+
+## 2. Admin Reservations and Residents scroll sideways on phones; bottom menu not fixed
+
+- Requirement: NFR-RESP-001 (pages of FR-ADM-002, FR-WL-001)
+- Owner decision: added to this batch after collection ended (same PR).
+- Steps: admin on a phone (reproduced at 360 px, hu and en) → Admin → Reservations or Residents.
+- Expected: the page stays at screen width; only the table scrolls inside its box; the bottom menu stays fixed.
+- Actual: the document is 630–717 px (Reservations) / 398–431 px (Residents) wide; the page scrolls
+  sideways and the fixed bottom menu stretches to that width.
+- Cause: the `overflow-x-auto` table box is not positioned, so the absolutely positioned `sr-only`
+  texts in the table (hidden "Actions" header, caption) are placed relative to the page at their
+  place in the wide table and widen the document. `position: relative` on the box fixes it (measured).
+- Area: table wrappers in `ReservationsAdminPage.tsx`, `ResidentsPage.tsx`, `OverviewPage.tsx`,
+  `AuditLog.tsx` → shared `TableScroll` in `src/components/ui/`.
+- Status: open
