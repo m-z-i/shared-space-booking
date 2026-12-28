@@ -228,7 +228,7 @@ type ExtendProps = {
 
 /**
  * "+15 / +30 / …": options that are not free or exceed the maximum duration are disabled, with the
- * reason (10-ui-ux-guidelines, BR-023). `extend_reservation()` checks every rule again.
+ * reason (10-ui-ux-guidelines, BR-023). When none is possible, only that and the reason are shown. `extend_reservation()` checks every rule again.
  */
 function ExtendDialog({ reservation, resource, what, hours, onDone }: ExtendProps) {
   const { t, i18n } = useTranslation(['reservations', 'errors', 'common']);
@@ -256,6 +256,8 @@ function ExtendDialog({ reservation, resource, what, hours, onDone }: ExtendProp
     }
   };
   const reasons = [...new Set(options.flatMap((o) => (o.problem ? [reasonText(o.problem)] : [])))];
+  // Nothing to choose: say so with the reason instead of listing disabled options (FR-BOOK-010).
+  const notPossible = Boolean(occupancy.data) && !selected;
 
   return (
     <form
@@ -279,6 +281,8 @@ function ExtendDialog({ reservation, resource, what, hours, onDone }: ExtendProp
         ) : (
           <Spinner size="sm" />
         )
+      ) : notPossible ? (
+        <p role="status">{[t('reservations:extend.notPossible'), ...reasons].join(' ')}</p>
       ) : (
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">{t('reservations:extend.legend')}</legend>
@@ -320,9 +324,11 @@ function ExtendDialog({ reservation, resource, what, hours, onDone }: ExtendProp
             {t('reservations:dialog.back')}
           </Button>
         </DialogClose>
-        <Button type="submit" size="lg" disabled={!selected || extend.isPending}>
-          {t('reservations:extend.confirm')}
-        </Button>
+        {notPossible ? null : (
+          <Button type="submit" size="lg" disabled={!selected || extend.isPending}>
+            {t('reservations:extend.confirm')}
+          </Button>
+        )}
       </DialogFooter>
     </form>
   );

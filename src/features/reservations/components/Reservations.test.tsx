@@ -381,6 +381,62 @@ describe('running reservation: check in, extend, end', () => {
     expect(plus30).toHaveAccessibleDescription(/Booked from 04:15 PM\./);
   });
 
+  it('[FR-BOOK-010] at the max duration no options are listed, only that it cannot be extended and why', async () => {
+    const { calls } = mockReservations([
+      row('run-max', treadmill.id, '12-22 13:45', '12-22 14:45', { status: 'checked_in', exclusive: true }),
+    ]);
+    renderApp('/reservations');
+
+    await user().click(await screen.findByRole('button', { name: 'Extend: Treadmill 1' }));
+    const dialog = screen.getByRole('dialog', { name: 'Extend it?' });
+
+    expect(
+      await within(dialog).findByText("It can't be extended any further. It can be booked for at most 1 hour."),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Extend' })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Back' })).toBeInTheDocument();
+    expect(calls).toEqual([]);
+  });
+
+  it('[BR-023] when every option is blocked by a booking, the reason is shown instead of options', async () => {
+    mockReservations([row('run-g', gym.id, '12-22 14:00', '12-22 15:00', { party_size: 2 })]);
+    server.use(
+      http.post('*/rest/v1/rpc/get_occupancy', () =>
+        HttpResponse.json(
+          [
+            { id: 'run-g', places: 2, from: '14:00', to: '15:00' },
+            { id: 'other', places: 4, from: '15:00', to: '16:00' },
+          ].map((r) => ({
+            kind: 'reservation',
+            resource_id: gym.id,
+            period: `["2026-12-22 ${r.from}:00+00","2026-12-22 ${r.to}:00+00")`,
+            reservation_id: r.id,
+            is_own: r.id === 'run-g',
+            exclusive: false,
+            party_size: r.places,
+            checked_in: false,
+            owner_apartment_code: null,
+            owner_full_name: null,
+            owner_phone: null,
+            owner_email: null,
+            reason: null,
+          })),
+        ),
+      ),
+    );
+    renderApp('/reservations');
+
+    await user().click(await screen.findByRole('button', { name: 'Extend: Gym space' }));
+    const dialog = screen.getByRole('dialog', { name: 'Extend it?' });
+
+    expect(
+      await within(dialog).findByText(/^It can't be extended any further\. .*Booked from 04:00 PM\./),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Extend' })).not.toBeInTheDocument();
+  });
+
   it('[FR-BOOK-006] a running card has the amenity icon next to the name and no calendar button', async () => {
     mockReservations([RUNNING]);
     renderApp('/reservations');

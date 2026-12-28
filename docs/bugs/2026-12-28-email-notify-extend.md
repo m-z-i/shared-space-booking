@@ -50,4 +50,4 @@ Reported by the owner; branch `mzi/bugfix-email-notify-extend`. Source of truth 
 - Actual: four disabled options, the max-duration note and a disabled "Extend" button.
 - Area: `ExtendDialog` in `src/features/reservations/components/ReservationActions.tsx`, new key
   `reservations:extend.notPossible` in all 5 locales, Vitest test.
-- Status: open
+- Status: fixed
