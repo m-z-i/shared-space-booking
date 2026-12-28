@@ -63,6 +63,12 @@
   "setup": {
     "missingConfig": "L'application n'est pas encore configurée. Copiez .env.example vers .env.local et renseignez les paramètres Supabase."
   },
+  "siteMaintenance": {
+    "title": "Maintenance en cours",
+    "body": "Le site de réservation est indisponible pour le moment en raison d’une maintenance.",
+    "until": "Retour prévu : {{time}}",
+    "later": "Réessayez plus tard. Vos réservations sont conservées."
+  },
   "skipToContent": "Aller au contenu",
   "states": {
     "comingSoon": "Cette page arrive bientôt.",

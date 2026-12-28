@@ -74,5 +74,17 @@ dropped. A second free mail provider as failover is a separate follow-up.
 | preview | Cloudflare Pages preview per PR      | Supabase **dev** project  | test data |
 | prod    | Cloudflare Pages production (`main`) | Supabase **prod** project | real data |
 
+### Maintenance mode (NFR-AVAIL-002)
+
+| Step | Action                                                                                                                                                                           |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| On   | Cloudflare Pages project → Settings → Variables: `VITE_MAINTENANCE_MODE=true`, optional `VITE_MAINTENANCE_UNTIL=2027-01-05T18:00:00+01:00`; then Deployments → Retry deployment. |
+| Off  | Set `VITE_MAINTENANCE_MODE=false` (or remove it) and retry the deployment.                                                                                                       |
+
+The variables are read at build time, so each switch needs a redeploy (~1–2 min); installed PWAs pick it
+up through the normal service-worker update. Every route except `/privacy`, `/data-deletion`,
+`/imprint` and `/terms` redirects to `/maintenance`. The Supabase backend, cron jobs and push keep
+running; pause them separately if the maintenance needs it.
+
 Migrations are applied to dev automatically on merge and to prod via a manual GitHub Actions
 workflow (`supabase db push`), never from an agent session.

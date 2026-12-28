@@ -63,6 +63,12 @@
   "setup": {
     "missingConfig": "Die App ist noch nicht konfiguriert. Kopiere .env.example nach .env.local und trage die Supabase-Einstellungen ein."
   },
+  "siteMaintenance": {
+    "title": "Wartungsarbeiten",
+    "body": "Die Buchungsseite ist wegen Wartungsarbeiten gerade nicht verfügbar.",
+    "until": "Voraussichtlich wieder da: {{time}}",
+    "later": "Bitte versuche es später noch einmal. Deine Reservierungen bleiben erhalten."
+  },
   "skipToContent": "Zum Inhalt springen",
   "states": {
     "comingSoon": "Diese Seite folgt in Kürze.",

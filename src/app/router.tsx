@@ -10,6 +10,7 @@ import {
 import { accountQuery, completeOAuthSignIn, getSession, signOutRevoked } from '@/features/auth/api';
 import { needsWelcome, parseLoginReason, type Account } from '@/features/auth/model';
 import { parseBookingPrefill, type BookingPrefill } from '@/features/booking/prefill';
+import { currentMaintenance, isAllowedDuringMaintenance } from '@/features/maintenance/model';
 import { parseReservationsSearch, type ReservationsSearch } from '@/features/reservations/model';
 import { loadLegalNamespace } from '@/i18n';
 import { restoreOfflineData } from '@/lib/offline-cache';
@@ -51,6 +52,12 @@ async function loadAccount(queryClient: QueryClient): Promise<Account | null> {
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
+  // Maintenance mode: everything but the legal pages shows the maintenance page (NFR-AVAIL-002).
+  beforeLoad: ({ location }) => {
+    if (currentMaintenance() && !isAllowedDuringMaintenance(location.pathname)) {
+      throw redirect({ to: '/maintenance', replace: true });
+    }
+  },
   component: RootFrame,
 });
 
@@ -131,6 +138,15 @@ const termsRoute = createRoute({
   path: '/terms',
   loader: loadLegalNamespace,
   component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'TermsPage'),
+});
+
+const maintenanceRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/maintenance',
+  beforeLoad: () => {
+    if (!currentMaintenance()) throw redirect({ to: '/', replace: true });
+  },
+  component: lazyRouteComponent(() => import('@/features/maintenance/components/MaintenancePage'), 'MaintenancePage'),
 });
 
 // --- The app: signed in, whitelisted, name entered ----------------------------------------------
@@ -273,6 +289,7 @@ const routeTree = rootRoute.addChildren([
     dataDeletionRoute,
     imprintRoute,
     termsRoute,
+    maintenanceRoute,
   ]),
   appLayout.addChildren([
     homeLayout.addChildren([indexRoute, bookRoute]),

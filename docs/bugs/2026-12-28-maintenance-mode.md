@@ -14,6 +14,8 @@ Reported by the owner; branch `mzi/bugfix-maintenance-mode`. Source of truth for
   decision): switching it needs a redeploy. Admins see the page too. The Supabase backend keeps
   running; only the web UI is blocked.
 - Actual: no maintenance mode exists.
-- Area: `src/lib/env.ts` (flag parsing), app shell / router gate, new `maintenance.*` i18n keys,
-  `.env.example`, `docs/requirements/05-non-functional.md`, `docs/requirements/08-architecture-hosting.md`.
-- Status: open
+- Area: `src/features/maintenance/` (flag parsing, page), root-route gate and `/maintenance` route in
+  `src/app/router.tsx`, `siteMaintenance.*` keys in `common.json`, `.env.example`, `src/vite-env.d.ts`,
+  `docs/requirements/05-non-functional.md`, `docs/requirements/08-architecture-hosting.md`.
+- Note: `/terms` stays reachable as a legal page as well; an expected end in the past is not shown.
+- Status: fixed
