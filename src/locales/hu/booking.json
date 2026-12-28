@@ -20,6 +20,7 @@
       "checkedIn": "bejelentkezett",
       "party_one": "{{count}} fő",
       "party_other": "{{count}} fő",
+      "someone": "Valaki",
       "you": "Te"
     },
     "places_one": "{{count}} hely",

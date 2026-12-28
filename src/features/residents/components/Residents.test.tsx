@@ -114,6 +114,31 @@ describe('Residents (admin)', () => {
     ]);
   });
 
+  it('[FR-WL-008] lists accounts not on the whitelist and adds one with its e-mail filled in', async () => {
+    const calls = adminApi();
+    server.use(
+      http.get('*/rest/v1/profiles', () =>
+        HttpResponse.json([...profiles, { id: 'u-joe', email: 'joe@example.com', full_name: 'Joe Outsider' }]),
+      ),
+    );
+    await renderResidents();
+    const section = (await screen.findByRole('heading', { name: 'Not on the list (1)' })).closest('section');
+    if (!section) throw new Error('section missing');
+    expect(within(section).getByText('Joe Outsider')).toBeInTheDocument();
+    expect(within(section).queryByText('anna@example.com')).not.toBeInTheDocument();
+
+    await userEvent.click(within(section).getByRole('button', { name: 'Add joe@example.com to the residents list' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New resident' });
+    expect(within(dialog).getByLabelText('E-mail address')).toHaveValue('joe@example.com');
+    await userEvent.type(within(dialog).getByLabelText('Apartment code'), 'F31');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(calls.inserts).toEqual([
+      { email: 'joe@example.com', active: true, apartment_code: 'F31', label: null, note: null, role: 'tenant' },
+    ]);
+  });
+
   it('[FR-WL-001] an e-mail already on the list is rejected', async () => {
     adminApi();
     await renderResidents();

@@ -172,7 +172,10 @@ function OccupancyList({ segments, capacity, unlimited }: ListProps) {
 function Owner({ entry }: { entry: OccupancyEntry }) {
   const { t } = useTranslation('booking');
   const parts = [
-    entry.isOwn ? t('book.owner.you') : entry.owner.apartmentCode,
+    // No apartment code without a whitelist entry (ADR-0016): "someone" unless the name is public.
+    entry.isOwn
+      ? t('book.owner.you')
+      : (entry.owner.apartmentCode ?? (entry.owner.fullName ? null : t('book.owner.someone'))),
     entry.isOwn ? null : entry.owner.fullName,
     entry.partySize > 1 ? t('book.owner.party', { count: entry.partySize }) : null,
   ].filter(Boolean);

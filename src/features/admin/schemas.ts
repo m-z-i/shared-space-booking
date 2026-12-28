@@ -17,6 +17,7 @@ export const settingsSchema = z.object({
   waitlist_offer_minutes: intIn(5, 240),
   email_daily_budget: intIn(0, 10000),
   email_password_enabled: z.boolean(),
+  whitelist_enabled: z.boolean(),
   timezone: z.string().refine(isValidTimezone, 'settings.validation.timezone'),
 });
 
