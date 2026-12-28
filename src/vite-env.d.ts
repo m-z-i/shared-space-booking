@@ -14,6 +14,10 @@ interface ImportMetaEnv {
   readonly VITE_CONTROLLER_NAME_ES?: string;
   readonly VITE_CONTROLLER_ADDRESS?: string;
   readonly VITE_CONTROLLER_EMAIL?: string;
+  /** `true` shows the maintenance page on every route but the legal pages (NFR-AVAIL-002). */
+  readonly VITE_MAINTENANCE_MODE?: string;
+  /** Optional expected end of maintenance, ISO 8601 (NFR-AVAIL-002). */
+  readonly VITE_MAINTENANCE_UNTIL?: string;
 }
 
 interface ImportMeta {

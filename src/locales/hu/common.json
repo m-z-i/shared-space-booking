@@ -63,6 +63,12 @@
   "setup": {
     "missingConfig": "Az alkalmazás még nincs beállítva. Másold a .env.example fájlt .env.local néven, és add meg a Supabase beállításokat."
   },
+  "siteMaintenance": {
+    "title": "Karbantartás",
+    "body": "A foglalási oldal karbantartás miatt jelenleg nem elérhető.",
+    "until": "Várható újraindulás: {{time}}",
+    "later": "Kérjük, próbáld újra később. A foglalásaid megmaradnak."
+  },
   "skipToContent": "Ugrás a tartalomra",
   "states": {
     "comingSoon": "Ez az oldal hamarosan elkészül.",
