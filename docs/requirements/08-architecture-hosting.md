@@ -25,7 +25,7 @@ flowchart LR
     PWA -->|supabase-js| Auth
     PWA -->|PostgREST + RPC| DB
     PWA <-->|websocket| RT
-    DB -->|pg_cron + pg_net when outbox has work| EF
+    DB -->|pg_net on new due rows, pg_cron fallback| EF
     EF --> Brevo
     EF --> PushSvc
     PushSvc --> PWA

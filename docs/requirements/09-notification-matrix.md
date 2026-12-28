@@ -16,11 +16,13 @@ Legend: ● always · ○ if enabled in user preferences (default in brackets) �
 | Access removed           | whitelist entry deactivated                        |   –    |   –    |         ●         | FR-WL-001    |
 
 The e-mail after a modification or extension is the booking confirmation of the change
-(FR-NOTIF-001): same preference, its `.ics` updates the existing calendar event (FR-BOOK-006).
+(FR-NOTIF-001): same preference, its `.ics` updates the existing calendar event (FR-BOOK-006). It is
+sent 60 s after the last change; a newer change replaces it, so changes in a row give one e-mail
+(ADR-0017). All other notifications that are due at once are sent within seconds.
 
 "●" e-mails are **critical** and are never replaced by push when the e-mail budget is exhausted;
 they are deferred instead (FR-NOTIF-007). "only without push" e-mails go out when the user has push
 on in the preferences but no registered push device; they are non-critical and respect the reserve
-of FR-NOTIF-007 (ADR-0015).
+of FR-NOTIF-007 (ADR-0015, ADR-0017).
 
 All texts exist in hu, en, de, fr, es and are rendered in the recipient's `profiles.locale`.

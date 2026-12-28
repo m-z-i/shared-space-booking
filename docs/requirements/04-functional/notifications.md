@@ -102,6 +102,8 @@ subscription get the offer by e-mail instead (non-critical, FR-NOTIF-007).
 **Acceptance criteria**
 
 - Given an offer, then exactly one notification per offer is sent (outbox `dedupe_key`).
+- Given a cancellation frees the period for the first waiting entry, then the offer is dispatched
+  right after the commit and reaches the user within seconds, not at the next minute (ADR-0017).
 - Given a user without an active push subscription, when they get an offer, then it is sent by e-mail;
   given an active subscription, then no e-mail is sent.
 - Given the offer expires or is declined, then the user's offer view shows it as no longer available.

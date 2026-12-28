@@ -52,6 +52,7 @@
     "done": "{{resource}}: meghosszabbítva {{time}}-ig.",
     "legend": "Mennyivel?",
     "maxDuration": "Legfeljebb {{duration}} időtartamra foglalható.",
+    "notPossible": "A foglalás tovább már nem hosszabbítható.",
     "option": "+{{minutes}} perc, {{time}}-ig",
     "title": "Meghosszabbítod?"
   },

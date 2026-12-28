@@ -28,6 +28,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "supabase/functions/_shared/dispatch.test.ts"],
+  "include": ["src", "supabase/functions/_shared/dispatch.test.ts", "supabase/functions/_shared/email-layout.test.ts"],
   "exclude": ["src/sw.ts"]
 }

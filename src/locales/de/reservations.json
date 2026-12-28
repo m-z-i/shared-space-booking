@@ -52,6 +52,7 @@
     "done": "{{resource}} bis {{time}} verlängert.",
     "legend": "Um wie viel?",
     "maxDuration": "Höchstens {{duration}} buchbar.",
+    "notPossible": "Die Buchung lässt sich nicht weiter verlängern.",
     "option": "+{{minutes}} Min., bis {{time}}",
     "title": "Verlängern?"
   },

@@ -1,4 +1,5 @@
 // Pure decisions of the notification dispatcher (ADR-0009, FR-NOTIF-*). No I/O: unit-tested with Vitest.
+import { emailButton, emailParagraph } from './email-layout.ts';
 import { escapeHtml, formatPeriod, formatTime, type Locale, type Template } from './messages.ts';
 
 /** The JSON the service worker shows (src/lib/push-notification.ts, FR-PWA-004). */
@@ -85,9 +86,8 @@ export function emailLink(
  * link with readable text instead of the raw URL (FR-NOTIF-001).
  */
 export function emailBody(message: { body: string; hint?: string; link?: string }, href: string): string {
-  const url = escapeHtml(href);
-  const hint = message.hint ? `${message.hint}<br>` : '';
-  return `${message.body}<br><br>${hint}<a href="${url}">${message.link ?? url}</a>`;
+  const hint = message.hint ? emailParagraph(message.hint, true) : '';
+  return emailParagraph(message.body) + hint + emailButton(href, message.link ?? escapeHtml(href));
 }
 
 /** Parse a Postgres tstzrange text such as `["2026-12-23 09:00:00+00","2026-12-23 10:00:00+00")`. */

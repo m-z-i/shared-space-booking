@@ -52,6 +52,7 @@
     "done": "{{resource}} ampliado hasta las {{time}}.",
     "legend": "¿Cuánto?",
     "maxDuration": "Se puede reservar como máximo {{duration}}.",
+    "notPossible": "La reserva no se puede ampliar más.",
     "option": "+{{minutes}} min, hasta las {{time}}",
     "title": "¿Ampliarla?"
   },

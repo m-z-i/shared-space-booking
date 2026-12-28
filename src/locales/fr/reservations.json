@@ -52,6 +52,7 @@
     "done": "{{resource}} prolongé jusqu’à {{time}}.",
     "legend": "De combien ?",
     "maxDuration": "Réservable au maximum pour {{duration}}.",
+    "notPossible": "La réservation ne peut plus être prolongée.",
     "option": "+{{minutes}} min, jusqu’à {{time}}",
     "title": "Prolonger ?"
   },

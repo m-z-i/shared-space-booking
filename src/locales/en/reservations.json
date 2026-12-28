@@ -52,6 +52,7 @@
     "done": "{{resource}} extended until {{time}}.",
     "legend": "By how much?",
     "maxDuration": "It can be booked for at most {{duration}}.",
+    "notPossible": "It can't be extended any further.",
     "option": "+{{minutes}} min, until {{time}}",
     "title": "Extend it?"
   },
