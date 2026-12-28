@@ -15,10 +15,12 @@
     "notFound": "Ez a lehetőség nem érhető el.",
     "occupancy": "Foglaltság ezen a napon",
     "openHours": "{{day}}, nyitva {{hours}}",
+    "outOfSeason": "Szezonon kívül. Szezon: {{start}} – {{end}}.",
     "owner": {
       "checkedIn": "bejelentkezett",
       "party_one": "{{count}} fő",
       "party_other": "{{count}} fő",
+      "someone": "Valaki",
       "you": "Te"
     },
     "places_one": "{{count}} hely",
@@ -91,6 +93,7 @@
     "full": "Foglalt",
     "label": "Jelmagyarázat",
     "maintenance": "Karbantartás",
+    "own": "Saját foglalás",
     "partial": "Részben foglalt"
   },
   "resources": {
@@ -111,5 +114,9 @@
     "openNow_other": "Nyitva, most {{count}} fő",
     "outOfSeason": "Szezonon kívül",
     "placesNow": "Most {{free}} / {{capacity}} hely szabad"
+  },
+  "bar": {
+    "persons_one": "{{count}} fő",
+    "persons_other": "{{count}} fő"
   }
 }

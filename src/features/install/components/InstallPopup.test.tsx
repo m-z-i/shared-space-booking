@@ -119,3 +119,70 @@ describe('Install popup', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
+
+describe('Install button on the profile page', () => {
+  beforeAll(async () => {
+    captureInstallPrompt();
+    await import('@/features/profile/components/ProfilePage');
+    await import('./InstallPopup');
+  });
+
+  beforeEach(() => signInAs());
+
+  afterEach(() => {
+    signOutTestUser();
+    localStorage.removeItem('ssb.install.v1');
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  async function profile() {
+    renderApp('/profile');
+    return screen.findByRole('button', { name: 'Sign out' });
+  }
+
+  it('[FR-PWA-005] iPhone Safari: "Install app" shows the steps even after the popup limit; closing is no dismissal', async () => {
+    phone(IPHONE_SAFARI);
+    saveInstallState({ ...NEW_INSTALL_STATE, visits: 5, dismissals: 3, lastDismissedAt: Date.now() });
+    await profile();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Install app' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add to your home screen' });
+    expect(within(dialog).getByText('Add to Home Screen')).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Got it' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(loadInstallState().dismissals).toBe(3);
+  });
+
+  it('[FR-PWA-005] Android: "Install app" opens the browser install dialog', async () => {
+    phone(ANDROID_CHROME);
+    await profile();
+    expect(screen.queryByRole('button', { name: 'Install app' })).not.toBeInTheDocument();
+
+    const prompt = vi.fn(() => Promise.resolve());
+    act(() => {
+      window.dispatchEvent(
+        Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+          prompt,
+          userChoice: Promise.resolve({ outcome: 'dismissed' as const }),
+        }),
+      );
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Install app' }));
+    expect(prompt).toHaveBeenCalledOnce();
+    await waitFor(() => expect(loadInstallState()).toMatchObject({ dismissals: 0, installed: false }));
+  });
+
+  it('[FR-PWA-005] no button when the app runs installed', async () => {
+    phone(IPHONE_SAFARI, { standalone: true });
+    await profile();
+    expect(screen.queryByRole('button', { name: 'Install app' })).not.toBeInTheDocument();
+  });
+
+  it('[FR-PWA-005] no button on a desktop', async () => {
+    await profile();
+    expect(screen.queryByRole('button', { name: 'Install app' })).not.toBeInTheDocument();
+  });
+});

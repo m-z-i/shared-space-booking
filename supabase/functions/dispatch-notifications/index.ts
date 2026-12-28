@@ -3,7 +3,14 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { sendEmail } from '../_shared/email.ts';
-import { chooseDelivery, parsePgRange, pushPayload, waitlistOfferVars } from '../_shared/dispatch.ts';
+import {
+  chooseDelivery,
+  emailBody,
+  emailLink,
+  parsePgRange,
+  pushPayload,
+  waitlistOfferVars,
+} from '../_shared/dispatch.ts';
 import { json, requireEnv, timingSafeEqual } from '../_shared/http.ts';
 import {
   asLocale,
@@ -66,15 +73,21 @@ Deno.serve(async (req) => {
       if (row.reservation_id) {
         const { data: r } = await db
           .from('reservations')
-          .select('id, period, resources(name)')
+          .select('id, period, calendar_sequence, resources(name)')
           .eq('id', row.reservation_id)
           .single();
         const period = r ? parsePgRange(String(r.period)) : null;
         if (r && period) {
           const resource = localized((r.resources as { name?: unknown } | null)?.name, locale);
           vars = { ...vars, resource, time: formatPeriod(period.start, period.end, locale, timeZone) };
-          if (row.template === 'booking_confirmation') {
-            ics = icsEvent({ uid: r.id, start: period.start, end: period.end, summary: resource });
+          if (row.template === 'booking_confirmation' || row.template === 'booking_updated') {
+            ics = icsEvent({
+              uid: r.id,
+              start: period.start,
+              end: period.end,
+              summary: resource,
+              sequence: r.calendar_sequence,
+            });
           }
         }
       }
@@ -139,11 +152,15 @@ Deno.serve(async (req) => {
         }
       } else {
         const message = render(row.template, locale, vars, true);
+        const link = emailLink(appUrl, row.template, {
+          reservationId: row.reservation_id,
+          entryId: row.payload.entryId,
+        });
         await sendEmail({
           to: profile.email,
           subject: message.subject,
           title: message.title,
-          body: `${message.body}<br><br><a href="${appUrl}">${appUrl}</a>`,
+          body: emailBody(message, link),
           ...(ics ? { attachment: { name: 'reservation.ics', content: ics } } : {}),
         });
         emailBudgetLeft--;

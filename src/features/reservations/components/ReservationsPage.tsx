@@ -1,5 +1,5 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { CircleCheck, CircleX, Clock } from 'lucide-react';
+import { ChevronDown, CircleCheck, CircleX, Clock } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SetupNotice } from '@/app/layout/SetupNotice';
@@ -12,6 +12,7 @@ import { localizedText, type Resource } from '@/features/resources/model';
 import { rpcErrorKey } from '@/lib/rpc-errors';
 import { supabase } from '@/lib/supabase';
 import { useNow } from '@/lib/use-now';
+import { cn } from '@/lib/utils';
 import { useMyWaitlistQuery } from '@/features/waitlist/api';
 import { OfferSection, WaitingSection } from '@/features/waitlist/components/WaitlistSections';
 import { splitWaitlist } from '@/features/waitlist/model';
@@ -20,6 +21,7 @@ import { pastState, splitReservations, type MyReservation } from '../model';
 import { CheckedIn } from './CheckedIn';
 import { ReservationActions } from './ReservationActions';
 import { whenText } from './when-text';
+import { Spinner } from '@/components/ui/spinner';
 
 /** Own running, upcoming and past-30-day reservations (FR-BOOK-003; mockup my-reservations). */
 export function ReservationsPage() {
@@ -42,6 +44,7 @@ function Reservations() {
   const waitlist = useMyWaitlistQuery();
   const [announcement, setAnnouncement] = useState('');
   useCheckInFromNotification(reservations.data, resources.data, i18n.language, setAnnouncement);
+  const highlighted = useHighlightFromNotification(Boolean(reservations.data && waitlist.data));
   const queries = [reservations, resources, hours, settings, waitlist];
 
   if (queries.some((q) => q.isError)) {
@@ -55,11 +58,7 @@ function Reservations() {
     );
   }
   if (!reservations.data || !resources.data || !hours.data || !settings.data || !waitlist.data) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        {t('common:states.loading')}
-      </p>
-    );
+    return <Spinner />;
   }
 
   const { running, upcoming, past } = splitReservations(reservations.data, now);
@@ -79,7 +78,7 @@ function Reservations() {
       <p role="status" className="font-medium empty:hidden">
         {announcement}
       </p>
-      <OfferSection entries={offers} {...entryProps} />
+      <OfferSection entries={offers} highlightedId={highlighted.offer} {...entryProps} />
       <section aria-labelledby="current-heading" className="flex flex-col gap-2">
         <h2 id="current-heading" className="text-lg font-semibold">
           {t('reservations:current')}
@@ -88,7 +87,11 @@ function Reservations() {
           <ul className="flex flex-col gap-3">
             {current.map((reservation) => (
               <li key={reservation.id}>
-                <ReservationCard reservation={reservation} {...context} />
+                <ReservationCard
+                  reservation={reservation}
+                  highlighted={reservation.id === highlighted.highlight}
+                  {...context}
+                />
               </li>
             ))}
           </ul>
@@ -103,8 +106,12 @@ function Reservations() {
       </section>
       <WaitingSection entries={waiting} {...entryProps} />
       <details className="group rounded-xl border bg-card">
-        <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 font-semibold hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
           {t('reservations:past')}
+          <ChevronDown
+            aria-hidden
+            className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          />
         </summary>
         {past.length > 0 ? (
           <ul className="divide-y border-t">
@@ -131,32 +138,40 @@ type CardContext = {
 /** One current or upcoming reservation (mockup my-reservations). */
 function ReservationCard({
   reservation,
+  highlighted,
   resources,
   hours,
   settings,
   now,
   announce,
-}: CardContext & { reservation: MyReservation }) {
+}: CardContext & { reservation: MyReservation; highlighted: boolean }) {
   const { t, i18n } = useTranslation(['reservations', 'booking']);
   const resource = resources.find((r) => r.id === reservation.resourceId);
   const name = resource ? localizedText(resource.name, i18n.language) : t('reservations:unknownResource');
 
   return (
-    <article className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
-      <div className="flex items-start gap-3">
-        {resource ? (
-          <ResourceIcon category={resource.category} className="mt-0.5 size-6 shrink-0 text-primary" />
-        ) : null}
-        <div className="flex flex-col gap-0.5">
-          <h3 className="font-semibold">{name}</h3>
-          <p className="text-lg font-bold">{whenText(t, reservation.start, reservation.end, now, i18n.language)}</p>
-          <small className="text-muted-foreground">
-            {reservation.exclusive && resource?.booking_mode !== 'exclusive'
-              ? t('reservations:private')
-              : t('booking:confirmation.party', { count: reservation.partySize })}
-          </small>
-          <CheckedIn reservation={reservation} />
-        </div>
+    <article
+      id={`reservation-${reservation.id}`}
+      tabIndex={highlighted ? -1 : undefined}
+      className={cn(
+        // Every width: details top-left, actions stacked on the right, calendar button bottom-left
+        // (upcoming only, from ReservationActions).
+        'grid scroll-mt-16 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] items-start gap-x-3 rounded-xl border bg-card p-3 shadow-sm outline-none sm:gap-x-4 sm:p-4',
+        highlighted && 'ring-[3px] ring-accent',
+      )}
+    >
+      <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-0.5">
+        <h3 className="flex items-center gap-1.5 font-semibold">
+          {resource ? <ResourceIcon resource={resource} className="size-4 shrink-0 text-primary" /> : null}
+          <span className="min-w-0">{name}</span>
+        </h3>
+        <p className="font-bold sm:text-lg">{whenText(t, reservation.start, reservation.end, now, i18n.language)}</p>
+        <small className="text-muted-foreground">
+          {reservation.exclusive && resource?.booking_mode !== 'exclusive'
+            ? t('reservations:private')
+            : t('booking:confirmation.party', { count: reservation.partySize })}
+        </small>
+        <CheckedIn reservation={reservation} />
       </div>
       <ReservationActions
         reservation={reservation}
@@ -189,7 +204,7 @@ function PastRow({
   };
   return (
     <li className="flex items-center justify-between gap-3 px-4 py-3">
-      <div className="flex flex-col">
+      <div className="flex min-w-0 flex-col">
         <b>{resource ? localizedText(resource.name, i18n.language) : t('unknownResource')}</b>
         <small className="text-muted-foreground">
           <Clock aria-hidden className="mr-1 inline size-3.5 align-[-2px]" />
@@ -233,4 +248,24 @@ function useCheckInFromNotification(
       onError: (error) => announce(t(rpcErrorKey(error))),
     });
   }, [id, reservations, resources, language, navigate, checkIn, announce, t]);
+}
+
+/**
+ * A tapped reminder or waitlist-offer push opens /reservations?highlight=<id> or ?offer=<entry id>
+ * (FR-PWA-004, FR-NOTIF-008): once the lists are loaded, scroll to that card, focus and highlight it.
+ */
+function useHighlightFromNotification(loaded: boolean): { highlight?: string; offer?: string } {
+  const highlight = useSearch({ strict: false, select: (search: { highlight?: string }) => search.highlight });
+  const offer = useSearch({ strict: false, select: (search: { offer?: string }) => search.offer });
+
+  useEffect(() => {
+    if (!loaded || (!highlight && !offer)) return;
+    const element = document.getElementById(offer ? `offer-${offer}` : `reservation-${highlight ?? ''}`);
+    if (!element) return;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- missing in jsdom
+    element.scrollIntoView?.({ block: 'center' });
+    element.focus({ preventScroll: true });
+  }, [loaded, highlight, offer]);
+
+  return { ...(highlight ? { highlight } : {}), ...(offer ? { offer } : {}) };
 }

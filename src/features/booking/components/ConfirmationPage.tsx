@@ -9,6 +9,7 @@ import { useResourcesQuery } from '@/features/resources/api';
 import { localizedText } from '@/features/resources/model';
 import { formatLongDate, formatTimeRange, localDay } from '@/lib/datetime';
 import { useReservationQuery } from '../api';
+import { Spinner } from '@/components/ui/spinner';
 
 /** Shown after a successful booking (FR-BOOK-002; mockup booking-confirmation). */
 export function ConfirmationPage() {
@@ -18,11 +19,7 @@ export function ConfirmationPage() {
   const resources = useResourcesQuery();
 
   if (reservation.isPending || resources.isPending) {
-    return (
-      <p role="status" className="text-muted-foreground">
-        {t('common:states.loading')}
-      </p>
-    );
+    return <Spinner />;
   }
   const resource = resources.data?.find((r) => r.id === reservation.data?.resourceId);
   if (!reservation.data || !resource) {
@@ -38,7 +35,7 @@ export function ConfirmationPage() {
       <CircleCheck aria-hidden className="size-14 text-primary" />
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('booking:confirmation.title')}</h1>
       <Card className="w-full flex-row items-start gap-4 text-left">
-        <ResourceIcon category={resource.category} className="mt-1 size-6 shrink-0 text-primary" />
+        <ResourceIcon resource={resource} className="mt-1 size-6 shrink-0 text-primary" />
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">{name}</h2>
           <p className="text-xl font-bold">

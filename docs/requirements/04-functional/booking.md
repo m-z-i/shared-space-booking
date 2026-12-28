@@ -18,8 +18,16 @@ window as a timeline – there are no predefined time blocks (BR-015). Free, par
   the longest window, and a resource not yet bookable on the selected day says so.
 - Availability updates in near real time (≤ 5 s) when someone else books (Supabase Realtime or refetch on focus).
 - Past times and times outside opening hours or season (BR-020), within the lead time (BR-019), inside maintenance windows or inside cleaning windows are not selectable.
+- Given a day outside an amenity's season (BR-020), then its details say so and name the season by
+  day and month without a year (e.g. "Season: 1 May – 30 September"); the home screen card only says
+  "Out of season".
 - A period in a maintenance window is visibly marked as under maintenance; show its reason when provided.
 - Cleaning windows (BR-016) are shown as information ("Cleaning") on the timeline.
+- On the day bar every unavailable state (partly booked, booked, cleaning, maintenance) has the same
+  soft diagonal stripes, each in its own colour; free and closed are plain, and the resident's own
+  bookings have their own look. A legend names every state.
+- On today's date the time pickers offer no start before the current time, although the database
+  still accepts the BR-003 grace (used by quick start, BR-022).
 - For a booked period, show who owns the reservation according to the owner's profile visibility
   (FR-PROF-005): apartment code always; full name, phone and e-mail only for public profiles.
   Admins always see all details. Also show whether the owner has checked in.
@@ -104,6 +112,8 @@ FR-BOOK-010; ending a running reservation early is FR-CHK-004.
 - Given a running, completed or cancelled reservation, or another tenant's reservation, then it
   cannot be modified.
 - Given a modified reservation, then reminders follow the new start time.
+- Given a modified reservation and e-mail confirmations on (FR-NOTIF-006), then an e-mail with the
+  updated `.ics` (same `UID`, higher `SEQUENCE`) is sent so the calendar event moves (FR-NOTIF-001).
 
 ### FR-BOOK-006 – Export to calendar (Google & Apple)
 
@@ -121,7 +131,8 @@ reminders (FR-NOTIF-002).
 - Given an upcoming reservation, when the user taps "Add to Google Calendar", then Google Calendar
   opens with title (resource name in the user's language), start, end and the complex timezone pre-filled.
 - Given an upcoming reservation, when the user taps "Add to Apple Calendar", then a valid
-  iCalendar (RFC 5545) file with a stable `UID` per reservation is downloaded/opened.
+  iCalendar (RFC 5545) file with a stable `UID` per reservation is downloaded/opened; its `SEQUENCE`
+  grows with every modification or extension, so calendars update the existing event.
 - Exported events contain no other residents' personal data.
 
 ### FR-BOOK-007 – Quick rebook
@@ -198,13 +209,14 @@ stateDiagram-v2
 A tenant standing at a free resource wants to use it right away without picking times on the
 timeline. They tap "Start now", choose a duration (and, for shared bookings, guests per BR-017),
 and confirm. The reservation starts now (BR-022) and ends after the chosen duration. It is created by
-`create_reservation()` with all business rules applied, like FR-BOOK-002.
+`create_reservation()` with all business rules applied, like FR-BOOK-002, and is checked in at once
+(BR-010), because the tenant is at the resource.
 
 **Acceptance criteria**
 
 - Given a resource with no active reservation until now + 30 min, when the tenant starts it now for
-  30 min, then a `booked` reservation from the current 5-minute step (BR-022) to start + 30 min is
-  stored and confirmed (FR-NOTIF-001).
+  30 min, then a `checked_in` reservation from the current 5-minute step (BR-022) to start + 30 min is
+  stored and confirmed (FR-NOTIF-001); no reminder or check-in prompt is sent (FR-NOTIF-003).
 - Given an exclusive resource free now but reserved by someone else from now + 20 min, when the tenant
   starts it now for 30 min, then it is rejected (BR-021) and no reservation is created.
 - Given a shared resource whose free places drop below the party size at any moment before the
@@ -228,13 +240,13 @@ and confirm. The reservation starts now (BR-022) and ends after the chosen durat
 | ----------- | -------- | ------- |
 | Implemented | Must     | MVP     |
 
-A tenant can move the end of their own upcoming or running reservation later by a chosen duration,
+A tenant can move the end of their own running reservation (started, not yet ended) later by a chosen duration,
 e.g. when a workout takes longer than planned. Resource, start, party size and mode stay the same.
 The extension is applied atomically by a database function (RPC), like every reservation write.
 
 **Acceptance criteria**
 
-- Given the tenant's own `booked` or `checked_in` reservation that has not ended, when they extend it
+- Given the tenant's own `booked` or `checked_in` reservation that has started and not ended, when they extend it
   by 15 min and the added period is free, then its end moves 15 min later and the change is
   confirmed in-app.
 - Given the added period overlaps another reservation on an exclusive resource, or the shared
@@ -248,7 +260,31 @@ The extension is applied atomically by a database function (RPC), like every res
   rejected unless BR-013 allows that overlap.
 - An extension does not count as a new reservation for BR-006 and BR-007.
 - Given another tenant's reservation, a completed or cancelled reservation, then it cannot be extended.
+- Given the tenant's own reservation that has not started, then "Extend" is not offered and an
+  extension is rejected; the tenant uses "Change" (FR-BOOK-005) instead.
 - Given an extended reservation, then its calendar export (FR-BOOK-006) shows the new end with the
-  same `UID`, and reminders are unaffected.
+  same `UID` and a higher `SEQUENCE`, and reminders are unaffected.
+- Given an extended reservation and e-mail confirmations on (FR-NOTIF-006), then an e-mail with the
+  updated `.ics` is sent (FR-NOTIF-001).
 
 **Notes / links:** BR-023; OQ-021 resolved (capped at max duration). Moving or shortening a reservation stays in FR-BOOK-005.
+
+### FR-BOOK-011 – Reservation details on the day bar
+
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
+
+On desktop, residents can see at a glance when a booked period starts and ends and how many people
+it is for, without opening the booking panel.
+
+**Acceptance criteria**
+
+- Given a day bar with reservations, when a resident points with a mouse at a booked period, then a
+  tooltip lists each reservation of that period with its start–end time and number of persons.
+- The tooltip never shows who booked; owner details stay in the booking panel under the visibility
+  rules of FR-BOOK-001 / FR-PROF-005.
+- On touch screens and for keyboard and screen-reader users, the same details are in the booking
+  panel opened from the resource (the day bar itself is decorative).
+
+**Notes / links:** FR-BOOK-001; owner decision 2026-12-27.

@@ -2,23 +2,36 @@
   "access_removed": {
     "body": "Your access to the booking app has been removed and your upcoming reservations were cancelled. Contact the residents' committee if this is a mistake.",
     "subject": "Your booking access has been removed",
-    "title": "Access removed"
+    "title": "Access removed",
+    "link": "Open the app"
   },
   "booking_confirmation": {
     "body": "{{resource}}, {{time}}. You can add it to your calendar with the attached file.",
     "subject": "Booking confirmed: {{resource}}",
-    "title": "Your booking is confirmed"
+    "title": "Your booking is confirmed",
+    "hint": "To modify or cancel the reservation, use this link.",
+    "link": "Go to reservation details"
+  },
+  "booking_updated": {
+    "body": "{{resource}} has been changed to {{time}}. Open the attached file to update the event in your calendar.",
+    "subject": "Booking changed: {{resource}}",
+    "title": "Your booking has been changed",
+    "hint": "To modify or cancel the reservation, use this link.",
+    "link": "Go to reservation details"
   },
   "cancelled_by_admin": {
     "body": "Your reservation for {{resource}} ({{time}}) was cancelled by an administrator. {{reason}}",
     "subject": "Reservation cancelled: {{resource}}",
-    "title": "Reservation cancelled"
+    "title": "Reservation cancelled",
+    "link": "View my reservations"
   },
   "checkin_prompt": {
     "action": "Check in",
     "body": "{{resource}} is yours now ({{time}}). Tap to check in.",
     "subject": "Time to check in",
-    "title": "Check in now"
+    "title": "Check in now",
+    "hint": "To check in, use this link.",
+    "link": "Go to reservation details"
   },
   "login_code": {
     "body": "Your confirmation code is {{code}}. It is valid for 15 minutes.",
@@ -28,16 +41,21 @@
   "reminder": {
     "body": "{{resource}} starts soon: {{time}}.",
     "subject": "Reminder: {{resource}}",
-    "title": "Starting soon"
+    "title": "Starting soon",
+    "hint": "To modify or cancel the reservation, use this link.",
+    "link": "Go to reservation details"
   },
   "reservations_transferred": {
     "body": "An administrator transferred {{count}} reservation(s) to you. You can find them under My reservations.",
     "subject": "Reservations transferred to you",
-    "title": "Reservations transferred to you"
+    "title": "Reservations transferred to you",
+    "link": "View my reservations"
   },
   "waitlist_offer": {
     "subject": "A place is free: {{resource}}",
     "title": "{{resource}} is free",
-    "body": "{{resource}} is free {{time}}. Accept or decline by {{deadline}} under My reservations."
+    "body": "{{resource}} is free {{time}}. Accept or decline by {{deadline}} under My reservations.",
+    "hint": "To accept or decline the offer, use this link.",
+    "link": "Go to the offer"
   }
 }

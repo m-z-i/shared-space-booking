@@ -13,6 +13,8 @@ export type MyReservation = {
   status: ReservationStatus;
   /** Set once the tenant checked in (FR-CHK-002). */
   checkedInAt?: Date | null;
+  /** iCalendar SEQUENCE: +1 on every modify or extend (FR-BOOK-006). */
+  calendarSequence?: number;
 };
 
 export const PAST_DAYS = 30;
@@ -43,7 +45,8 @@ export function pastState(reservation: Pick<MyReservation, 'status'>): 'complete
 
 // --- Calendar export (FR-BOOK-006) ---------------------------------------------------------------
 
-export type CalendarEvent = { uid: string; title: string; start: Date; end: Date };
+/** `sequence`: RFC 5545 SEQUENCE, raised by every change of the period (default 0). */
+export type CalendarEvent = { uid: string; title: string; start: Date; end: Date; sequence?: number };
 
 /** `20261222T160000Z` */
 function utcStamp(date: Date): string {
@@ -88,8 +91,9 @@ function fold(line: string): string {
 }
 
 /**
- * iCalendar file for Apple Calendar and other apps. The UID is stable per reservation, so a modified
- * reservation updates the same event (FR-BOOK-005). Contains only the user's own data.
+ * iCalendar file for Apple Calendar and other apps. The UID is stable per reservation and the
+ * SEQUENCE grows with every change, so a modified or extended reservation updates the same event
+ * (FR-BOOK-005, FR-BOOK-010). Contains only the user's own data.
  */
 export function icsFile(event: CalendarEvent, now: Date, reminderMinutes = 30): string {
   const lines = [
@@ -100,6 +104,7 @@ export function icsFile(event: CalendarEvent, now: Date, reminderMinutes = 30): 
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${event.uid}`,
+    `SEQUENCE:${event.sequence ?? 0}`,
     `DTSTAMP:${utcStamp(now)}`,
     `DTSTART:${utcStamp(event.start)}`,
     `DTEND:${utcStamp(event.end)}`,
@@ -171,4 +176,20 @@ export function rebookShortcuts(
       exclusive,
       count,
     }));
+}
+
+export type ReservationsSearch = { checkin?: string; highlight?: string; offer?: string };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuidOrUndefined = (value: unknown) => (typeof value === 'string' && UUID.test(value) ? value : undefined);
+
+/**
+ * Search of "My reservations" (FR-PWA-004): `checkin` from the "Check in" action, `highlight` for the
+ * reservation and `offer` for the waitlist offer a tapped notification is about. Only UUIDs pass.
+ */
+export function parseReservationsSearch(search: Record<string, unknown>): ReservationsSearch {
+  const checkin = uuidOrUndefined(search.checkin);
+  const highlight = uuidOrUndefined(search.highlight);
+  const offer = uuidOrUndefined(search.offer);
+  return { ...(checkin ? { checkin } : {}), ...(highlight ? { highlight } : {}), ...(offer ? { offer } : {}) };
 }

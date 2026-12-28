@@ -25,13 +25,13 @@ select results_eq(
 );
 select results_eq(
   $$ select channel, send_after from nt1_outbox where template = 'reminder' $$,
-  $$ values ('push', tests.local_ts(1, '10:00') - interval '30 minutes') $$,
-  '[FR-NOTIF-002] a push reminder is due 30 minutes before the start by default'
+  $$ values ('push', tests.local_ts(1, '10:00') - interval '60 minutes') $$,
+  '[FR-NOTIF-002] a push reminder is due 60 minutes before the start by default'
 );
 select is(
   (select count(*)::int from nt1_outbox where template = 'reminder' and channel = 'email'),
   0,
-  '[FR-NOTIF-002] reminders are never sent by e-mail'
+  '[FR-NOTIF-002] reminders are queued as push; the dispatcher falls back to e-mail without a device'
 );
 select results_eq(
   $$ select channel, send_after from nt1_outbox where template = 'checkin_prompt' $$,
@@ -41,11 +41,11 @@ select results_eq(
 
 -- Preferences ----------------------------------------------------------------------------------
 select tests.authenticate_as('nt1@example.com');
-update public.profiles set reminder_minutes = 60 where id = auth.uid();
+update public.profiles set reminder_minutes = 15 where id = auth.uid();
 select tests.clear_authentication();
 select results_eq(
   $$ select send_after from nt1_outbox where template = 'reminder' and status = 'pending' $$,
-  $$ values (tests.local_ts(1, '10:00') - interval '60 minutes') $$,
+  $$ values (tests.local_ts(1, '10:00') - interval '15 minutes') $$,
   '[FR-NOTIF-006] a new lead time moves the reminders of upcoming reservations'
 );
 
@@ -68,7 +68,7 @@ update public.profiles set notify_push = true where id = auth.uid();
 select tests.clear_authentication();
 select results_eq(
   $$ select template, send_after from nt1_outbox where status = 'pending' and channel = 'push' order by send_after $$,
-  $$ values ('reminder', tests.local_ts(1, '10:00') - interval '60 minutes'),
+  $$ values ('reminder', tests.local_ts(1, '10:00') - interval '15 minutes'),
             ('checkin_prompt', tests.local_ts(1, '10:00')) $$,
   '[FR-NOTIF-006] turning push back on queues them again with the chosen lead time'
 );

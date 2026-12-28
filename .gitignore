@@ -28,6 +28,7 @@ CLAUDE.local.md
 
 # Database dumps / backups - never commit
 *.sql.age
+*.sql.gz.age
 *.dump
 backups/
 

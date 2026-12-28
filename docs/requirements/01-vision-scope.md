@@ -19,7 +19,7 @@ administrators can manage amenities and who may use the app.
 | --- | --------------------------------------------------- | ------------------------------------------------------- |
 | G-1 | Make a reservation in ≤ 3 taps from the home screen | Usability test, median time < 30 s                      |
 | G-2 | Zero double bookings                                | Enforced at DB level; 0 incidents                       |
-| G-3 | Only residents (whitelisted e-mails) can access     | 0 non-whitelisted sessions                              |
+| G-3 | Only residents (whitelisted e-mails) can access     | 0 non-whitelisted sessions while the whitelist is on    |
 | G-4 | Make reservation occupancy status clear             | Check-in status is visible with each active reservation |
 | G-5 | Operate at zero hosting cost                        | Monthly bill = 0 (see [08](08-architecture-hosting.md)) |
 | G-6 | Works on any phone, tablet or desktop               | Playwright matrix + Lighthouse PWA pass                 |
@@ -35,7 +35,7 @@ administrators can manage amenities and who may use the app.
 
 - Reservation of the 10 units in the [resource catalog](03-resource-catalog.md).
 - Social login (Google, Facebook, Microsoft) and optional e-mail + password (off by default), restricted
-  to a whitelist.
+  to a whitelist that admins can switch off for social login (FR-WL-007).
 - Administration: resources, whitelist, reservations, settings.
 - Push and e-mail notifications.
 - Optional check-in and user-initiated early end/check-out; no location tracking or no-show release.
@@ -47,7 +47,7 @@ administrators can manage amenities and who may use the app.
 - Payments / fees.
 - Native iOS/Android apps (PWA only).
 - Apple Sign-In (requires a paid Apple developer account).
-- Guest (non-resident) accounts.
+- Guest (non-resident) accounts, other than while admins switch the whitelist off (FR-WL-007).
 - Door/lock integration (IoT).
 - Custom domain (optional, not free).
 

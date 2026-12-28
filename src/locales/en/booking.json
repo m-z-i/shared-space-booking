@@ -15,10 +15,12 @@
     "notFound": "This amenity is not available.",
     "occupancy": "Occupancy on this day",
     "openHours": "{{day}}, open {{hours}}",
+    "outOfSeason": "Out of season. Season: {{start}} – {{end}}.",
     "owner": {
       "checkedIn": "checked in",
       "party_one": "{{count}} person",
       "party_other": "{{count}} people",
+      "someone": "Someone",
       "you": "You"
     },
     "places_one": "{{count}} place",
@@ -91,6 +93,7 @@
     "full": "Booked",
     "label": "Legend",
     "maintenance": "Maintenance",
+    "own": "Your booking",
     "partial": "Partly booked"
   },
   "resources": {
@@ -111,5 +114,9 @@
     "openNow_other": "Open, {{count}} people now",
     "outOfSeason": "Out of season",
     "placesNow": "Now {{free}} / {{capacity}} places free"
+  },
+  "bar": {
+    "persons_one": "{{count}} person",
+    "persons_other": "{{count}} persons"
   }
 }

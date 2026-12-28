@@ -19,6 +19,7 @@ const row = z.object({
   exclusive: z.boolean(),
   status: z.enum(['booked', 'checked_in', 'completed', 'cancelled']),
   checked_in_at: z.string().nullable(),
+  calendar_sequence: z.number().int().nonnegative().optional(),
 });
 
 export function parseReservations(rows: unknown): MyReservation[] {
@@ -38,6 +39,7 @@ export function parseReservations(rows: unknown): MyReservation[] {
               exclusive: r.exclusive,
               status: r.status,
               checkedInAt: r.checked_in_at ? new Date(r.checked_in_at) : null,
+              calendarSequence: r.calendar_sequence ?? 0,
             },
           ]
         : [];
@@ -54,7 +56,7 @@ export async function fetchMyReservations(now = new Date()): Promise<MyReservati
   const from = new Date(now.getTime() - PAST_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await requireSupabase()
     .from('reservations')
-    .select('id, resource_id, period, party_size, exclusive, status, checked_in_at')
+    .select('id, resource_id, period, party_size, exclusive, status, checked_in_at, calendar_sequence')
     .eq('user_id', session.user.id)
     .overlaps('period', `[${from},)`)
     .limit(500);

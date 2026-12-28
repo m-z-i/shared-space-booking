@@ -30,11 +30,12 @@ export async function deviceSubscription(): Promise<PushSubscription | null> {
   return (await registration?.pushManager.getSubscription()) ?? null;
 }
 
-/** Ask for permission (only after the user's tap) and subscribe this browser. */
+/** Ask for permission (only after the user's tap, unless already granted) and subscribe this browser. */
 export async function subscribeDevice(): Promise<PushSubscriptionJSON> {
   const vapidKey = env?.VITE_VAPID_PUBLIC_KEY;
   if (!vapidKey) throw new Error('push_not_configured');
-  if ((await Notification.requestPermission()) !== 'granted') throw new PushPermissionError();
+  const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  if (permission !== 'granted') throw new PushPermissionError();
   const registration = await navigator.serviceWorker.ready;
   const subscription =
     (await registration.pushManager.getSubscription()) ??

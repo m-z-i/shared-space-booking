@@ -223,6 +223,36 @@ describe('my reservations', () => {
     expect(ends.at(-1)).toBe('06:00 PM');
   });
 
+  it('[FR-BOOK-006] the calendar button comes after the stacked actions on an upcoming card', async () => {
+    mockReservations();
+    renderApp('/reservations');
+
+    const calendar = await screen.findByRole('button', { name: 'Add to calendar: Gym space' });
+    const card = calendar.closest('article');
+    if (!card) throw new Error('reservation card not found');
+    const buttons = within(card).getAllByRole('button');
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Change: Gym space',
+      'Cancel: Gym space',
+      'Add to calendar: Gym space',
+    ]);
+    // Bottom-left corner below the details; the actions are stacked on the right at every width.
+    expect(calendar).toHaveClass('col-start-1', 'row-start-2', 'self-end');
+    const change = within(card).getByRole('button', { name: 'Change: Gym space' });
+    expect(change.parentElement).toHaveClass('col-start-2', 'flex-col');
+    expect(change.parentElement?.className).not.toMatch(/sm:flex-row/);
+  });
+
+  it('[BR-023] an upcoming reservation offers Change but not Extend', async () => {
+    mockReservations();
+    renderApp('/reservations');
+
+    const change = await screen.findByRole('button', { name: 'Change: Gym space' });
+    const card = change.closest('article');
+    if (!card) throw new Error('reservation card not found');
+    expect(within(card).queryByRole('button', { name: /Extend/ })).not.toBeInTheDocument();
+  });
+
   it('[FR-BOOK-006] each upcoming reservation can be added to Google or Apple Calendar', async () => {
     mockReservations();
     renderApp('/reservations');
@@ -316,19 +346,19 @@ describe('running reservation: check in, extend, end', () => {
   });
 
   it('[BR-023] an extension into a booked period is not offered', async () => {
-    mockReservations();
+    mockReservations([row('run-g', gym.id, '12-22 14:00', '12-22 15:00', { party_size: 2 })]);
     server.use(
       http.post('*/rest/v1/rpc/get_occupancy', () =>
         HttpResponse.json(
           [
-            { id: 'up-1', places: 2, from: '16:00', to: '17:00' },
-            { id: 'other', places: 4, from: '17:15', to: '18:00' },
+            { id: 'run-g', places: 2, from: '14:00', to: '15:00' },
+            { id: 'other', places: 4, from: '15:15', to: '16:00' },
           ].map((r) => ({
             kind: 'reservation',
             resource_id: gym.id,
             period: `["2026-12-22 ${r.from}:00+00","2026-12-22 ${r.to}:00+00")`,
             reservation_id: r.id,
-            is_own: r.id === 'up-1',
+            is_own: r.id === 'run-g',
             exclusive: false,
             party_size: r.places,
             checked_in: false,
@@ -345,10 +375,21 @@ describe('running reservation: check in, extend, end', () => {
 
     await user().click(await screen.findByRole('button', { name: 'Extend: Gym space' }));
     const dialog = screen.getByRole('dialog', { name: 'Extend it?' });
-    expect(await within(dialog).findByRole('radio', { name: '+15 min, until 06:15 PM' })).toBeChecked();
-    const plus30 = within(dialog).getByRole('radio', { name: '+30 min, until 06:30 PM' });
+    expect(await within(dialog).findByRole('radio', { name: '+15 min, until 04:15 PM' })).toBeChecked();
+    const plus30 = within(dialog).getByRole('radio', { name: '+30 min, until 04:30 PM' });
     expect(plus30).toBeDisabled();
-    expect(plus30).toHaveAccessibleDescription(/Booked from 06:15 PM\./);
+    expect(plus30).toHaveAccessibleDescription(/Booked from 04:15 PM\./);
+  });
+
+  it('[FR-BOOK-006] a running card has the amenity icon next to the name and no calendar button', async () => {
+    mockReservations([RUNNING]);
+    renderApp('/reservations');
+
+    const card = await screen.findByRole('article');
+    const heading = within(card).getByRole('heading', { name: 'Treadmill 1' });
+    expect(heading.querySelector('svg')).not.toBeNull();
+    expect(card.querySelector(':scope > svg')).toBeNull();
+    expect(within(card).queryByRole('button', { name: /Add to calendar/ })).not.toBeInTheDocument();
   });
 
   it('[FR-CHK-002] a checked-in reservation shows when it was checked in', async () => {
@@ -389,6 +430,15 @@ describe('book again', () => {
     expect(screen.getByLabelText('Start')).toHaveDisplayValue('06:00 PM');
     expect(screen.getByLabelText('End')).toHaveDisplayValue('07:00 PM');
     expect(screen.getByLabelText('Guests')).toHaveDisplayValue('1 guest');
+  });
+
+  it('[FR-BOOK-007] home shows the day picker first, then the shortcuts for the selected day', async () => {
+    mockReservations([row('a', gym.id, '12-15 17:00', '12-15 18:00', { status: 'completed' })]);
+    renderApp('/');
+
+    const bookAgain = await screen.findByText('Book again');
+    const dayPicker = screen.getByRole('navigation', { name: 'Choose a day' });
+    expect(dayPicker.compareDocumentPosition(bookAgain) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('[FR-BOOK-007] says so when the pre-filled time is not free on the selected day', async () => {

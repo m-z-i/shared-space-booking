@@ -28,6 +28,7 @@ import {
 import { daysInMonth, formFromResource, newResourceForm, WEEKDAYS, type ResourceFormValues } from '../model';
 import { resourceSchema } from '../schemas';
 import { CleaningSection, MaintenanceSection } from './ResourceWindows';
+import { Spinner } from '@/components/ui/spinner';
 
 /** Create or edit a resource with its rules, hours, season, cleaning and maintenance (FR-RES-001…006). */
 export function ResourceEditorPage() {
@@ -47,7 +48,7 @@ export function ResourceEditorPage() {
       </Link>
       {isNew ? <ResourceForm key="new" detail={null} /> : null}
       {detail.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
-      {!isNew && detail.isPending ? <p className="text-muted-foreground">{t('common:states.loading')}</p> : null}
+      {!isNew && detail.isPending ? <Spinner /> : null}
       {detail.data ? (
         <>
           <ResourceForm key={resourceId} detail={detail.data} />
@@ -246,6 +247,7 @@ function ResourceForm({ detail }: { detail: ResourceDetail | null }) {
             checked={sameHours}
             onCheckedChange={(value) => form.setValue('sameHours', value, { shouldDirty: true })}
           />
+          <p className="text-sm text-muted-foreground">{t('admin:resources.midnightHint')}</p>
           {(sameHours ? [0] : WEEKDAYS.map((d) => d - 1)).map((index) => {
             const dayName = sameHours ? t('admin:resources.everyDay') : formatWeekday(index + 1, i18n.language);
             const day = hours[index];

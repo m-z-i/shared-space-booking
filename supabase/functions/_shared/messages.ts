@@ -6,8 +6,11 @@ import hu from './i18n/hu/notifications.json' with { type: 'json' };
 
 export type Locale = 'hu' | 'en' | 'de' | 'fr' | 'es';
 export type Template = keyof typeof en;
-/** `action`: label of a push action button, e.g. "Check in" (FR-PWA-004). */
-type Message = { subject: string; title: string; body: string; action?: string };
+/**
+ * `action`: label of a push action button, e.g. "Check in" (FR-PWA-004).
+ * `hint` / `link`: in e-mails, what the app link is for and its text (FR-NOTIF-001).
+ */
+type Message = { subject: string; title: string; body: string; action?: string; hint?: string; link?: string };
 
 const CATALOG: Record<Locale, Record<Template, Message>> = { hu, en, de, fr, es };
 /** Fallback only; the complex timezone is `settings.timezone` (FR-ADM-003). */
@@ -57,6 +60,8 @@ export function render(template: Template, locale: Locale, vars: Record<string, 
     title: fill(msg.title),
     body: fill(msg.body),
     ...(msg.action ? { action: fill(msg.action) } : {}),
+    ...(msg.hint ? { hint: fill(msg.hint) } : {}),
+    ...(msg.link ? { link: fill(msg.link) } : {}),
   };
 }
 
@@ -69,8 +74,11 @@ export function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
-/** Minimal iCalendar event for the confirmation e-mail (FR-BOOK-006). */
-export function icsEvent(opts: { uid: string; start: Date; end: Date; summary: string }): string {
+/**
+ * Minimal iCalendar event for the confirmation and update e-mails (FR-BOOK-006). The same `UID`
+ * with a higher `SEQUENCE` makes calendar apps update the existing event (FR-BOOK-005, FR-BOOK-010).
+ */
+export function icsEvent(opts: { uid: string; start: Date; end: Date; summary: string; sequence?: number }): string {
   const fmt = (d: Date) =>
     d
       .toISOString()
@@ -83,6 +91,7 @@ export function icsEvent(opts: { uid: string; start: Date; end: Date; summary: s
     'PRODID:-//shared-space-booking//EN',
     'BEGIN:VEVENT',
     `UID:${opts.uid}@shared-space-booking`,
+    `SEQUENCE:${Math.max(0, Math.trunc(opts.sequence ?? 0))}`,
     `DTSTAMP:${fmt(new Date())}`,
     `DTSTART:${fmt(opts.start)}`,
     `DTEND:${fmt(opts.end)}`,

@@ -10,6 +10,9 @@ import {
 import { accountQuery, completeOAuthSignIn, getSession, signOutRevoked } from '@/features/auth/api';
 import { needsWelcome, parseLoginReason, type Account } from '@/features/auth/model';
 import { parseBookingPrefill, type BookingPrefill } from '@/features/booking/prefill';
+import { currentMaintenance, isAllowedDuringMaintenance } from '@/features/maintenance/model';
+import { parseReservationsSearch, type ReservationsSearch } from '@/features/reservations/model';
+import { loadLegalNamespace } from '@/i18n';
 import { restoreOfflineData } from '@/lib/offline-cache';
 import { supabase } from '@/lib/supabase';
 import { AppShell } from './layout/AppShell';
@@ -49,6 +52,12 @@ async function loadAccount(queryClient: QueryClient): Promise<Account | null> {
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
+  // Maintenance mode: everything but the legal pages shows the maintenance page (NFR-AVAIL-002).
+  beforeLoad: ({ location }) => {
+    if (currentMaintenance() && !isAllowedDuringMaintenance(location.pathname)) {
+      throw redirect({ to: '/maintenance', replace: true });
+    }
+  },
   component: RootFrame,
 });
 
@@ -106,19 +115,38 @@ const welcomeRoute = createRoute({
 const privacyRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/privacy',
+  loader: loadLegalNamespace,
   component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'PrivacyPage'),
 });
 
 const dataDeletionRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/data-deletion',
+  loader: loadLegalNamespace,
   component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'DataDeletionPage'),
 });
 
 const imprintRoute = createRoute({
   getParentRoute: () => publicLayout,
   path: '/imprint',
+  loader: loadLegalNamespace,
   component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'ImprintPage'),
+});
+
+const termsRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/terms',
+  loader: loadLegalNamespace,
+  component: lazyRouteComponent(() => import('@/features/legal/components/LegalPages'), 'TermsPage'),
+});
+
+const maintenanceRoute = createRoute({
+  getParentRoute: () => publicLayout,
+  path: '/maintenance',
+  beforeLoad: () => {
+    if (!currentMaintenance()) throw redirect({ to: '/', replace: true });
+  },
+  component: lazyRouteComponent(() => import('@/features/maintenance/components/MaintenancePage'), 'MaintenancePage'),
 });
 
 // --- The app: signed in, whitelisted, name entered ----------------------------------------------
@@ -166,13 +194,26 @@ const confirmationRoute = createRoute({
 const reservationsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/reservations',
-  // "Check in" on a push notification opens /reservations?checkin=<id> (FR-PWA-004).
-  validateSearch: (search: Record<string, unknown>): { checkin?: string } =>
-    typeof search.checkin === 'string' && /^[0-9a-f-]{36}$/i.test(search.checkin) ? { checkin: search.checkin } : {},
+  // Push taps open /reservations?highlight=<id>, ?offer=<entry id> or ?checkin=<id> (FR-PWA-004).
+  validateSearch: (search: Record<string, unknown>): ReservationsSearch => parseReservationsSearch(search),
   component: lazyRouteComponent(
     () => import('@/features/reservations/components/ReservationsPage'),
     'ReservationsPage',
   ),
+});
+
+// Links to one reservation (also sent by earlier versions of the notification dispatcher) open it
+// highlighted on "My reservations" instead of a "not found" page (FR-PWA-004).
+const reservationLinkRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/reservations/$reservationId',
+  beforeLoad: ({ params }) => {
+    throw redirect({
+      to: '/reservations',
+      search: parseReservationsSearch({ highlight: params.reservationId }),
+      replace: true,
+    });
+  },
 });
 
 const profileRoute = createRoute({
@@ -247,11 +288,14 @@ const routeTree = rootRoute.addChildren([
     privacyRoute,
     dataDeletionRoute,
     imprintRoute,
+    termsRoute,
+    maintenanceRoute,
   ]),
   appLayout.addChildren([
     homeLayout.addChildren([indexRoute, bookRoute]),
     confirmationRoute,
     reservationsRoute,
+    reservationLinkRoute,
     profileRoute,
     adminRoute.addChildren([
       adminIndexRoute,

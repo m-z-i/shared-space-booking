@@ -38,5 +38,33 @@
     "rights": "Du kannst deine Daten im Profil einsehen und berichtigen, sie herunterladen und dein Konto löschen. Du kannst dich auch an den Verantwortlichen oder die Datenschutzbehörde wenden.",
     "rightsTitle": "Deine Rechte",
     "title": "Datenschutzerklärung"
+  },
+  "terms": {
+    "intro": "Diese Bedingungen gelten für die Nutzung der App zum Buchen der Gemeinschaftsräume der Wohnanlage. Sie ergänzen die Hausordnung der Anlage und ersetzen sie nicht.",
+    "title": "Nutzungsbedingungen",
+    "access": {
+      "text": "Nur Bewohner, deren E-Mail-Adresse die Verwaltung der Anlage freigegeben hat, können sich anmelden. Dein Konto ist persönlich: Gib es nicht weiter und buche nicht für andere Bewohner.",
+      "title": "Wer die App nutzen darf"
+    },
+    "booking": {
+      "text": "Buche für deine eigene Nutzung; wo die App es erlaubt, darfst du Gäste mitbringen, für die du verantwortlich bist. Für Buchungen gelten die Öffnungszeiten, Reinigungs- und Wartungszeiten sowie die von der Verwaltung festgelegten Grenzen, wie die App sie anzeigt. Nutze den Raum nur während deiner gebuchten Zeit und hinterlasse ihn sauber.",
+      "title": "Buchungen"
+    },
+    "fair": {
+      "text": "Wenn du doch nicht kommen kannst, storniere die Buchung so früh wie möglich, damit andere den Raum nutzen können. Ein Angebot von der Warteliste gilt nur für begrenzte Zeit; wenn du es nicht brauchst, lehne es ab, damit die nächste Person an die Reihe kommt.",
+      "title": "Faire Nutzung"
+    },
+    "admin": {
+      "text": "Die Verwaltung darf Räume, Öffnungszeiten und Regeln ändern, Buchungen wegen Wartung oder aus anderen Gründen stornieren – du wirst dann benachrichtigt – und bei Missbrauch den Zugang entziehen.",
+      "title": "Was die Verwaltung darf"
+    },
+    "liability": {
+      "text": "Du nutzt Räume und Geräte auf eigene Verantwortung; beachte die vor Ort ausgehängten Sicherheitsregeln (zum Beispiel an der Sauna und am Schwimmbad). Für Schäden, die du verursachst, haftest du nach den gesetzlichen Bestimmungen. Die App ist ein kostenloser Dienst und kann zeitweise nicht verfügbar sein.",
+      "title": "Verantwortung"
+    },
+    "changes": {
+      "text": "Diese Bedingungen können sich ändern; die aktuelle Fassung steht immer auf dieser Seite. Bei Fragen wende dich an den unten genannten Betreiber.",
+      "title": "Änderungen"
+    }
   }
 }

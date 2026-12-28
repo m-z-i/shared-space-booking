@@ -37,7 +37,8 @@
     "dataDeletion": "Suppression des données",
     "imprint": "Mentions légales",
     "nav": "Informations légales",
-    "privacy": "Politique de confidentialité"
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d’utilisation"
   },
   "nav": {
     "admin": "Administration",
@@ -49,12 +50,24 @@
   "offline": {
     "banner": "Vous êtes hors ligne. Dernières données enregistrées affichées ; réserver, annuler et s’enregistrer nécessitent une connexion."
   },
+  "pushPrompt": {
+    "title": "Activer les notifications ?",
+    "why": "Recevez un rappel avant vos réservations et une invitation à l’enregistrement quand elles commencent.",
+    "turnOn": "Activer",
+    "notNow": "Plus tard"
+  },
   "pwa": {
     "offlineReady": "L'application fonctionne désormais hors ligne.",
     "updateAvailable": "Une nouvelle version est disponible."
   },
   "setup": {
     "missingConfig": "L'application n'est pas encore configurée. Copiez .env.example vers .env.local et renseignez les paramètres Supabase."
+  },
+  "siteMaintenance": {
+    "title": "Maintenance en cours",
+    "body": "Le site de réservation est indisponible pour le moment en raison d’une maintenance.",
+    "until": "Retour prévu : {{time}}",
+    "later": "Réessayez plus tard. Vos réservations sont conservées."
   },
   "skipToContent": "Aller au contenu",
   "states": {

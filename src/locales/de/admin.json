@@ -37,7 +37,8 @@
       "season_start": "Saisonbeginn",
       "sort_order": "Reihenfolge",
       "timezone": "Zeitzone",
-      "waitlist_offer_minutes": "Angebotsminuten"
+      "waitlist_offer_minutes": "Angebotsminuten",
+      "whitelist_enabled": "nur Bewohner"
     },
     "info": "12 Monate aufbewahrt und nicht änderbar.",
     "kinds": {
@@ -201,6 +202,12 @@
       "targetHint": "Nur Bewohner, die sich schon angemeldet haben. Sie werden über die Buchungen benachrichtigt.",
       "transfer": "An einen anderen Bewohner übertragen"
     },
+    "unlisted": {
+      "add": "Zur Liste hinzufügen",
+      "addOne": "{{email}} zur Bewohnerliste hinzufügen",
+      "info": "Diese Konten sind beigetreten, als der Zugang für alle offen war. Beim Beschränken werden sie gelöscht, außer Sie fügen sie hinzu.",
+      "title": "Nicht auf der Liste ({{n}})"
+    },
     "validation": {
       "apartmentCode": "Ein Großbuchstabe und 2–4 Ziffern, z. B. E23.",
       "apartmentCodeRequired": "Bewohner brauchen einen Wohnungscode.",
@@ -239,6 +246,7 @@
     "leadHint": "Buchungen beginnen frühestens so viele Minuten später, z. B. zum Aufheizen der Sauna.",
     "leadMinutes": "Vorlaufzeit (Minuten)",
     "maxMinutes": "Längste Buchung (Minuten)",
+    "midnightHint": "Eine Schließzeit von 00:00 bedeutet Mitternacht (Ende des Tages).",
     "minMinutes": "Kürzeste Buchung (Minuten)",
     "modes": {
       "exclusive": "Eine Buchung gleichzeitig",
@@ -255,13 +263,13 @@
     "otherLanguages": "Weitere Sprachen und Beschreibungen",
     "sameHours": "Jeden Tag gleich",
     "saved": "Gespeichert. Neue Regeln gelten nur für neue Buchungen.",
+    "seasonal": "Saisonal",
     "seasonEndDay": "Letzter Tag",
     "seasonEndMonth": "Letzter Monat",
     "seasonHint": "Beide Tage inklusive, jedes Jahr.",
     "seasonOn": "Nur in der Saison buchbar",
     "seasonStartDay": "Erster Tag",
     "seasonStartMonth": "Erster Monat",
-    "seasonal": "Saisonal",
     "sections": {
       "basics": "Grunddaten",
       "hours": "Öffnungszeiten",
@@ -295,7 +303,8 @@
       "email_password_enabled": "E-Mail + Passwort",
       "max_future_bookings": "Anstehende Buchungen pro Person, höchstens",
       "max_per_resource_per_day": "Buchungen pro Einrichtung und Tag, höchstens",
-      "waitlist_offer_minutes": "Warteliste: Angebot gilt (Minuten)"
+      "waitlist_offer_minutes": "Warteliste: Angebot gilt (Minuten)",
+      "whitelist_enabled": "Nur Bewohner auf der Liste"
     },
     "limits": "Buchungsgrenzen",
     "perResource": "Öffnungszeiten und Zeitgrenzen werden je Einrichtung eingestellt:",
@@ -308,6 +317,17 @@
     "validation": {
       "range": "Gib eine ganze Zahl von {{min}} bis {{max}} ein.",
       "timezone": "Wähle eine Zeitzone aus der Liste."
+    },
+    "whitelistHint": "Ausgeschaltet kann jeder mit einem Google-, Facebook- oder Microsoft-Konto beitreten. E-Mail + Passwort bleibt auf die Liste beschränkt, und deaktivierte Bewohner bleiben gesperrt.",
+    "whitelistPurge": {
+      "accounts_one": "{{count}} Konto wird gelöscht.",
+      "accounts_other": "{{count}} Konten werden gelöscht.",
+      "confirm": "Zugang beschränken",
+      "info": "Konten, die nicht aktiv auf der Bewohnerliste stehen, werden mit ihren Daten gelöscht. Das kann nicht rückgängig gemacht werden.",
+      "none": "Es wird kein Konto gelöscht.",
+      "reservations_one": "{{count}} kommende oder laufende Reservierung wird storniert.",
+      "reservations_other": "{{count}} kommende oder laufende Reservierungen werden storniert.",
+      "title": "Zugang auf die Bewohnerliste beschränken?"
     }
   },
   "windows": {

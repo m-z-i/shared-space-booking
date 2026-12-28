@@ -20,6 +20,7 @@
 | NFR-COMP-001  | Compatibility   | Last 2 versions of Chrome, Edge, Firefox, Safari; iOS Safari ≥ 16.4; Android Chrome ≥ 110.                                                             | Must     | Approved |
 | NFR-I18N-001  | i18n            | hu, en, de, fr, es; ICU plurals; locale-aware date/time; all times in the complex timezone (`settings.timezone`, default Europe/Budapest, FR-ADM-003). | Must     | Approved |
 | NFR-AVAIL-001 | Availability    | Best effort ≥ 99 % monthly (free tiers have no SLA); uptime monitored by UptimeRobot.                                                                  | Should   | Approved |
+| NFR-AVAIL-002 | Availability    | Maintenance mode: build-time `VITE_MAINTENANCE_MODE=true` blocks all but the legal pages; `_UNTIL` shows the end ([08](08-architecture-hosting.md)).   | Should   | Approved |
 | NFR-BAK-001   | Backup          | Daily encrypted logical backup; RPO ≤ 24 h, RTO ≤ 4 h; quarterly restore drill (see [11](11-backup-dr.md)).                                            | Must     | Approved |
 | NFR-COST-001  | Cost            | Monthly hosting cost = 0 at expected load (≤ 150 reservations/day with 2 e-mails each, ≤ 300/day push-first).                                          | Must     | Approved |
 | NFR-COST-002  | Cost            | Push is the only reminder channel (no e-mail reminders; calendar export instead); daily e-mail budget guard (FR-NOTIF-007).                            | Must     | Approved |

@@ -37,7 +37,8 @@
       "season_start": "début de saison",
       "sort_order": "ordre",
       "timezone": "fuseau horaire",
-      "waitlist_offer_minutes": "minutes d’offre"
+      "waitlist_offer_minutes": "minutes d’offre",
+      "whitelist_enabled": "résidents seulement"
     },
     "info": "Conservé 12 mois et non modifiable.",
     "kinds": {
@@ -201,6 +202,12 @@
       "targetHint": "Uniquement des résidents qui se sont déjà connectés. Ils sont prévenus des réservations.",
       "transfer": "Transférer à un autre résident"
     },
+    "unlisted": {
+      "add": "Ajouter à la liste",
+      "addOne": "Ajouter {{email}} à la liste des résidents",
+      "info": "Ces comptes se sont inscrits pendant que l'accès était ouvert à tous. Limiter l'accès les supprime, sauf si vous les ajoutez.",
+      "title": "Hors de la liste ({{n}})"
+    },
     "validation": {
       "apartmentCode": "Une majuscule et 2 à 4 chiffres, p. ex. E23.",
       "apartmentCodeRequired": "Les résidents ont besoin d’un code d’appartement.",
@@ -239,6 +246,7 @@
     "leadHint": "Les réservations commencent au plus tôt ce nombre de minutes plus tard, p. ex. pour chauffer le sauna.",
     "leadMinutes": "Délai préalable (minutes)",
     "maxMinutes": "Réservation la plus longue (minutes)",
+    "midnightHint": "Une fermeture à 00:00 signifie minuit (fin de la journée).",
     "minMinutes": "Réservation la plus courte (minutes)",
     "modes": {
       "exclusive": "Une réservation à la fois",
@@ -255,13 +263,13 @@
     "otherLanguages": "Autres langues et descriptions",
     "sameHours": "Mêmes horaires tous les jours",
     "saved": "Enregistré. Les nouvelles règles s’appliquent aux nouvelles réservations uniquement.",
+    "seasonal": "Saisonnier",
     "seasonEndDay": "Dernier jour",
     "seasonEndMonth": "Dernier mois",
     "seasonHint": "Les deux jours inclus, chaque année.",
     "seasonOn": "Réservable uniquement en saison",
     "seasonStartDay": "Premier jour",
     "seasonStartMonth": "Premier mois",
-    "seasonal": "Saisonnier",
     "sections": {
       "basics": "Informations de base",
       "hours": "Horaires d’ouverture",
@@ -295,7 +303,8 @@
       "email_password_enabled": "E-mail + mot de passe",
       "max_future_bookings": "Réservations à venir par personne, au plus",
       "max_per_resource_per_day": "Réservations par équipement et par jour, au plus",
-      "waitlist_offer_minutes": "Liste d’attente : durée d’une offre (minutes)"
+      "waitlist_offer_minutes": "Liste d’attente : durée d’une offre (minutes)",
+      "whitelist_enabled": "Seulement les résidents de la liste"
     },
     "limits": "Limites de réservation",
     "perResource": "Les horaires et limites de durée se règlent par équipement :",
@@ -308,6 +317,17 @@
     "validation": {
       "range": "Saisissez un nombre entier de {{min}} à {{max}}.",
       "timezone": "Choisissez un fuseau horaire dans la liste."
+    },
+    "whitelistHint": "Désactivé, toute personne disposant d'un compte Google, Facebook ou Microsoft peut s'inscrire. L'e-mail + mot de passe reste limité à la liste et les résidents désactivés restent bloqués.",
+    "whitelistPurge": {
+      "accounts_one": "{{count}} compte sera supprimé.",
+      "accounts_other": "{{count}} comptes seront supprimés.",
+      "confirm": "Limiter l'accès",
+      "info": "Les comptes qui ne sont pas actifs dans la liste des résidents sont supprimés avec leurs données. Cette action est irréversible.",
+      "none": "Aucun compte ne sera supprimé.",
+      "reservations_one": "{{count}} réservation à venir ou en cours sera annulée.",
+      "reservations_other": "{{count}} réservations à venir ou en cours seront annulées.",
+      "title": "Limiter l'accès à la liste des résidents ?"
     }
   },
   "windows": {

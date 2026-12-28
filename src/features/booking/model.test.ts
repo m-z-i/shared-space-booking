@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { zonedDate } from '@/lib/datetime';
 import {
+  barReservations,
   checkQuickStart,
   daySegments,
   durationOptions,
@@ -8,6 +9,7 @@ import {
   firstBlocked,
   quickStartOffered,
   quickStartTime,
+  axisTicks,
   dayAxis,
   defaultEnd,
   endOptions,
@@ -115,11 +117,11 @@ describe('availability segments', () => {
 describe('start and end options', () => {
   const now = at('15:12');
 
-  it('[BR-003] starts on the 5-minute grid, at most 10 minutes in the past', () => {
+  it('[BR-003] [FR-BOOK-001] offers starts on the 5-minute grid, none before the current time', () => {
     const segments = daySegments(gym, window, []);
     const starts = startOptions({ resource: gym, segments, settings, now, needed: 1 });
 
-    expect(starts[0]?.getTime()).toBe(at('15:05').getTime());
+    expect(starts[0]?.getTime()).toBe(at('15:15').getTime());
     expect(starts.at(-1)?.getTime()).toBe(at('21:50').getTime());
   });
 
@@ -235,6 +237,23 @@ describe('resource status for a day', () => {
   it('[FR-BOOK-001] the day bars share one hour axis', () => {
     expect(dayAxis([window, null], DAY)).toEqual({ from: 360, to: 1320 });
     expect(dayAxis([], DAY)).toEqual({ from: 360, to: 1320 });
+  });
+
+  it('[BR-004] the axis reaches midnight when a resource closes at 24:00', () => {
+    const relax = openingWindow(
+      'relax',
+      [{ resourceId: 'relax', isoWeekday: 2, opensMinutes: 360, closesMinutes: 1440 }],
+      DAY,
+    );
+    expect(dayAxis([window, relax], DAY)).toEqual({ from: 360, to: 1440 });
+  });
+
+  it('[FR-BOOK-001] axis ticks at every even full hour strictly inside the axis', () => {
+    const hours = (axis: { from: number; to: number }) => axisTicks(axis).map((m) => m / 60);
+    expect(hours({ from: 360, to: 1440 })).toEqual([8, 10, 12, 14, 16, 18, 20, 22]);
+    expect(hours({ from: 360, to: 1320 })).toEqual([8, 10, 12, 14, 16, 18, 20]);
+    expect(hours({ from: 420, to: 1260 })).toEqual([8, 10, 12, 14, 16, 18, 20]);
+    expect(hours({ from: 0, to: 1440 })).toEqual([2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]);
   });
 });
 
@@ -353,5 +372,18 @@ describe('extend', () => {
     expect(
       extendOptions({ resource: gym, segments: daySegments(gym, window, []), reservation: late, steps: [30] }),
     ).toEqual([{ minutes: 30, end: at('22:15'), problem: { kind: 'closes', at: at('22:00') } }]);
+  });
+});
+
+describe('day bar details', () => {
+  it('[FR-BOOK-011] lists each reservation once with its own times, in start order', () => {
+    const a = entry({ resourceId: 'gym', reservationId: 'a', start: at('17:00'), end: at('18:00'), partySize: 3 });
+    const b = entry({ resourceId: 'gym', reservationId: 'b', start: at('16:30'), end: at('17:30'), partySize: 1 });
+    const segments = daySegments(gym, window, [a, b]);
+
+    expect(barReservations(segments).map((r) => [r.reservationId, r.partySize])).toEqual([
+      ['b', 1],
+      ['a', 3],
+    ]);
   });
 });

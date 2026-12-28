@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useResourcesQuery } from '@/features/resources/api';
 import { capacityLabel, localizedText } from '@/features/resources/model';
-import { formatDate, formatTimeRange, localDay } from '@/lib/datetime';
+import { formatDate, formatDayMonth, formatTimeRange, localDay } from '@/lib/datetime';
 import { useNow } from '@/lib/use-now';
 import { cn } from '@/lib/utils';
 import { useBookingSettingsQuery, useOccupancyQuery, useOpeningHoursQuery } from '../api';
@@ -13,6 +13,7 @@ import { capacityOf, resourceDay, type OccupancyEntry, type Segment } from '../m
 import { BookingForm } from './BookingForm';
 import { STATE_CLASS } from './availability-style';
 import { statusText } from './status-text';
+import { Spinner } from '@/components/ui/spinner';
 
 /**
  * Availability of one resource and the booking form: its own screen below 1024 px, a side panel
@@ -36,13 +37,14 @@ export function BookingPanel() {
 
   let body;
   if (!resources.data || !hours.data || !settings.data || !occupancy.data) {
-    body = (
-      <p role="status" className="text-muted-foreground">
-        {resources.isError || hours.isError || settings.isError || occupancy.isError
-          ? t('common:states.error')
-          : t('common:states.loading')}
-      </p>
-    );
+    body =
+      resources.isError || hours.isError || settings.isError || occupancy.isError ? (
+        <p role="status" className="text-muted-foreground">
+          {t('common:states.error')}
+        </p>
+      ) : (
+        <Spinner size="sm" />
+      );
   } else if (!resource) {
     body = <p role="alert">{t('booking:book.notFound')}</p>;
   } else {
@@ -88,7 +90,13 @@ export function BookingPanel() {
           unavailable={
             state.window && state.status.kind !== 'outOfSeason' && state.status.kind !== 'notYetBookable'
               ? null
-              : statusText(t, state.status, i18n.language)
+              : state.status.kind === 'outOfSeason' && resource.season_start && resource.season_end
+                ? // BR-020: name the yearly season, without a year.
+                  t('booking:book.outOfSeason', {
+                    start: formatDayMonth(resource.season_start, i18n.language),
+                    end: formatDayMonth(resource.season_end, i18n.language),
+                  })
+                : statusText(t, state.status, i18n.language)
           }
         />
       </>
@@ -98,7 +106,7 @@ export function BookingPanel() {
   return (
     <section
       aria-labelledby="booking-title"
-      className="flex flex-col gap-4 lg:sticky lg:top-24 lg:rounded-xl lg:border lg:bg-card lg:p-5 lg:shadow-sm"
+      className="flex flex-col gap-4 lg:sticky lg:top-17 lg:rounded-xl lg:border lg:bg-card lg:p-5 lg:shadow-sm"
     >
       <Button asChild variant="link" className="self-start px-0 lg:hidden">
         <Link to="/" search={{ day }}>
@@ -164,7 +172,10 @@ function OccupancyList({ segments, capacity, unlimited }: ListProps) {
 function Owner({ entry }: { entry: OccupancyEntry }) {
   const { t } = useTranslation('booking');
   const parts = [
-    entry.isOwn ? t('book.owner.you') : entry.owner.apartmentCode,
+    // No apartment code without a whitelist entry (ADR-0016): "someone" unless the name is public.
+    entry.isOwn
+      ? t('book.owner.you')
+      : (entry.owner.apartmentCode ?? (entry.owner.fullName ? null : t('book.owner.someone'))),
     entry.isOwn ? null : entry.owner.fullName,
     entry.partySize > 1 ? t('book.owner.party', { count: entry.partySize }) : null,
   ].filter(Boolean);

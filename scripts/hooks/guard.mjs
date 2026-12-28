@@ -65,7 +65,7 @@ export function evaluateGuard({ toolName, toolInput }) {
       const basename = filename.replaceAll('\\', '/').split('/').at(-1);
       return (
         (/^\.env(?:\.|$)/i.test(basename) && basename !== '.env.example') ||
-        /\.(?:key|pem|sql\.age|dump)$/i.test(basename)
+        /\.(?:key|pem|sql(?:\.gz)?\.age|dump)$/i.test(basename)
       );
     })
   ) {

@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { z } from 'zod';
 import { authKeys } from '@/features/auth/api';
 import { bookingKeys } from '@/features/booking/api';
+import { residentKeys } from '@/features/residents/api';
 import { parseTstzRange, toTstzRange } from '@/lib/datetime';
 import { requireSupabase } from '@/lib/supabase';
 import type { AdminReservation, AuditEntry } from './model';
@@ -12,6 +13,7 @@ export const adminKeys = {
   reservations: (start: string, end: string) => [...adminKeys.all, 'reservations', start, end] as const,
   maintenance: () => [...adminKeys.all, 'maintenance'] as const,
   settings: () => [...adminKeys.all, 'settings'] as const,
+  purgePreview: () => [...adminKeys.all, 'purge-preview'] as const,
   audit: (limit: number) => [...adminKeys.all, 'audit', limit] as const,
 };
 
@@ -116,7 +118,7 @@ export function useCancelReservationMutation() {
 }
 
 const SETTINGS_COLUMNS =
-  'timezone, max_future_bookings, max_per_resource_per_day, waitlist_offer_minutes, email_password_enabled, email_daily_budget';
+  'timezone, max_future_bookings, max_per_resource_per_day, waitlist_offer_minutes, email_password_enabled, whitelist_enabled, email_daily_budget';
 
 export type AdminSettings = {
   timezone: string;
@@ -124,6 +126,7 @@ export type AdminSettings = {
   max_per_resource_per_day: number;
   waitlist_offer_minutes: number;
   email_password_enabled: boolean;
+  whitelist_enabled: boolean;
   email_daily_budget: number;
 };
 
@@ -150,12 +153,28 @@ export function useUpdateSettingsMutation() {
     onSettled: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: adminKeys.all }),
-        queryClient.invalidateQueries({ queryKey: bookingKeys.settings() }),
+        // Switching the whitelist on deletes accounts and cancels their reservations (FR-WL-007).
+        queryClient.invalidateQueries({ queryKey: bookingKeys.all }),
+        queryClient.invalidateQueries({ queryKey: residentKeys.all }),
         queryClient.invalidateQueries({ queryKey: authKeys.emailPasswordEnabled() }),
         queryClient.invalidateQueries({ queryKey: authKeys.timezone() }),
       ]);
     },
   });
+}
+
+export type PurgePreview = { accounts: number; reservations: number };
+
+/** What switching the whitelist on would delete; admins only (FR-WL-007). */
+export async function fetchPurgePreview(): Promise<PurgePreview> {
+  const { data, error } = await requireSupabase().rpc('whitelist_purge_preview');
+  if (error) throw error;
+  return data[0] ?? { accounts: 0, reservations: 0 };
+}
+
+/** Fetched fresh each time the confirmation opens, so the numbers are current. */
+export function usePurgePreviewQuery(enabled: boolean) {
+  return useQuery({ queryKey: adminKeys.purgePreview(), queryFn: fetchPurgePreview, enabled, staleTime: 0, gcTime: 0 });
 }
 
 /** Newest audit entries first (FR-ADM-004; retained 12 months by apply_retention). */

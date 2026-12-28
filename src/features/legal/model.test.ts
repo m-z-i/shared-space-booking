@@ -18,4 +18,11 @@ describe('parseController', () => {
       name: 'Association',
     });
   });
+
+  it("[FR-AUTH-006] shows the controller name in the reader's language, else the default name", () => {
+    const env = { VITE_CONTROLLER_NAME: 'Residents association', VITE_CONTROLLER_NAME_HU: 'Lakóegyesület' };
+    expect(parseController(env, 'hu')?.name).toBe('Lakóegyesület');
+    expect(parseController(env, 'de-AT')?.name).toBe('Residents association');
+    expect(parseController({ VITE_CONTROLLER_NAME_HU: 'Lakóegyesület' }, 'en')).toBeNull();
+  });
 });

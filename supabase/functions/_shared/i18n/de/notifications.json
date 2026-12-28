@@ -2,23 +2,36 @@
   "access_removed": {
     "body": "Dein Zugang zur Buchungs-App wurde entfernt und deine anstehenden Buchungen wurden storniert. Wende dich an den Bewohnerbeirat, falls das ein Irrtum ist.",
     "subject": "Dein Buchungszugang wurde entfernt",
-    "title": "Zugang entfernt"
+    "title": "Zugang entfernt",
+    "link": "App öffnen"
   },
   "booking_confirmation": {
     "body": "{{resource}}, {{time}}. Mit der angehängten Datei kannst du den Termin in deinen Kalender übernehmen.",
     "subject": "Buchung bestätigt: {{resource}}",
-    "title": "Deine Buchung ist bestätigt"
+    "title": "Deine Buchung ist bestätigt",
+    "hint": "Um die Buchung zu ändern oder zu stornieren, nutze diesen Link.",
+    "link": "Zu den Buchungsdetails"
+  },
+  "booking_updated": {
+    "body": "{{resource}} wurde auf {{time}} geändert. Öffne die angehängte Datei, um den Termin in deinem Kalender zu aktualisieren.",
+    "subject": "Buchung geändert: {{resource}}",
+    "title": "Deine Buchung wurde geändert",
+    "hint": "Um die Buchung zu ändern oder zu stornieren, nutze diesen Link.",
+    "link": "Zu den Buchungsdetails"
   },
   "cancelled_by_admin": {
     "body": "Deine Buchung für {{resource}} ({{time}}) wurde von einem Administrator storniert. {{reason}}",
     "subject": "Buchung storniert: {{resource}}",
-    "title": "Buchung storniert"
+    "title": "Buchung storniert",
+    "link": "Meine Buchungen ansehen"
   },
   "checkin_prompt": {
     "action": "Einchecken",
     "body": "{{resource}} gehört jetzt dir ({{time}}). Tippe zum Einchecken.",
     "subject": "Zeit zum Einchecken",
-    "title": "Jetzt einchecken"
+    "title": "Jetzt einchecken",
+    "hint": "Um einzuchecken, nutze diesen Link.",
+    "link": "Zu den Buchungsdetails"
   },
   "login_code": {
     "body": "Dein Bestätigungscode lautet {{code}}. Er ist 15 Minuten gültig.",
@@ -28,16 +41,21 @@
   "reminder": {
     "body": "{{resource}} beginnt bald: {{time}}.",
     "subject": "Erinnerung: {{resource}}",
-    "title": "Beginnt bald"
+    "title": "Beginnt bald",
+    "hint": "Um die Buchung zu ändern oder zu stornieren, nutze diesen Link.",
+    "link": "Zu den Buchungsdetails"
   },
   "reservations_transferred": {
     "body": "Die Verwaltung hat dir {{count}} Buchung(en) übertragen. Du findest sie unter Meine Buchungen.",
     "subject": "Buchungen wurden dir übertragen",
-    "title": "Buchungen übertragen"
+    "title": "Buchungen übertragen",
+    "link": "Meine Buchungen ansehen"
   },
   "waitlist_offer": {
     "subject": "Ein Platz ist frei: {{resource}}",
     "title": "{{resource}} ist frei",
-    "body": "{{resource}} ist frei: {{time}}. Nimm bis {{deadline}} unter „Meine Buchungen“ an oder lehne ab."
+    "body": "{{resource}} ist frei: {{time}}. Nimm bis {{deadline}} unter „Meine Buchungen“ an oder lehne ab.",
+    "hint": "Um das Angebot anzunehmen oder abzulehnen, nutze diesen Link.",
+    "link": "Zum Angebot"
   }
 }

@@ -1,3 +1,4 @@
+import { TableScroll } from '@/components/ui/table-scroll';
 import { CircleCheck, CircleSlash, Plus, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,17 +7,19 @@ import { Card } from '@/components/ui/card';
 import { FormAlert } from '@/components/ui/form-alert';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
-import { useResidentsQuery } from '../api';
-import { EMPTY_FILTER, filterResidents, type Resident, type ResidentFilter } from '../model';
+import { useResidentsQuery, useUnlistedAccountsQuery } from '../api';
+import { EMPTY_FILTER, filterResidents, type Resident, type ResidentFilter, type UnlistedAccount } from '../model';
 import { ImportDialog } from './ImportDialog';
 import { ResidentDialog } from './ResidentDialog';
+import { Spinner } from '@/components/ui/spinner';
 
-type Editing = { resident: Resident | null } | null;
+type Editing = { resident: Resident | null; email?: string } | null;
 
-/** Admin list of allowed e-mails: search, filter, add, edit, import (FR-WL-001…004, FR-WL-006). */
+/** Admin list of allowed e-mails: search, filter, add, edit, import (FR-WL-001…004, FR-WL-006, FR-WL-008). */
 export function ResidentsPage() {
   const { t } = useTranslation(['admin', 'common']);
   const residents = useResidentsQuery();
+  const unlisted = useUnlistedAccountsQuery();
   const [filter, setFilter] = useState<ResidentFilter>(EMPTY_FILTER);
   const [editing, setEditing] = useState<Editing>(null);
   const [importing, setImporting] = useState(false);
@@ -47,7 +50,8 @@ export function ResidentsPage() {
       </p>
 
       <Card>
-        <div role="search" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* items-end: inputs line up even when a label wraps to two lines. */}
+        <div role="search" className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <TextField
             label={t('admin:residents.search')}
             type="search"
@@ -85,10 +89,10 @@ export function ResidentsPage() {
       </Card>
 
       {residents.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
-      {residents.isPending ? <p className="text-muted-foreground">{t('common:states.loading')}</p> : null}
+      {residents.isPending ? <Spinner /> : null}
 
       {residents.isSuccess ? (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <TableScroll>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{t('admin:residents.caption', { count: shown.length })}</caption>
             <thead className="border-b text-muted-foreground">
@@ -155,11 +159,20 @@ export function ResidentsPage() {
             </tbody>
           </table>
           {shown.length === 0 ? <p className="p-4 text-muted-foreground">{t('admin:residents.empty')}</p> : null}
-        </div>
+        </TableScroll>
+      ) : null}
+
+      {unlisted.data && unlisted.data.length > 0 ? (
+        <UnlistedAccounts accounts={unlisted.data} onAdd={(email) => setEditing({ resident: null, email })} />
       ) : null}
 
       {editing ? (
-        <ResidentDialog resident={editing.resident} residents={list} onClose={() => setEditing(null)} />
+        <ResidentDialog
+          resident={editing.resident}
+          residents={list}
+          initialEmail={editing.email}
+          onClose={() => setEditing(null)}
+        />
       ) : null}
       {importing ? (
         <ImportDialog
@@ -171,5 +184,46 @@ export function ResidentsPage() {
         />
       ) : null}
     </>
+  );
+}
+
+/** Accounts that joined while the whitelist was off; switching it on deletes them (FR-WL-008, BR-026). */
+function UnlistedAccounts({
+  accounts,
+  onAdd,
+}: {
+  accounts: readonly UnlistedAccount[];
+  onAdd: (email: string) => void;
+}) {
+  const { t } = useTranslation('admin');
+  return (
+    <section aria-labelledby="unlisted-title" className="flex flex-col gap-3">
+      <h2 id="unlisted-title" className="text-lg font-semibold">
+        {t('residents.unlisted.title', { n: accounts.length })}
+      </h2>
+      <p className="text-sm text-muted-foreground">{t('residents.unlisted.info')}</p>
+      <Card>
+        <ul className="flex flex-col divide-y">
+          {accounts.map((a) => (
+            <li key={a.userId} className="flex flex-wrap items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+              <span className="min-w-0 font-medium break-all">
+                {a.email}
+                {a.fullName ? <span className="block font-normal text-muted-foreground">{a.fullName}</span> : null}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={t('residents.unlisted.addOne', { email: a.email })}
+                onClick={() => onAdd(a.email)}
+              >
+                <Plus aria-hidden />
+                {t('residents.unlisted.add')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }

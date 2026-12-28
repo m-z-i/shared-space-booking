@@ -139,6 +139,14 @@ export function daySegments(
   return segments;
 }
 
+/** The distinct reservations within the segments, in start order (day bar, FR-BOOK-011). */
+export function barReservations(segments: readonly Segment[]): OccupancyEntry[] {
+  const seen = new Map<string, OccupancyEntry>();
+  for (const segment of segments)
+    for (const entry of segment.reservations) seen.set(entry.reservationId ?? `${entry.start.getTime()}`, entry);
+  return [...seen.values()].sort((a, b) => a.start.getTime() - b.start.getTime());
+}
+
 /** Whether `needed` places are free for the whole period inside the opening window. */
 export function fits(segments: readonly Segment[], start: Date, end: Date, needed: number): boolean {
   const first = segments[0];
@@ -149,13 +157,12 @@ export function fits(segments: readonly Segment[], start: Date, end: Date, neede
     .every((s) => (s.state === 'free' || s.state === 'partial') && s.free >= needed);
 }
 
-/** BR-003 / BR-019: earliest allowed start right now. */
-export function earliestStart(
-  resource: Pick<BookingResource, 'lead_minutes'>,
-  settings: BookingSettings,
-  now: Date,
-): Date {
-  return resource.lead_minutes > 0 ? addMinutes(now, resource.lead_minutes) : addMinutes(now, -settings.graceMinutes);
+/**
+ * Earliest start the time pickers offer: never before now, even though the database accepts a start
+ * up to the BR-003 grace in the past (kept for quick start, BR-022). A lead time still applies (BR-019).
+ */
+export function pickerEarliestStart(resource: Pick<BookingResource, 'lead_minutes'>, now: Date): Date {
+  return addMinutes(now, Math.max(resource.lead_minutes, 0));
 }
 
 type OptionInput = {
@@ -164,14 +171,16 @@ type OptionInput = {
   settings: BookingSettings;
   now: Date;
   needed: number;
+  /** Overrides the earliest start; default: `pickerEarliestStart`. */
+  from?: Date;
 };
 
-/** Start times on the step grid where at least the minimum duration fits (BR-002…BR-020). */
-export function startOptions({ resource, segments, settings, now, needed }: OptionInput): Date[] {
+/** Start times on the step grid, not before now, where at least the minimum duration fits (BR-002…BR-020). */
+export function startOptions({ resource, segments, settings, now, needed, from }: OptionInput): Date[] {
   const first = segments[0];
   const last = segments.at(-1);
   if (!first || !last) return [];
-  const earliest = earliestStart(resource, settings, now);
+  const earliest = from ?? pickerEarliestStart(resource, now);
   const options: Date[] = [];
   for (let t = first.start; addMinutes(t, resource.min_minutes) <= last.end; t = addMinutes(t, settings.stepMinutes)) {
     if (t >= earliest && fits(segments, t, addMinutes(t, resource.min_minutes), needed)) options.push(t);
@@ -256,7 +265,11 @@ export function resourceDay(input: {
     const current = segments.find((s) => s.start <= now && s.end > now);
     if (current?.state === 'maintenance')
       return result({ kind: 'maintenance', until: current.end, reason: current.reason });
-    const firstStart = starts[0];
+    // "Free now" follows the database rule: a start up to the BR-003 grace in the past is accepted
+    // (quick start, BR-022), although the pickers offer nothing before now.
+    const graceFrom =
+      resource.lead_minutes > 0 ? addMinutes(now, resource.lead_minutes) : addMinutes(now, -settings.graceMinutes);
+    const firstStart = startOptions({ resource, segments, settings, now, needed, from: graceFrom })[0];
     if (firstStart && firstStart <= now) {
       if (resource.booking_mode === 'shared' && resource.capacity === null)
         return result({ kind: 'openNow', people: current?.used ?? 0 });
@@ -280,6 +293,17 @@ export function dayAxis(windows: readonly (Window | null)[], day: string): { fro
   const from = Math.min(...open.map((w) => (w.start.getTime() - midnight) / MINUTE));
   const to = Math.max(...open.map((w) => (w.end.getTime() - midnight) / MINUTE));
   return { from: Math.floor(from / 60) * 60, to: Math.ceil(to / 60) * 60 };
+}
+
+/**
+ * Hour labels for the day bars, in minutes from midnight: every even full hour strictly inside the
+ * axis (6–24 gives 8, 10, …, 22). The start and end of the axis get no label.
+ */
+export function axisTicks(axis: { from: number; to: number }): number[] {
+  const ticks: number[] = [];
+  const first = (Math.floor(axis.from / 120) + 1) * 120;
+  for (let minutes = first; minutes < axis.to; minutes += 120) ticks.push(minutes);
+  return ticks;
 }
 
 // --- Quick start (FR-BOOK-009) and extend (FR-BOOK-010) -----------------------------------------

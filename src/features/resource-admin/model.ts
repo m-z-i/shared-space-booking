@@ -54,6 +54,16 @@ export type ResourceFormValues = {
 
 const hhmm = (value: string) => value.slice(0, 5);
 
+/**
+ * Midnight closing (BR-004): stored as `24:00` (end of the day), entered as `00:00` because time
+ * inputs cannot show 24:00.
+ */
+export const MIDNIGHT_INPUT = '00:00';
+const closesFromRow = (value: string) => (hhmm(value) === '24:00' ? MIDNIGHT_INPUT : hhmm(value));
+const closesToRow = (value: string) => (value === MIDNIGHT_INPUT ? '24:00' : value);
+/** A closing time as compared with the opening time: `00:00` means the end of the day. */
+export const closesSortKey = (value: string) => (value === MIDNIGHT_INPUT ? '24:00' : value);
+
 function textPerLanguage(value: Json | undefined): Record<Language, string> {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   return Object.fromEntries(
@@ -102,7 +112,7 @@ export function formFromResource(resource: AdminResource, hours: readonly HoursR
   const days = WEEKDAYS.map((weekday): DayHours => {
     const row = hours.find((h) => h.iso_weekday === weekday);
     return row
-      ? { open: true, opens: hhmm(row.opens_at), closes: hhmm(row.closes_at) }
+      ? { open: true, opens: hhmm(row.opens_at), closes: closesFromRow(row.closes_at) }
       : { ...DEFAULT_DAY, open: false };
   });
   const first = days[0];
@@ -158,7 +168,7 @@ export function rowFromForm(values: ResourceFormValues) {
 export function hoursFromForm(values: ResourceFormValues): HoursRow[] {
   return WEEKDAYS.flatMap((weekday, index) => {
     const day = values.sameHours ? values.hours[0] : values.hours[index];
-    return day?.open ? [{ iso_weekday: weekday, opens_at: day.opens, closes_at: day.closes }] : [];
+    return day?.open ? [{ iso_weekday: weekday, opens_at: day.opens, closes_at: closesToRow(day.closes) }] : [];
   });
 }
 

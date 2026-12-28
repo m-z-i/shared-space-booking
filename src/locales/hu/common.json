@@ -37,7 +37,8 @@
     "dataDeletion": "Adatok törlése",
     "imprint": "Impresszum",
     "nav": "Jogi információk",
-    "privacy": "Adatvédelmi tájékoztató"
+    "privacy": "Adatvédelmi tájékoztató",
+    "terms": "Felhasználási feltételek"
   },
   "nav": {
     "admin": "Kezelés",
@@ -49,12 +50,24 @@
   "offline": {
     "banner": "Offline vagy. A legutóbb mentett adatokat látod; foglaláshoz, lemondáshoz és bejelentkezéshez internet kell."
   },
+  "pushPrompt": {
+    "title": "Bekapcsolod az értesítéseket?",
+    "why": "Emlékeztetőt kapsz a foglalásaid előtt, és bejelentkezési kérést, amikor elkezdődnek.",
+    "turnOn": "Bekapcsolás",
+    "notNow": "Most nem"
+  },
   "pwa": {
     "offlineReady": "Az alkalmazás offline is használható.",
     "updateAvailable": "Új verzió érhető el."
   },
   "setup": {
     "missingConfig": "Az alkalmazás még nincs beállítva. Másold a .env.example fájlt .env.local néven, és add meg a Supabase beállításokat."
+  },
+  "siteMaintenance": {
+    "title": "Karbantartás",
+    "body": "A foglalási oldal karbantartás miatt jelenleg nem elérhető.",
+    "until": "Várható újraindulás: {{time}}",
+    "later": "Kérjük, próbáld újra később. A foglalásaid megmaradnak."
   },
   "skipToContent": "Ugrás a tartalomra",
   "states": {

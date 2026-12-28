@@ -56,9 +56,9 @@ describe('waitlist model', () => {
     expect(hasWaitlist({ booking_mode: 'shared', capacity: null })).toBe(false);
   });
 
-  it('[FR-BOOK-008] taken times can be chosen to wait for, within the opening hours and durations', () => {
+  it('[FR-BOOK-008] [FR-BOOK-001] taken times can be chosen to wait for, within the opening hours and durations, none before now', () => {
     const starts = waitlistStartOptions({ resource: bike, segments, settings, now: NOW });
-    expect(starts[0]).toEqual(at('15:05'));
+    expect(starts[0]).toEqual(at('15:15'));
     expect(starts).toContainEqual(at('16:00'));
     expect(starts.at(-1)).toEqual(at('21:50'));
 

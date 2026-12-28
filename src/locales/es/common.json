@@ -37,7 +37,8 @@
     "dataDeletion": "Eliminación de datos",
     "imprint": "Aviso legal",
     "nav": "Información legal",
-    "privacy": "Política de privacidad"
+    "privacy": "Política de privacidad",
+    "terms": "Condiciones de uso"
   },
   "nav": {
     "admin": "Administración",
@@ -49,12 +50,24 @@
   "offline": {
     "banner": "Estás sin conexión. Se muestran los últimos datos guardados; reservar, cancelar y hacer check-in requieren conexión."
   },
+  "pushPrompt": {
+    "title": "¿Activar las notificaciones?",
+    "why": "Recibe un recordatorio antes de tus reservas y un aviso de check-in cuando empiecen.",
+    "turnOn": "Activar",
+    "notNow": "Ahora no"
+  },
   "pwa": {
     "offlineReady": "La aplicación ya funciona sin conexión.",
     "updateAvailable": "Hay una nueva versión disponible."
   },
   "setup": {
     "missingConfig": "La aplicación aún no está configurada. Copia .env.example a .env.local y completa los datos de Supabase."
+  },
+  "siteMaintenance": {
+    "title": "En mantenimiento",
+    "body": "El sitio de reservas no está disponible en este momento por mantenimiento.",
+    "until": "Vuelta prevista: {{time}}",
+    "later": "Vuelve a intentarlo más tarde. Tus reservas se conservan."
   },
   "skipToContent": "Saltar al contenido",
   "states": {

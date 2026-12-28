@@ -78,6 +78,35 @@ describe('home and booking', () => {
     expect(screen.getByRole('list', { name: 'Legend' })).toHaveTextContent('Partly booked');
   });
 
+  it('[BR-020] an out-of-season amenity is dimmed but still opens the booking panel', async () => {
+    renderApp('/');
+
+    const pool = await screen.findByRole('link', { name: /Swimming pool/ });
+    expect(pool).toHaveAttribute('data-dimmed');
+    // The status line is dimmed too, with the AA-contrast muted colour rather than opacity.
+    const status = within(pool).getByText('Out of season');
+    expect(status).toHaveClass('text-muted-foreground');
+    expect(status.className).not.toMatch(/opacity/);
+    expect(within(screen.getByRole('link', { name: /Treadmill 1/ })).getByText(/Free until/)).not.toHaveClass(
+      'text-muted-foreground',
+    );
+    expect(pool).toHaveAttribute('href', expect.stringMatching(/^\/book\//) as string);
+    expect(screen.getByRole('link', { name: /Treadmill 1/ })).not.toHaveAttribute('data-dimmed');
+  });
+
+  it('[FR-BOOK-001] the legend comes after the last amenity', async () => {
+    renderApp('/');
+
+    await screen.findByRole('link', { name: /Treadmill 1/ });
+    const legend = screen.getByRole('list', { name: 'Legend' });
+    const lastCard = screen
+      .getAllByRole('link', { name: /./ })
+      .filter((link) => link.closest('section'))
+      .at(-1);
+    expect(lastCard).toBeDefined();
+    expect(lastCard?.compareDocumentPosition(legend)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('[BR-005] the day picker covers the advance window', async () => {
     renderApp('/');
 
@@ -86,6 +115,19 @@ describe('home and booking', () => {
     expect(links).toHaveLength(31);
     expect(links[0]).toHaveAttribute('aria-current', 'date');
     expect(links[0]).toHaveTextContent('Today');
+  });
+
+  it('[FR-BOOK-001] another day keeps the chosen day and the Home menu item highlighted', async () => {
+    renderApp('/?day=2026-12-24');
+
+    const days = await screen.findByRole('navigation', { name: 'Choose a day' });
+    const selected = within(days)
+      .getAllByRole('link')
+      .filter((link) => link.dataset.selected === 'true');
+    expect(selected).toHaveLength(1);
+    expect(selected[0]).toHaveTextContent('24');
+    const menu = screen.getByRole('navigation', { name: 'Main navigation' });
+    expect(within(menu).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('[FR-BOOK-001] shows owners as their visibility allows and who checked in', async () => {
@@ -110,13 +152,30 @@ describe('home and booking', () => {
     );
   });
 
+  it('[BR-026] an owner without an apartment code shows as "Someone" unless their name is public', async () => {
+    server.use(
+      http.post('*/rest/v1/rpc/get_occupancy', () =>
+        HttpResponse.json([
+          occupancyRow({ owner_apartment_code: null, party_size: 2 }),
+          occupancyRow({ owner_apartment_code: null, owner_full_name: 'Joe Outsider' }),
+        ]),
+      ),
+    );
+    renderApp(`/book/${gym.id}`);
+
+    const occupancy = await screen.findByRole('list', { name: 'Occupancy on this day' });
+    expect(occupancy).toHaveTextContent('Someone · 2 people');
+    expect(occupancy).toHaveTextContent('Joe Outsider');
+    expect(occupancy).not.toHaveTextContent('Someone · Joe Outsider');
+  });
+
   it('[FR-BOOK-002] books a chosen period and shows the confirmation', async () => {
     const requests = captureBooking();
     const { router } = renderApp(`/book/${treadmill.id}`);
 
     await user().click(await screen.findByRole('radio', { name: 'Pick a time' }));
     const start = screen.getByLabelText('Start');
-    expect(start).toHaveDisplayValue('03:05 PM');
+    expect(start).toHaveDisplayValue('03:15 PM'); // first step after now (FR-BOOK-001)
     await user().selectOptions(start, '05:00 PM');
     await user().selectOptions(screen.getByLabelText('End'), '05:30 PM');
     expect(bookingStatus()).toHaveTextContent('Today 05:00 PM–05:30 PM, 1 place');
@@ -244,7 +303,7 @@ describe('home and booking', () => {
     renderApp(`/book/${resourcesFixture[3]?.id ?? ''}`);
 
     const panel = await screen.findByRole('region', { name: 'Book: Swimming pool' });
-    expect(await within(panel).findByText('Out of season')).toBeInTheDocument();
+    expect(await within(panel).findByText('Out of season. Season: May 1 – September 30.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Book' })).not.toBeInTheDocument();
   });
 });

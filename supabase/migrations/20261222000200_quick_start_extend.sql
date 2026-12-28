@@ -8,6 +8,7 @@
 -- Quick start                                     FR-BOOK-009, BR-021, BR-022, BR-024
 -- Starts at the database's current time rounded down to the time step, so the
 -- client clock never matters. All booking rules apply via create_reservation().
+-- The reservation is checked in at once (FR-BOOK-009, BR-010).
 -- ---------------------------------------------------------------------------
 create or replace function public.quick_start(
   p_resource_id uuid,
@@ -26,6 +27,7 @@ declare
   v_res   public.resources;
   v_local timestamp;
   v_start timestamptz;
+  v_row   public.reservations;
 begin
   if auth.uid() is null or not public.is_allowed() then
     raise exception using errcode = 'SSB00', message = 'not_allowed';
@@ -53,15 +55,28 @@ begin
   v_start := v_local at time zone v_set.timezone;
 
   -- BR-021: the whole period must be free; every other rule applies as for any booking
-  return public.create_reservation(
+  v_row := public.create_reservation(
     p_resource_id, v_start, v_start + make_interval(mins => p_minutes), p_party_size, p_exclusive
   );
+
+  -- FR-BOOK-009, BR-010: the tenant is at the resource, so a quick start is checked in at once
+  -- and needs no reminder or check-in prompt (FR-NOTIF-003).
+  update public.reservations
+     set status = 'checked_in', checked_in_at = pg_catalog.now()
+   where id = v_row.id
+   returning * into v_row;
+
+  update public.notification_outbox
+     set status = 'cancelled'
+   where reservation_id = v_row.id and status = 'pending' and template in ('checkin_prompt', 'reminder');
+
+  return v_row;
 end;
 $$;
 
 -- ---------------------------------------------------------------------------
 -- Extend reservation                                         FR-BOOK-010, BR-023
--- Moves the end later; resource, start, party size and mode stay the same.
+-- Moves the end of a running reservation later; resource, start, party size and mode stay the same.
 -- Not a new reservation for BR-006/BR-007; the total stays within BR-002.
 -- ---------------------------------------------------------------------------
 create or replace function public.extend_reservation(p_reservation_id uuid, p_minutes integer)
@@ -92,7 +107,10 @@ begin
   perform 1 from public.resources where id = v_resource_id for update;
   select * into v_row from public.reservations where id = p_reservation_id for update;
 
-  if v_row.status not in ('booked', 'checked_in') or upper(v_row.period) <= pg_catalog.now() then
+  -- BR-023: only a running reservation (started, not ended); an upcoming one is changed instead.
+  if v_row.status not in ('booked', 'checked_in')
+     or lower(v_row.period) > pg_catalog.now()
+     or upper(v_row.period) <= pg_catalog.now() then
     raise exception using errcode = 'SSB21', message = 'invalid_state';
   end if;
 
@@ -112,11 +130,13 @@ begin
   );
 
   begin
-    update public.reservations set period = v_range where id = v_row.id returning * into v_row;
+    update public.reservations set period = v_range, calendar_sequence = calendar_sequence + 1
+     where id = v_row.id returning * into v_row;
   exception when exclusion_violation then
     raise exception using errcode = 'SSB10', message = 'slot_taken';
   end;
 
+  perform public.enqueue_reservation_update(v_row.id);
   return v_row;
 end;
 $$;

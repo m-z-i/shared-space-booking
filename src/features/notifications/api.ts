@@ -33,20 +33,25 @@ export async function fetchNotificationSettings(userId: string): Promise<Notific
   return {
     notifyPush: profile.data.notify_push,
     notifyEmailConfirmation: profile.data.notify_email_confirmation,
-    reminderMinutes: isReminderMinutes(profile.data.reminder_minutes) ? profile.data.reminder_minutes : 30,
+    reminderMinutes: isReminderMinutes(profile.data.reminder_minutes) ? profile.data.reminder_minutes : 60,
     deviceEndpoints: devices.data.map((d) => d.endpoint),
   };
 }
 
-export function useNotificationSettingsQuery(userId: string) {
-  return useQuery({ queryKey: notificationKeys.settings(userId), queryFn: () => fetchNotificationSettings(userId) });
+export function useNotificationSettingsQuery(userId: string, enabled = true) {
+  return useQuery({
+    queryKey: notificationKeys.settings(userId),
+    queryFn: () => fetchNotificationSettings(userId),
+    enabled,
+  });
 }
 
 /** Endpoint of this browser's push subscription, or null. */
-export function useDeviceEndpointQuery() {
+export function useDeviceEndpointQuery(enabled = true) {
   return useQuery({
     queryKey: notificationKeys.device(),
     queryFn: async () => (await deviceSubscription())?.endpoint ?? null,
+    enabled,
   });
 }
 

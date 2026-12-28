@@ -37,7 +37,8 @@
       "season_start": "szezon kezdete",
       "sort_order": "sorrend",
       "timezone": "időzóna",
-      "waitlist_offer_minutes": "ajánlat perc"
+      "waitlist_offer_minutes": "ajánlat perc",
+      "whitelist_enabled": "csak lakók"
     },
     "info": "12 hónapig őrizzük, és nem módosítható.",
     "kinds": {
@@ -201,6 +202,12 @@
       "targetHint": "Csak olyan lakó választható, aki már belépett. Értesítést kap a foglalásokról.",
       "transfer": "Átadás másik lakónak"
     },
+    "unlisted": {
+      "add": "Felvétel a listára",
+      "addOne": "{{email}} felvétele a lakólistára",
+      "info": "Ezek a fiókok akkor csatlakoztak, amikor a hozzáférés mindenki számára nyitott volt. A korlátozás törli őket, hacsak fel nem veszed őket a listára.",
+      "title": "Nincs a listán ({{n}})"
+    },
     "validation": {
       "apartmentCode": "Egy nagybetű és 2–4 számjegy kell, például E23.",
       "apartmentCodeRequired": "A lakóknak kötelező a lakáskód.",
@@ -239,6 +246,7 @@
     "leadHint": "A foglalás legalább ennyi perccel később kezdődhet, például a szauna felfűtése miatt.",
     "leadMinutes": "Legkésőbb ennyi perccel előtte",
     "maxMinutes": "Leghosszabb (perc)",
+    "midnightHint": "A 00:00 zárás éjfélt jelent (a nap vége).",
     "minMinutes": "Legrövidebb (perc)",
     "modes": {
       "exclusive": "Egyszerre egy foglalás",
@@ -255,13 +263,13 @@
     "otherLanguages": "Más nyelvek és leírások",
     "sameHours": "Minden nap ugyanaz",
     "saved": "Elmentve. Az új szabályok csak az új foglalásokra érvényesek.",
+    "seasonal": "Szezonális",
     "seasonEndDay": "Utolsó nap",
     "seasonEndMonth": "Utolsó hónap",
     "seasonHint": "Mindkét nap beleszámít, minden évben.",
     "seasonOn": "Csak szezonban foglalható",
     "seasonStartDay": "Első nap",
     "seasonStartMonth": "Első hónap",
-    "seasonal": "Szezonális",
     "sections": {
       "basics": "Alapadatok",
       "hours": "Nyitvatartás",
@@ -295,7 +303,8 @@
       "email_password_enabled": "E-mail + jelszó",
       "max_future_bookings": "Jövőbeli foglalás személyenként, legfeljebb",
       "max_per_resource_per_day": "Foglalás naponta és helyenként, legfeljebb",
-      "waitlist_offer_minutes": "Várólista: ennyi percig él egy ajánlat"
+      "waitlist_offer_minutes": "Várólista: ennyi percig él egy ajánlat",
+      "whitelist_enabled": "Csak a listán szereplő lakók"
     },
     "limits": "Foglalási korlátok",
     "perResource": "A nyitvatartás és az időkorlátok helyenként állíthatók:",
@@ -308,6 +317,17 @@
     "validation": {
       "range": "{{min}} és {{max}} közötti egész számot adj meg.",
       "timezone": "Válassz időzónát a listából."
+    },
+    "whitelistHint": "Kikapcsolva bárki csatlakozhat Google-, Facebook- vagy Microsoft-fiókkal. Az e-mail + jelszó továbbra is csak a listán szereplőknek működik, a letiltott lakók pedig tiltva maradnak.",
+    "whitelistPurge": {
+      "accounts_one": "{{count}} fiók törlődik.",
+      "accounts_other": "{{count}} fiók törlődik.",
+      "confirm": "Korlátozás",
+      "info": "A lakólistán aktívként nem szereplő fiókok az adataikkal együtt törlődnek. Ez nem vonható vissza.",
+      "none": "Egyetlen fiók sem törlődik.",
+      "reservations_one": "{{count}} jövőbeli vagy folyamatban lévő foglalás törlődik.",
+      "reservations_other": "{{count}} jövőbeli vagy folyamatban lévő foglalás törlődik.",
+      "title": "Korlátozod a hozzáférést a lakólistára?"
     }
   },
   "windows": {

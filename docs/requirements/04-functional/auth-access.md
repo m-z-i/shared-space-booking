@@ -31,6 +31,8 @@ registering or resetting a password (FR-AUTH-007).
 | Implemented | Must     | MVP     |
 
 Only e-mails on the whitelist (FR-WL) with `active = true` can obtain a session or read/write any data.
+While admins switch the whitelist off (FR-WL-007), social-login accounts without an entry are allowed too;
+deactivated entries stay blocked and e-mail + password stays whitelist-only (BR-026).
 
 **Acceptance criteria**
 
@@ -40,6 +42,9 @@ Only e-mails on the whitelist (FR-WL) with `active = true` can obtain a session 
   denies it and the app signs them out within one token refresh (≤ 1 h) – data access is denied
   immediately.
 - E-mail comparison is case-insensitive and trimmed.
+- Given the whitelist is switched off, when a Google account without an entry completes OAuth, then a token
+  with role `tenant` is issued and the user can book; a deactivated entry or an e-mail based sign-in
+  without an entry is still rejected.
 
 ### FR-AUTH-004 – Session handling
 
@@ -66,7 +71,26 @@ identity linking for verified e-mails).
 | Implemented | Must     | MVP     |
 
 Publicly reachable pages: privacy policy, data-deletion instructions, imprint – required by Meta
-(Facebook) and Microsoft app registration.
+(Facebook) and Microsoft app registration. The data controller's name can be configured per language
+(`VITE_CONTROLLER_NAME_<LANG>`, falling back to `VITE_CONTROLLER_NAME`).
+
+### FR-AUTH-008 – Terms of use
+
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
+
+A public terms-of-use page explains who may use the app and the rules for booking fairly, in all
+five languages. The text is a draft derived from the booking rules; the residents' association
+approves the wording before go-live (OQ-024).
+
+**Acceptance criteria**
+
+- Given anyone, when they open `/terms`, then the terms are shown without signing in.
+- The page is linked from the footer of the sign-in and registration screens and from the profile.
+- No acceptance step is required (owner decision 2026-12-27).
+
+**Notes / links:** FR-AUTH-006, OQ-007, OQ-024.
 
 ### FR-AUTH-007 – E-mail + password (optional)
 

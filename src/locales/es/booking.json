@@ -15,10 +15,12 @@
     "notFound": "Este espacio no está disponible.",
     "occupancy": "Ocupación este día",
     "openHours": "{{day}}, abierto {{hours}}",
+    "outOfSeason": "Fuera de temporada. Temporada: del {{start}} al {{end}}.",
     "owner": {
       "checkedIn": "ha llegado",
       "party_one": "{{count}} persona",
       "party_other": "{{count}} personas",
+      "someone": "Alguien",
       "you": "Tú"
     },
     "places_one": "{{count}} plaza",
@@ -91,6 +93,7 @@
     "full": "Reservado",
     "label": "Leyenda",
     "maintenance": "Mantenimiento",
+    "own": "Tu reserva",
     "partial": "Parcialmente reservado"
   },
   "resources": {
@@ -111,5 +114,9 @@
     "openNow_other": "Abierto, ahora {{count}} personas",
     "outOfSeason": "Fuera de temporada",
     "placesNow": "Ahora {{free}} / {{capacity}} plazas libres"
+  },
+  "bar": {
+    "persons_one": "{{count}} persona",
+    "persons_other": "{{count}} personas"
   }
 }

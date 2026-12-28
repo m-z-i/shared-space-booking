@@ -32,13 +32,15 @@ type Props = {
   /** null = new resident. */
   resident: Resident | null;
   residents: readonly Resident[];
+  /** Pre-filled e-mail of a new entry, e.g. an account not on the whitelist (FR-WL-008). */
+  initialEmail?: string | undefined;
   onClose: () => void;
 };
 
 type Save = { values: ResidentOutput; transferTo: string | null };
 
 /** Add or edit a whitelist entry; deactivation cancels or transfers reservations (FR-WL-001, FR-WL-006). */
-export function ResidentDialog({ resident, residents, onClose }: Props) {
+export function ResidentDialog({ resident, residents, initialEmail, onClose }: Props) {
   const { t } = useTranslation(['admin', 'errors']);
   const isNew = resident === null;
   const lastAdmin = resident !== null && isLastActiveAdmin(residents, resident.email);
@@ -50,7 +52,7 @@ export function ResidentDialog({ resident, residents, onClose }: Props) {
   const form = useForm<ResidentValues, unknown, ResidentOutput>({
     resolver: zodResolver(residentSchema),
     defaultValues: {
-      email: resident?.email ?? '',
+      email: resident?.email ?? initialEmail ?? '',
       role: resident?.role ?? 'tenant',
       apartmentCode: resident?.apartmentCode ?? '',
       label: resident?.label ?? '',

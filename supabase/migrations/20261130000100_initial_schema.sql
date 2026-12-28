@@ -136,7 +136,7 @@ create table public.profiles (
   theme                     text not null default 'system' check (theme in ('light', 'dark', 'system')),
   notify_push               boolean not null default true,
   notify_email_confirmation boolean not null default true,
-  reminder_minutes          integer not null default 30 check (reminder_minutes in (15, 30, 60)),
+  reminder_minutes          integer not null default 60 check (reminder_minutes in (15, 30, 60)),
   created_at                timestamptz not null default now(),
   updated_at                timestamptz not null default now()
 );
@@ -288,6 +288,8 @@ create table public.reservations (
   cancelled_at       timestamptz,
   cancelled_by       uuid references public.profiles (id) on delete set null,
   cancel_reason      text check (char_length(cancel_reason) <= 500),
+  -- RFC 5545 SEQUENCE of the calendar event (FR-BOOK-006): +1 on every change of the period.
+  calendar_sequence  integer not null default 0 check (calendar_sequence >= 0),
   created_at         timestamptz not null default now(),
   constraint reservations_period_chk check (
     not isempty(period) and lower_inc(period) and not upper_inc(period)

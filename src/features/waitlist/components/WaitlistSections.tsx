@@ -9,6 +9,7 @@ import { localizedText, type Resource } from '@/features/resources/model';
 import { formatTime } from '@/lib/datetime';
 import { rpcErrorKey } from '@/lib/rpc-errors';
 import { useOnline } from '@/lib/use-online';
+import { cn } from '@/lib/utils';
 import { useAcceptOfferMutation, useDeclineOfferMutation, useLeaveWaitlistMutation, useMyWaitlistQuery } from '../api';
 import { splitWaitlist, type WaitlistEntry } from '../model';
 
@@ -20,7 +21,13 @@ type SectionProps = {
 };
 
 /** "A place opened up": open offers first on my reservations (FR-BOOK-008, FR-NOTIF-008). */
-export function OfferSection({ entries, resources, now, announce }: SectionProps) {
+export function OfferSection({
+  entries,
+  resources,
+  now,
+  announce,
+  highlightedId,
+}: SectionProps & { highlightedId?: string | undefined }) {
   const { t } = useTranslation('reservations');
   if (entries.length === 0) return null;
   return (
@@ -32,7 +39,13 @@ export function OfferSection({ entries, resources, now, announce }: SectionProps
       <ul className="flex flex-col gap-3">
         {entries.map((entry) => (
           <li key={entry.id}>
-            <OfferCard entry={entry} resources={resources} now={now} announce={announce} />
+            <OfferCard
+              entry={entry}
+              resources={resources}
+              now={now}
+              announce={announce}
+              highlighted={entry.id === highlightedId}
+            />
           </li>
         ))}
       </ul>
@@ -40,7 +53,13 @@ export function OfferSection({ entries, resources, now, announce }: SectionProps
   );
 }
 
-function OfferCard({ entry, resources, now, announce }: Omit<SectionProps, 'entries'> & { entry: WaitlistEntry }) {
+function OfferCard({
+  entry,
+  resources,
+  now,
+  announce,
+  highlighted = false,
+}: Omit<SectionProps, 'entries'> & { entry: WaitlistEntry; highlighted?: boolean }) {
   const { t, i18n } = useTranslation(['reservations', 'errors']);
   const navigate = useNavigate();
   const accept = useAcceptOfferMutation();
@@ -52,7 +71,14 @@ function OfferCard({ entry, resources, now, announce }: Omit<SectionProps, 'entr
   const failed = accept.isError ? accept.error : decline.isError ? decline.error : null;
 
   return (
-    <article className="flex flex-col gap-3 rounded-xl border-2 border-primary bg-card p-4 shadow-sm">
+    <article
+      id={`offer-${entry.id}`}
+      tabIndex={highlighted ? -1 : undefined}
+      className={cn(
+        'flex scroll-mt-16 flex-col gap-3 rounded-xl border-2 border-primary bg-card p-4 shadow-sm outline-none',
+        highlighted && 'ring-[3px] ring-accent',
+      )}
+    >
       <EntryHead entry={entry} resource={resource} name={name} now={now}>
         {entry.offerExpiresAt ? (
           <small>
@@ -163,7 +189,7 @@ function EntryHead({ entry, resource, name, now, children }: HeadProps) {
   const { t, i18n } = useTranslation(['reservations', 'booking']);
   return (
     <div className="flex items-start gap-3">
-      {resource ? <ResourceIcon category={resource.category} className="mt-0.5 size-6 shrink-0 text-primary" /> : null}
+      {resource ? <ResourceIcon resource={resource} className="mt-0.5 size-6 shrink-0 text-primary" /> : null}
       <div className="flex flex-col gap-0.5">
         <h3 className="font-semibold">{name}</h3>
         <p className="text-lg font-bold">{whenText(t, entry.start, entry.end, now, i18n.language)}</p>

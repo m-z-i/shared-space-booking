@@ -15,10 +15,12 @@
     "notFound": "Cet équipement n’est pas disponible.",
     "occupancy": "Occupation ce jour-là",
     "openHours": "{{day}}, ouvert {{hours}}",
+    "outOfSeason": "Hors saison. Saison : du {{start}} au {{end}}.",
     "owner": {
       "checkedIn": "présent",
       "party_one": "{{count}} personne",
       "party_other": "{{count}} personnes",
+      "someone": "Quelqu'un",
       "you": "Vous"
     },
     "places_one": "{{count}} place",
@@ -91,6 +93,7 @@
     "full": "Réservé",
     "label": "Légende",
     "maintenance": "Maintenance",
+    "own": "Votre réservation",
     "partial": "Partiellement réservé"
   },
   "resources": {
@@ -111,5 +114,9 @@
     "openNow_other": "Ouvert, {{count}} personnes en ce moment",
     "outOfSeason": "Hors saison",
     "placesNow": "En ce moment {{free}} / {{capacity}} places libres"
+  },
+  "bar": {
+    "persons_one": "{{count}} personne",
+    "persons_other": "{{count}} personnes"
   }
 }
