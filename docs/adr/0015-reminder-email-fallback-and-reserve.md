@@ -1,6 +1,6 @@
 # ADR-0015 – Reminder and check-in e-mail fallback with a critical reserve
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0017
 - **Date:** 2026-12-27
 - **Supersedes:** ADR-0013
 

@@ -33,10 +33,10 @@ Reported by the owner; branch `mzi/bugfix-email-notify-extend`. Source of truth 
   pending one and restarts the wait); the minute cron stays as fallback (actual 60–120 s).
 - Actual: everything waits for the minute pg_cron `dispatch-notifications` job (0–60 s, ~30 s avg).
 - Area: new migration – `AFTER INSERT` statement trigger on `notification_outbox` calling
-  `dispatch_due_notifications()` when a due row exists; `claim_due_notifications` with
-  `for update skip locked`; `enqueue_reservation_update` with `send_after = now() + 60 s`;
-  pgTAP test; new ADR superseding ADR-0013 (accepted ADRs are immutable) and hosting doc.
-- Status: open
+  `dispatch_due_notifications()` when a due row exists; `claim_due_notifications` already
+  uses `for update skip locked`; `enqueue_reservation_update` with `send_after = now() + 60 s`;
+  pgTAP test; ADR-0017 superseding ADR-0015 (accepted ADRs are immutable) and hosting doc.
+- Status: fixed
 
 ## 3. Extend dialog lists options when no extension is possible (closes #51)
 
