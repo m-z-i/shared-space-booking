@@ -15,4 +15,4 @@ Reported by the owner; branch `mzi/bugfix-waitlist-offer-stale`. Source of truth
   saved less than `staleTime` (30 s) ago counts as fresh after a reload and is not refetched);
   `refetchOnWindowFocus` skips fresh data and the 30 s waitlist poll does not run in the
   background.
-- Status: open
+- Status: fixed

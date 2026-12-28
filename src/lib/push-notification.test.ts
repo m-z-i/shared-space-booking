@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { clickTarget, safeUrl, toNotification } from './push-notification';
+import {
+  clickTarget,
+  notificationClickMessage,
+  parseNotificationClick,
+  safeUrl,
+  toNotification,
+} from './push-notification';
 
 const ID = '20000000-0000-4000-8000-000000000001';
 
@@ -48,5 +54,13 @@ describe('push notifications in the service worker', () => {
     expect(clickTarget(data, '')).toBe('/reservations');
     expect(clickTarget(data, 'checkin')).toBe(`/reservations?checkin=${ID}`);
     expect(clickTarget(null, 'checkin')).toBe('/');
+  });
+
+  it('[FR-NOTIF-008] tells an open window which page a tap opens, same-origin only', () => {
+    const message = notificationClickMessage(`/reservations?offer=${ID}`);
+    expect(parseNotificationClick(message)).toBe(`/reservations?offer=${ID}`);
+    expect(parseNotificationClick({ type: 'NOTIFICATION_CLICK', url: '//evil.example.com' })).toBe('/');
+    expect(parseNotificationClick({ type: 'SKIP_WAITING' })).toBeNull();
+    expect(parseNotificationClick(null)).toBeNull();
   });
 });

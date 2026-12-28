@@ -33,7 +33,11 @@ export function fakePush({
   const registration = { pushManager };
   Object.defineProperty(navigator, 'serviceWorker', {
     configurable: true,
-    value: { ready: Promise.resolve(registration), getRegistration: () => Promise.resolve(registration) },
+    // An EventTarget like the real container: the app listens for its messages.
+    value: Object.assign(new EventTarget(), {
+      ready: Promise.resolve(registration),
+      getRegistration: () => Promise.resolve(registration),
+    }),
   });
   vi.stubGlobal('PushManager', vi.fn());
   const requestPermission = vi.fn(() => Promise.resolve(permission));

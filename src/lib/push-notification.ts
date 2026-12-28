@@ -53,6 +53,19 @@ export function toNotification(payload: PushPayload, fallbackTitle: string): Sho
   };
 }
 
+/** Sent by the service worker to an open window when a notification is tapped (FR-NOTIF-008). */
+export type NotificationClickMessage = { type: 'NOTIFICATION_CLICK'; url: string };
+
+export function notificationClickMessage(url: string): NotificationClickMessage {
+  return { type: 'NOTIFICATION_CLICK', url: safeUrl(url) };
+}
+
+/** The page to show for a message from the service worker, or null when it is not a tap. */
+export function parseNotificationClick(data: unknown): string | null {
+  const d = (data ?? {}) as Partial<NotificationClickMessage>;
+  return d.type === 'NOTIFICATION_CLICK' && typeof d.url === 'string' ? safeUrl(d.url) : null;
+}
+
 /** Where a tap leads: the action's page ("Check in") or the notification's page. */
 export function clickTarget(data: unknown, action: string): string {
   const d = (data ?? {}) as Partial<NotificationData>;
