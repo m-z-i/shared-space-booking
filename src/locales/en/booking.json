@@ -20,6 +20,7 @@
       "checkedIn": "checked in",
       "party_one": "{{count}} person",
       "party_other": "{{count}} people",
+      "someone": "Someone",
       "you": "You"
     },
     "places_one": "{{count}} place",

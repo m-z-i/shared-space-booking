@@ -31,7 +31,7 @@ sent to the affected user (FR-NOTIF-004).
 
 Global settings: timezone (default Europe/Budapest), global booking limits (BR-006, BR-007), waitlist
 offer time (BR-018, default 30 min), daily e-mail budget (FR-NOTIF-007) and the switch for e-mail +
-password sign-in (FR-AUTH-007, default off). These defaults are
+password sign-in (FR-AUTH-007, default off) and the whitelist switch (FR-WL-007, default on). These defaults are
 administrator-editable without a code change. Opening hours, cleaning windows and seasons are
 local times in the configured timezone and do not move when it changes; keeping them in line after
 a timezone change is the administrators' responsibility (OQ-023). Per-resource duration limits, opening hours, cleaning

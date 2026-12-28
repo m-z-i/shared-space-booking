@@ -152,6 +152,23 @@ describe('home and booking', () => {
     );
   });
 
+  it('[BR-026] an owner without an apartment code shows as "Someone" unless their name is public', async () => {
+    server.use(
+      http.post('*/rest/v1/rpc/get_occupancy', () =>
+        HttpResponse.json([
+          occupancyRow({ owner_apartment_code: null, party_size: 2 }),
+          occupancyRow({ owner_apartment_code: null, owner_full_name: 'Joe Outsider' }),
+        ]),
+      ),
+    );
+    renderApp(`/book/${gym.id}`);
+
+    const occupancy = await screen.findByRole('list', { name: 'Occupancy on this day' });
+    expect(occupancy).toHaveTextContent('Someone · 2 people');
+    expect(occupancy).toHaveTextContent('Joe Outsider');
+    expect(occupancy).not.toHaveTextContent('Someone · Joe Outsider');
+  });
+
   it('[FR-BOOK-002] books a chosen period and shows the confirmation', async () => {
     const requests = captureBooking();
     const { router } = renderApp(`/book/${treadmill.id}`);

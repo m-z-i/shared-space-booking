@@ -7,18 +7,19 @@ import { Card } from '@/components/ui/card';
 import { FormAlert } from '@/components/ui/form-alert';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
-import { useResidentsQuery } from '../api';
-import { EMPTY_FILTER, filterResidents, type Resident, type ResidentFilter } from '../model';
+import { useResidentsQuery, useUnlistedAccountsQuery } from '../api';
+import { EMPTY_FILTER, filterResidents, type Resident, type ResidentFilter, type UnlistedAccount } from '../model';
 import { ImportDialog } from './ImportDialog';
 import { ResidentDialog } from './ResidentDialog';
 import { Spinner } from '@/components/ui/spinner';
 
-type Editing = { resident: Resident | null } | null;
+type Editing = { resident: Resident | null; email?: string } | null;
 
-/** Admin list of allowed e-mails: search, filter, add, edit, import (FR-WL-001…004, FR-WL-006). */
+/** Admin list of allowed e-mails: search, filter, add, edit, import (FR-WL-001…004, FR-WL-006, FR-WL-008). */
 export function ResidentsPage() {
   const { t } = useTranslation(['admin', 'common']);
   const residents = useResidentsQuery();
+  const unlisted = useUnlistedAccountsQuery();
   const [filter, setFilter] = useState<ResidentFilter>(EMPTY_FILTER);
   const [editing, setEditing] = useState<Editing>(null);
   const [importing, setImporting] = useState(false);
@@ -161,8 +162,17 @@ export function ResidentsPage() {
         </TableScroll>
       ) : null}
 
+      {unlisted.data && unlisted.data.length > 0 ? (
+        <UnlistedAccounts accounts={unlisted.data} onAdd={(email) => setEditing({ resident: null, email })} />
+      ) : null}
+
       {editing ? (
-        <ResidentDialog resident={editing.resident} residents={list} onClose={() => setEditing(null)} />
+        <ResidentDialog
+          resident={editing.resident}
+          residents={list}
+          initialEmail={editing.email}
+          onClose={() => setEditing(null)}
+        />
       ) : null}
       {importing ? (
         <ImportDialog
@@ -174,5 +184,46 @@ export function ResidentsPage() {
         />
       ) : null}
     </>
+  );
+}
+
+/** Accounts that joined while the whitelist was off; switching it on deletes them (FR-WL-008, BR-026). */
+function UnlistedAccounts({
+  accounts,
+  onAdd,
+}: {
+  accounts: readonly UnlistedAccount[];
+  onAdd: (email: string) => void;
+}) {
+  const { t } = useTranslation('admin');
+  return (
+    <section aria-labelledby="unlisted-title" className="flex flex-col gap-3">
+      <h2 id="unlisted-title" className="text-lg font-semibold">
+        {t('residents.unlisted.title', { n: accounts.length })}
+      </h2>
+      <p className="text-sm text-muted-foreground">{t('residents.unlisted.info')}</p>
+      <Card>
+        <ul className="flex flex-col divide-y">
+          {accounts.map((a) => (
+            <li key={a.userId} className="flex flex-wrap items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+              <span className="min-w-0 font-medium break-all">
+                {a.email}
+                {a.fullName ? <span className="block font-normal text-muted-foreground">{a.fullName}</span> : null}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={t('residents.unlisted.addOne', { email: a.email })}
+                onClick={() => onAdd(a.email)}
+              >
+                <Plus aria-hidden />
+                {t('residents.unlisted.add')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }

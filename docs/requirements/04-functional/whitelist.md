@@ -76,3 +76,46 @@ user, for example another member of the same household. Without a transfer they 
   audit log (FR-ADM-004).
 
 **Notes / links:** BR-012, OQ-018
+
+### FR-WL-007 – Switch the whitelist off and on
+
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
+
+Admins can switch the whitelist off in the settings (FR-ADM-003), so anyone with a Google, Facebook or
+Microsoft account can join, and switch it on again, which removes every account without an active entry
+with its data (BR-026).
+
+**Acceptance criteria**
+
+- Given the whitelist is on (default), then access works as in FR-AUTH-003.
+- Given the whitelist is off, when a social-login account without an entry signs in, then it gets access
+  as a tenant without an apartment code.
+- Given the whitelist is off, then deactivated entries and e-mail + password sign-ins without an entry are
+  still rejected.
+- Given the whitelist is off, when an admin switches it on, then the app first shows how many accounts and
+  open reservations will be deleted and asks for confirmation.
+- Given a confirmed switch-on, then in one transaction the open reservations of every account without an
+  active entry are cancelled and offered to the waitlist (BR-018), the accounts are deleted like FR-PROF-004
+  (past reservations anonymised), and each deletion is written to the audit log (FR-ADM-004).
+
+**Notes / links:** BR-026, ADR-0016
+
+### FR-WL-008 – Accounts not on the whitelist
+
+| Status      | Priority | Release |
+| ----------- | -------- | ------- |
+| Implemented | Should   | MVP     |
+
+The residents screen lists signed-up accounts that have no whitelist entry, so admins can see who joined
+while the whitelist was off and add them to it.
+
+**Acceptance criteria**
+
+- Given accounts without an entry exist, then the residents screen shows them (name, e-mail) in a separate
+  section with the number of accounts.
+- Given an admin chooses "Add to whitelist" for such an account, then the new-entry dialog opens with the
+  e-mail filled in.
+
+**Notes / links:** FR-WL-007, ADR-0016

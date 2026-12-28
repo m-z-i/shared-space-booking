@@ -31,6 +31,8 @@ registering or resetting a password (FR-AUTH-007).
 | Implemented | Must     | MVP     |
 
 Only e-mails on the whitelist (FR-WL) with `active = true` can obtain a session or read/write any data.
+While admins switch the whitelist off (FR-WL-007), social-login accounts without an entry are allowed too;
+deactivated entries stay blocked and e-mail + password stays whitelist-only (BR-026).
 
 **Acceptance criteria**
 
@@ -40,6 +42,9 @@ Only e-mails on the whitelist (FR-WL) with `active = true` can obtain a session 
   denies it and the app signs them out within one token refresh (≤ 1 h) – data access is denied
   immediately.
 - E-mail comparison is case-insensitive and trimmed.
+- Given the whitelist is switched off, when a Google account without an entry completes OAuth, then a token
+  with role `tenant` is issued and the user can book; a deactivated entry or an e-mail based sign-in
+  without an entry is still rejected.
 
 ### FR-AUTH-004 – Session handling
 

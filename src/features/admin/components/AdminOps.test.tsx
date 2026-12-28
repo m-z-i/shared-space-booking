@@ -46,6 +46,7 @@ const settings = {
   max_per_resource_per_day: 2,
   waitlist_offer_minutes: 30,
   email_password_enabled: false,
+  whitelist_enabled: true,
   email_daily_budget: 100,
 };
 
@@ -72,7 +73,7 @@ const audit = [
   },
 ];
 
-function adminApi() {
+function adminApi(overrides: { settings?: Row; preview?: Row } = {}) {
   const calls = { rpc: [] as { name: string; body: Row }[], patches: [] as { body: Row; query: string }[] };
   server.use(
     http.post('*/rest/v1/rpc/get_my_account', () =>
@@ -92,7 +93,7 @@ function adminApi() {
     http.get('*/rest/v1/maintenance_windows', () =>
       HttpResponse.json([{ id: 'm1', resource_id: sauna?.id, period: period(1440, 1500), reason: 'Heater repair' }]),
     ),
-    http.get('*/rest/v1/settings', () => HttpResponse.json(settings)),
+    http.get('*/rest/v1/settings', () => HttpResponse.json({ ...settings, ...overrides.settings })),
     http.patch('*/rest/v1/settings', async ({ request }) => {
       calls.patches.push({ body: (await request.json()) as Row, query: new URL(request.url).search });
       return new HttpResponse(null, { status: 204 });
@@ -108,6 +109,8 @@ function adminApi() {
           emailDailyBudget: 100,
           lastBackup: { finishedAt: at(-300).toISOString(), success: true },
         });
+      if (name === 'whitelist_purge_preview')
+        return HttpResponse.json([overrides.preview ?? { accounts: 0, reservations: 0 }]);
       return HttpResponse.json(null);
     }),
   );
@@ -200,7 +203,7 @@ describe('Admin operations', () => {
 
     await userEvent.clear(upcoming);
     await userEvent.type(upcoming, '5');
-    await userEvent.click(screen.getByRole('switch', { name: /E-mail \+ password/ }));
+    await userEvent.click(screen.getByRole('switch', { name: /^E-mail \+ password/ }));
     await userEvent.selectOptions(screen.getByLabelText('Timezone'), 'Europe/Lisbon');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -211,10 +214,52 @@ describe('Admin operations', () => {
       waitlist_offer_minutes: 30,
       email_daily_budget: 100,
       email_password_enabled: true,
+      whitelist_enabled: true,
       timezone: 'Europe/Lisbon',
     });
     expect(new URLSearchParams(calls.patches[0]?.query).get('id')).toBe('eq.true');
     expect(await screen.findByRole('status')).toHaveTextContent('Saved.');
+  });
+
+  it('[FR-WL-007] switching the whitelist off saves without asking', async () => {
+    const calls = adminApi();
+    renderApp('/admin/settings');
+
+    await userEvent.click(await screen.findByRole('switch', { name: /Only residents on the list/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(calls.patches).toHaveLength(1));
+    expect(calls.patches[0]?.body).toMatchObject({ whitelist_enabled: false });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('[FR-WL-007] switching the whitelist on shows what is deleted and saves only after confirming', async () => {
+    const calls = adminApi({ settings: { whitelist_enabled: false }, preview: { accounts: 3, reservations: 2 } });
+    renderApp('/admin/settings');
+
+    const toggle = await screen.findByRole('switch', { name: /Only residents on the list/ });
+    expect(toggle).not.toBeChecked();
+    await userEvent.click(toggle);
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Limit access to the residents list?' });
+    expect(
+      await within(dialog).findByText(
+        '3 accounts will be deleted. 2 upcoming or running reservations will be cancelled.',
+      ),
+    ).toBeInTheDocument();
+    expect(calls.rpc.map((c) => c.name)).toContain('whitelist_purge_preview');
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(calls.patches).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const again = await screen.findByRole('dialog');
+    await userEvent.click(await within(again).findByRole('button', { name: 'Limit access' }));
+
+    await waitFor(() => expect(calls.patches).toHaveLength(1));
+    expect(calls.patches[0]?.body).toMatchObject({ whitelist_enabled: true });
   });
 
   it('[FR-ADM-004] shows the audit log with who changed what', async () => {

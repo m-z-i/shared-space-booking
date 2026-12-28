@@ -37,7 +37,8 @@
       "season_start": "season start",
       "sort_order": "order",
       "timezone": "timezone",
-      "waitlist_offer_minutes": "offer minutes"
+      "waitlist_offer_minutes": "offer minutes",
+      "whitelist_enabled": "residents only"
     },
     "info": "Kept for 12 months and cannot be changed.",
     "kinds": {
@@ -201,6 +202,12 @@
       "targetHint": "Only residents who have already signed in. They are notified about the reservations.",
       "transfer": "Transfer to another resident"
     },
+    "unlisted": {
+      "add": "Add to list",
+      "addOne": "Add {{email}} to the residents list",
+      "info": "These accounts joined while access was open to everyone. Limiting access to the list deletes them unless you add them.",
+      "title": "Not on the list ({{n}})"
+    },
     "validation": {
       "apartmentCode": "Use one capital letter and 2–4 digits, e.g. E23.",
       "apartmentCodeRequired": "Residents need an apartment code.",
@@ -296,7 +303,8 @@
       "email_password_enabled": "E-mail + password",
       "max_future_bookings": "Upcoming reservations per person, at most",
       "max_per_resource_per_day": "Reservations per amenity per day, at most",
-      "waitlist_offer_minutes": "Waitlist: an offer lasts (minutes)"
+      "waitlist_offer_minutes": "Waitlist: an offer lasts (minutes)",
+      "whitelist_enabled": "Only residents on the list"
     },
     "limits": "Booking limits",
     "perResource": "Opening hours and time limits are set per amenity:",
@@ -309,6 +317,17 @@
     "validation": {
       "range": "Enter a whole number from {{min}} to {{max}}.",
       "timezone": "Choose a timezone from the list."
+    },
+    "whitelistHint": "When off, anyone with a Google, Facebook or Microsoft account can join. E-mail + password stays limited to the list, and deactivated residents stay blocked.",
+    "whitelistPurge": {
+      "accounts_one": "{{count}} account will be deleted.",
+      "accounts_other": "{{count}} accounts will be deleted.",
+      "confirm": "Limit access",
+      "info": "Accounts that are not active on the residents list are deleted with their data. This cannot be undone.",
+      "none": "No account will be deleted.",
+      "reservations_one": "{{count}} upcoming or running reservation will be cancelled.",
+      "reservations_other": "{{count}} upcoming or running reservations will be cancelled.",
+      "title": "Limit access to the residents list?"
     }
   },
   "windows": {

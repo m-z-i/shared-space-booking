@@ -5,16 +5,25 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/form-alert';
 import { SelectField } from '@/components/ui/select-field';
+import { Spinner } from '@/components/ui/spinner';
 import { SwitchRow } from '@/components/ui/switch-row';
 import { TextField } from '@/components/ui/text-field';
 import { rpcErrorKey } from '@/lib/rpc-errors';
-import { useSettingsQuery, useUpdateSettingsMutation, type AdminSettings } from '../api';
+import { usePurgePreviewQuery, useSettingsQuery, useUpdateSettingsMutation, type AdminSettings } from '../api';
 import { SETTINGS_LIMITS, settingsSchema, type SettingsOutput, type SettingsValues } from '../schemas';
 import { AuditLog } from './AuditLog';
 
-/** Global booking limits, sign-in options and e-mail budget, then the audit log (FR-ADM-003/004). */
+/** Global booking limits, sign-in options (whitelist, e-mail + password) and e-mail budget, then the audit log (FR-ADM-003/004). */
 export function SettingsPage() {
   const { t } = useTranslation(['admin', 'common']);
   const settings = useSettingsQuery();
@@ -35,6 +44,7 @@ const toValues = (s: AdminSettings): SettingsValues => ({
   waitlist_offer_minutes: String(s.waitlist_offer_minutes),
   email_daily_budget: String(s.email_daily_budget),
   email_password_enabled: s.email_password_enabled,
+  whitelist_enabled: s.whitelist_enabled,
   timezone: s.timezone,
 });
 
@@ -47,13 +57,18 @@ function timezoneOptions(current: string): string[] {
 function SettingsForm({ settings }: { settings: AdminSettings }) {
   const { t } = useTranslation(['admin', 'errors']);
   const [saved, setSaved] = useState(false);
+  /** Values waiting for the admin to confirm the purge of switching the whitelist on (FR-WL-007). */
+  const [confirming, setConfirming] = useState<SettingsOutput | null>(null);
   const update = useUpdateSettingsMutation();
   const form = useForm<SettingsValues, unknown, SettingsOutput>({
     resolver: zodResolver(settingsSchema),
     defaultValues: toValues(settings),
   });
   const { errors, isDirty } = form.formState;
-  const emailPassword = useWatch({ control: form.control, name: 'email_password_enabled' });
+  const [emailPassword, whitelist] = useWatch({
+    control: form.control,
+    name: ['email_password_enabled', 'whitelist_enabled'],
+  });
 
   const numberField = (name: keyof typeof SETTINGS_LIMITS) => {
     const [min, max] = SETTINGS_LIMITS[name];
@@ -66,7 +81,7 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
     };
   };
 
-  const submit = form.handleSubmit((values) => {
+  const save = (values: SettingsOutput) => {
     setSaved(false);
     update.mutate(values, {
       onSuccess: () => {
@@ -74,6 +89,11 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
         setSaved(true);
       },
     });
+  };
+
+  const submit = form.handleSubmit((values) => {
+    if (values.whitelist_enabled && !settings.whitelist_enabled) setConfirming(values);
+    else save(values);
   });
 
   return (
@@ -96,6 +116,12 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 text-lg font-semibold">{t('admin:settings.signIn')}</legend>
+          <SwitchRow
+            label={t('admin:settings.fields.whitelist_enabled')}
+            hint={t('admin:settings.whitelistHint')}
+            checked={whitelist}
+            onCheckedChange={(value) => form.setValue('whitelist_enabled', value, { shouldDirty: true })}
+          />
           <SwitchRow
             label={t('admin:settings.fields.email_password_enabled')}
             hint={t('admin:settings.emailPasswordHint')}
@@ -132,6 +158,62 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
           {t('admin:actions.save')}
         </Button>
       </form>
+      {confirming ? (
+        <PurgeDialog
+          onConfirm={() => {
+            save(confirming);
+            setConfirming(null);
+          }}
+          onClose={() => setConfirming(null)}
+        />
+      ) : null}
     </Card>
+  );
+}
+
+/** Switching the whitelist on deletes accounts: show what is lost before saving (FR-WL-007, BR-026). */
+function PurgeDialog({ onConfirm, onClose }: { onConfirm: () => void; onClose: () => void }) {
+  const { t } = useTranslation(['admin', 'common']);
+  const preview = usePurgePreviewQuery(true);
+  const counts = preview.data;
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogTitle>{t('admin:settings.whitelistPurge.title')}</DialogTitle>
+        <DialogDescription>{t('admin:settings.whitelistPurge.info')}</DialogDescription>
+        {preview.isPending ? <Spinner /> : null}
+        {preview.isError ? <FormAlert>{t('common:states.error')}</FormAlert> : null}
+        {counts ? (
+          <p className="font-medium">
+            {counts.accounts === 0
+              ? t('admin:settings.whitelistPurge.none')
+              : [
+                  t('admin:settings.whitelistPurge.accounts', { count: counts.accounts }),
+                  counts.reservations > 0
+                    ? t('admin:settings.whitelistPurge.reservations', { count: counts.reservations })
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+          </p>
+        ) : null}
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              {t('admin:actions.cancel')}
+            </Button>
+          </DialogClose>
+          <Button
+            type="button"
+            variant={counts && counts.accounts > 0 ? 'destructive' : 'default'}
+            disabled={!counts}
+            onClick={onConfirm}
+          >
+            {t('admin:settings.whitelistPurge.confirm')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

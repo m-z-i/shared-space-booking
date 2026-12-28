@@ -14,6 +14,9 @@ export type Resident = {
   fullName: string | null;
 };
 
+/** A signed-up account without a whitelist entry (FR-WL-008). */
+export type UnlistedAccount = { userId: string; email: string; fullName: string | null };
+
 /** Same rules as the `allowed_emails` check constraints. */
 export const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export const APARTMENT_CODE_PATTERN = /^[A-Z][0-9]{2,4}$/;

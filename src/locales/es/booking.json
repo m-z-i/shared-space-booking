@@ -20,6 +20,7 @@
       "checkedIn": "ha llegado",
       "party_one": "{{count}} persona",
       "party_other": "{{count}} personas",
+      "someone": "Alguien",
       "you": "Tú"
     },
     "places_one": "{{count}} plaza",

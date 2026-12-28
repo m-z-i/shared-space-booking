@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { parseTstzRange } from '@/lib/datetime';
 import { requireSupabase } from '@/lib/supabase';
-import type { ImportRow, Resident } from './model';
+import type { ImportRow, Resident, UnlistedAccount } from './model';
 import type { ResidentOutput } from './schemas';
 
 export const residentKeys = {
   all: ['residents'] as const,
   list: () => [...residentKeys.all, 'list'] as const,
+  unlisted: () => [...residentKeys.all, 'unlisted'] as const,
   openReservations: (userId: string) => [...residentKeys.all, 'open-reservations', userId] as const,
 };
 
@@ -46,6 +47,25 @@ export async function fetchResidents(): Promise<Resident[]> {
 
 export function useResidentsQuery() {
   return useQuery({ queryKey: residentKeys.list(), queryFn: fetchResidents });
+}
+
+/** Signed-up accounts without a whitelist entry, e.g. who joined while it was off (FR-WL-008). */
+export async function fetchUnlistedAccounts(): Promise<UnlistedAccount[]> {
+  const supabase = requireSupabase();
+  const [entries, profiles] = await Promise.all([
+    supabase.from('allowed_emails').select('email'),
+    supabase.from('profiles').select('id, email, full_name').order('email'),
+  ]);
+  if (entries.error) throw entries.error;
+  if (profiles.error) throw profiles.error;
+  const listed = new Set(entries.data.map((e) => e.email));
+  return profiles.data
+    .filter((p) => !listed.has(p.email))
+    .map((p) => ({ userId: p.id, email: p.email, fullName: p.full_name }));
+}
+
+export function useUnlistedAccountsQuery() {
+  return useQuery({ queryKey: residentKeys.unlisted(), queryFn: fetchUnlistedAccounts });
 }
 
 const toRow = (values: ResidentOutput) => ({

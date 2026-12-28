@@ -37,7 +37,8 @@
       "season_start": "inicio de temporada",
       "sort_order": "orden",
       "timezone": "zona horaria",
-      "waitlist_offer_minutes": "minutos de oferta"
+      "waitlist_offer_minutes": "minutos de oferta",
+      "whitelist_enabled": "solo residentes"
     },
     "info": "Se guarda 12 meses y no se puede modificar.",
     "kinds": {
@@ -201,6 +202,12 @@
       "targetHint": "Solo residentes que ya han iniciado sesión. Recibirán un aviso sobre las reservas.",
       "transfer": "Transferir a otro residente"
     },
+    "unlisted": {
+      "add": "Añadir a la lista",
+      "addOne": "Añadir {{email}} a la lista de residentes",
+      "info": "Estas cuentas se unieron mientras el acceso estaba abierto a todos. Al limitar el acceso se eliminan, salvo que las añada.",
+      "title": "Fuera de la lista ({{n}})"
+    },
     "validation": {
       "apartmentCode": "Una mayúscula y 2–4 dígitos, p. ej. E23.",
       "apartmentCodeRequired": "Los residentes necesitan un código de vivienda.",
@@ -296,7 +303,8 @@
       "email_password_enabled": "E-mail + contraseña",
       "max_future_bookings": "Reservas próximas por persona, como máximo",
       "max_per_resource_per_day": "Reservas por instalación y día, como máximo",
-      "waitlist_offer_minutes": "Lista de espera: duración de una oferta (minutos)"
+      "waitlist_offer_minutes": "Lista de espera: duración de una oferta (minutos)",
+      "whitelist_enabled": "Solo residentes de la lista"
     },
     "limits": "Límites de reserva",
     "perResource": "El horario y los límites de tiempo se ajustan por instalación:",
@@ -309,6 +317,17 @@
     "validation": {
       "range": "Introduce un número entero del {{min}} al {{max}}.",
       "timezone": "Elige una zona horaria de la lista."
+    },
+    "whitelistHint": "Desactivado, cualquiera con una cuenta de Google, Facebook o Microsoft puede unirse. El correo + contraseña sigue limitado a la lista y los residentes desactivados siguen bloqueados.",
+    "whitelistPurge": {
+      "accounts_one": "Se eliminará {{count}} cuenta.",
+      "accounts_other": "Se eliminarán {{count}} cuentas.",
+      "confirm": "Limitar acceso",
+      "info": "Las cuentas que no están activas en la lista de residentes se eliminan con sus datos. No se puede deshacer.",
+      "none": "No se eliminará ninguna cuenta.",
+      "reservations_one": "Se cancelará {{count}} reserva próxima o en curso.",
+      "reservations_other": "Se cancelarán {{count}} reservas próximas o en curso.",
+      "title": "¿Limitar el acceso a la lista de residentes?"
     }
   },
   "windows": {
