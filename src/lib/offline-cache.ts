@@ -70,6 +70,9 @@ export function restoreOfflineData(queryClient: QueryClient, userId: string) {
     const entry = stored.queries[hashKey(key)];
     if (entry && queryClient.getQueryData(key) === undefined) {
       queryClient.setQueryData(key, entry.data, { updatedAt: entry.updatedAt });
+      // Shown at once, but always fetched again: it may be older than the page that just opened,
+      // e.g. a waitlist offer made after it was saved (FR-NOTIF-008).
+      void queryClient.invalidateQueries({ queryKey: key, exact: true, refetchType: 'none' });
     }
   }
 }

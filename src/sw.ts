@@ -7,7 +7,7 @@ import {
   type PrecacheEntry,
 } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { clickTarget, toNotification, type PushPayload } from './lib/push-notification';
+import { clickTarget, notificationClickMessage, toNotification, type PushPayload } from './lib/push-notification';
 
 declare let self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (PrecacheEntry | string)[] };
 
@@ -52,7 +52,11 @@ self.addEventListener('notificationclick', (event) => {
       for (const client of clients) {
         if (new URL(client.url).origin === target.origin && 'focus' in client) {
           await client.focus();
-          if ('navigate' in client) await client.navigate(target.href);
+          // The open page refreshes its data and shows the target: the tap means something changed
+          // (e.g. a waitlist offer, FR-NOTIF-008). navigate() reloads where it is allowed; it
+          // rejects for a window this worker does not control yet, then the message alone serves.
+          client.postMessage(notificationClickMessage(target.pathname + target.search));
+          if ('navigate' in client) await client.navigate(target.href).catch(() => null);
           return;
         }
       }
