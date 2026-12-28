@@ -509,6 +509,7 @@ export type Database = {
           timezone: string;
           updated_at: string;
           waitlist_offer_minutes: number;
+          whitelist_enabled: boolean;
         };
         ComputedFields: never;
         Insert: {
@@ -522,6 +523,7 @@ export type Database = {
           timezone?: string;
           updated_at?: string;
           waitlist_offer_minutes?: number;
+          whitelist_enabled?: boolean;
         };
         Update: {
           booking_grace_minutes?: number;
@@ -534,6 +536,7 @@ export type Database = {
           timezone?: string;
           updated_at?: string;
           waitlist_offer_minutes?: number;
+          whitelist_enabled?: boolean;
         };
         Relationships: [];
       };
@@ -1029,6 +1032,7 @@ export type Database = {
       offer_waitlist: { Args: { p_resource_id: string }; Returns: number };
       process_reservation_lifecycle: { Args: Record<PropertyKey, never>; Returns: number };
       process_waitlist: { Args: Record<PropertyKey, never>; Returns: number };
+      purge_non_whitelisted: { Args: Record<PropertyKey, never>; Returns: number };
       quick_start: {
         Args: { p_exclusive?: boolean; p_minutes: number; p_party_size?: number; p_resource_id: string };
         Returns: {
@@ -1060,6 +1064,10 @@ export type Database = {
         Returns: undefined;
       };
       set_opening_hours: { Args: { p_hours: Json; p_resource_id: string }; Returns: undefined };
+      whitelist_purge_preview: {
+        Args: Record<PropertyKey, never>;
+        Returns: { accounts: number; reservations: number }[];
+      };
     };
     Enums: {
       app_role: 'tenant' | 'admin';
