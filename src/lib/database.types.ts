@@ -1066,7 +1066,10 @@ export type Database = {
       set_opening_hours: { Args: { p_hours: Json; p_resource_id: string }; Returns: undefined };
       whitelist_purge_preview: {
         Args: Record<PropertyKey, never>;
-        Returns: { accounts: number; reservations: number }[];
+        Returns: {
+          accounts: number;
+          reservations: number;
+        }[];
       };
     };
     Enums: {
