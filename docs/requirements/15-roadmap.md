@@ -8,7 +8,7 @@
 ## Milestone 1 – MVP (implemented)
 
 - FR-AUTH-001, 003, 004, 006, 007 – login, whitelist enforcement, optional e-mail + password
-- FR-WL-001…006 – whitelist admin
+- FR-WL-001…008 – whitelist admin, whitelist switch
 - FR-RES-001…004, 006 – resource admin, maintenance and cleaning windows
 - FR-BOOK-001…010 – availability, flexible booking with guests, cancellation, modify, calendar export, quick rebook, waitlist, quick start, extension
 - FR-CHK-002, 004 – optional check-in and user-initiated early end

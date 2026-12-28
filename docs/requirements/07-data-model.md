@@ -128,6 +128,7 @@ erDiagram
         int waitlist_offer_minutes
         int email_daily_budget
         boolean email_password_enabled "default false"
+        boolean whitelist_enabled "default true"
     }
     AUDIT_LOG {
         bigint id PK
@@ -172,8 +173,13 @@ erDiagram
   is confirmed, and rejects e-mail based methods (`password`, `otp`, `recovery`, …) while
   `email_password_enabled` is off; `oauth` and `token_refresh` are unaffected (FR-AUTH-003, FR-AUTH-007).
   The sign-in page reads only that switch through `email_password_enabled()` (callable by `anon`).
+- **Whitelist switch:** while `settings.whitelist_enabled` is off, the hook and `is_allowed()` also accept
+  social-login accounts without an entry; inactive entries stay blocked. Switching it on runs
+  `purge_non_whitelisted()` in the same transaction; `whitelist_purge_preview()` counts what it deletes
+  (FR-WL-007, ADR-0016).
 - **Own account:** `get_my_account()` returns the caller's profile with the admin-managed `apartment_code` and
-  `role`, and no row when the whitelist entry is missing or inactive; the app then signs out (FR-AUTH-003).
+  `role`, and no row when the caller is not allowed; the app then signs out (FR-AUTH-003). Without an entry
+  (whitelist off) `apartment_code` is null and `role` is `tenant`.
 - **All writes to `reservations` go through SECURITY DEFINER functions** (`create_reservation`, `quick_start`,
   `extend_reservation`, `modify_reservation`, `cancel_reservation`, `check_in`, `check_out`, `accept_waitlist_offer`);
   tenants have no direct INSERT/UPDATE privilege. Every rule check is shared in the internal

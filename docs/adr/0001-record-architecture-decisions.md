@@ -38,3 +38,4 @@ that supersedes the old one.
 | [0013](0013-notifications-outbox-push-only-reminders.md) | Notifications via outbox, push-only reminders                 | Superseded |
 | [0015](0015-reminder-email-fallback-and-reserve.md)      | Reminder and check-in e-mail fallback with a critical reserve | Accepted   |
 | [0014](0014-optional-email-password-sign-in.md)          | OAuth sign-in plus optional e-mail + password                 | Accepted   |
+| [0016](0016-switchable-whitelist.md)                     | Switchable whitelist with purge on re-enable                  | Accepted   |
