@@ -6,6 +6,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
 import { sendEmail } from '../_shared/email.ts';
+import { emailCode, emailHtml, emailParagraph } from '../_shared/email-layout.ts';
 import { json, requireEnv } from '../_shared/http.ts';
 import { asLocale, render } from '../_shared/messages.ts';
 
@@ -49,8 +50,12 @@ Deno.serve(async (req) => {
     await sendEmail({
       to: email,
       subject: message.subject,
-      title: message.title,
-      body: message.body,
+      html: emailHtml({
+        locale,
+        appUrl: Deno.env.get('APP_URL') ?? payload.email_data.site_url,
+        title: message.title,
+        content: emailParagraph(message.body) + emailCode(payload.email_data.token),
+      }),
     });
   } catch {
     return json({ error: { http_code: 502, message: 'email provider error' } }, 502);

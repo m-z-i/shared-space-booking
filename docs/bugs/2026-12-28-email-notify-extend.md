@@ -18,7 +18,7 @@ Reported by the owner; branch `mzi/bugfix-email-notify-extend`. Source of truth 
   icon or brand colour.
 - Area: `supabase/functions/_shared/email.ts`, `_shared/dispatch.ts` (`emailBody`),
   `auth-send-email`, notification locales (all 5), Deno tests.
-- Status: open
+- Status: fixed
 
 ## 2. Notifications wait for the next cron minute (closes #52)
 

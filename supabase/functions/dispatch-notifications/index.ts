@@ -3,6 +3,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { sendEmail } from '../_shared/email.ts';
+import { emailHtml } from '../_shared/email-layout.ts';
 import {
   chooseDelivery,
   emailBody,
@@ -159,8 +160,7 @@ Deno.serve(async (req) => {
         await sendEmail({
           to: profile.email,
           subject: message.subject,
-          title: message.title,
-          body: emailBody(message, link),
+          html: emailHtml({ locale, appUrl, title: message.title, content: emailBody(message, link) }),
           ...(ics ? { attachment: { name: 'reservation.ics', content: ics } } : {}),
         });
         emailBudgetLeft--;

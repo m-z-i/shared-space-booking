@@ -65,13 +65,15 @@ describe('notification dispatcher', () => {
     const href = emailLink('https://app.example.com', 'booking_confirmation', { reservationId: id });
     const html = emailBody(render('booking_confirmation', 'en', { resource: 'Sauna', time: 'x' }, true), href);
     expect(html).toContain('To modify or cancel the reservation, use this link.');
-    expect(html).toContain(
-      `<a href="https://app.example.com/reservations?highlight=${id}">Go to reservation details</a>`,
+    expect(html).toMatch(
+      new RegExp(
+        `<a href="https://app\\.example\\.com/reservations\\?highlight=${id}" style="[^"]+">Go to reservation details</a>`,
+      ),
     );
     expect(html).not.toContain(`>${href}<`);
 
     const removed = emailBody(render('access_removed', 'en', {}, true), 'https://app.example.com/?a=1&b=2');
-    expect(removed).toContain('<a href="https://app.example.com/?a=1&amp;b=2">Open the app</a>');
+    expect(removed).toMatch(/<a href="https:\/\/app\.example\.com\/\?a=1&amp;b=2" style="[^"]+">Open the app<\/a>/);
   });
 
   it('[FR-NOTIF-001] every e-mailed notification has a localized link text in every language', () => {
